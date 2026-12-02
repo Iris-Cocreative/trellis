@@ -151,7 +151,7 @@ Work that grows from the grid or leaves it, and still belongs to it.
 | Three relations | idea |
 | Lattice in 3D | idea |
 | Zoom as a local dial | idea |
-| Motion proportions | idea |
+| Motion proportions | idea: waits until the first app has rebuilt on 0.11.0 (owner, 2026-12-02). The duration tokens keep their names; only their values would change |
 | Grow by cells | idea |
 | Mycelium vines | underway |
 
