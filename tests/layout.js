@@ -792,6 +792,30 @@ const chromium = require('./chromium');
     const wr = px(getComputedStyle(words).borderStartStartRadius), wl = box(words.firstElementChild.firstElementChild).left - box(words.firstElementChild).left;
     if (wr >= mr) fails.push(`held: a menu of words has a ${wr}px corner, as round as a menu of faces`);
     if (Math.abs(wl - u / 2) > .5) fails.push(`held: a menu of words starts its words ${wl.toFixed(2)}px in, not half a cell`);
+    // A bar of controls: the same space on every side of its buttons, and its
+    // corner theirs plus that space. A tooltip: its words as far under its top
+    // as over its bottom, in a box two cells tall.
+    for (const size of ['', ' cc-sm', ' cc-md']) {
+      const bar = document.createElement('div');
+      bar.className = 'float cc-bar';
+      bar.innerHTML = `<button class="button icon-button cc-ghost${size}" type="button" aria-label="Add">${icon}</button><button class="button icon-button cc-ghost${size}" type="button" aria-label="Find">${icon}</button>`;
+      host.appendChild(bar);
+      const B = box(bar), f = box(bar.firstElementChild), l = box(bar.lastElementChild), sides = [f.left - B.left, f.top - B.top, B.bottom - f.bottom, B.right - l.right], br = px(getComputedStyle(bar).borderStartStartRadius);
+      if (sides.some(v => Math.abs(v - u / 4) > .5)) fails.push(`held: a bar of${size || ' default'} buttons holds them ${sides.map(v => v.toFixed(2)).join(', ')}px in, not a quarter cell on every side`);
+      if (Math.abs(br - (f.height / 2 + u / 4)) > .5) fails.push(`held: a bar of${size || ' default'} buttons has a ${br}px corner, not its buttons' ${f.height / 2} plus a quarter cell`);
+    }
+    if (CSS.supports('text-box', 'trim-both cap alphabetic')) {
+      const tip = document.createElement('div');
+      tip.className = 'float tooltip'; tip.innerHTML = '<span>Find</span><span class="tooltip-key">F</span>';
+      host.appendChild(tip);
+      const T = box(tip), w = tip.firstElementChild, probe = document.createElement('span');
+      probe.style.cssText = 'display: inline-block; width: 0; height: 0; vertical-align: baseline'; w.append(probe);
+      const base = box(probe).top, capH = (() => { const c = document.createElement('div'); c.style.cssText = 'position:absolute;visibility:hidden;height:1cap'; tip.appendChild(c); const h = box(c).height; c.remove(); return h; })();
+      probe.remove();
+      const over = base - capH - T.top, under = T.bottom - base;
+      if (Math.abs(T.height - u * 2) > .5) fails.push(`held: a one-line tooltip is ${T.height.toFixed(2)}px tall, not two cells`);
+      if (Math.abs(over - under) > .5) fails.push(`held: a tooltip has ${over.toFixed(2)}px over its capitals and ${under.toFixed(2)}px under its baseline`);
+    }
     // A face in a tag in a card's corner: three corners, one center.
     host.querySelectorAll('[data-chain]').forEach(c => {
       const rtl = c.dir === 'rtl', tag = c.querySelector('.tag'), av = tag.firstElementChild, C = box(c), T = box(tag), A = box(av), cc = getComputedStyle(c), tc = getComputedStyle(tag);

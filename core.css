@@ -2659,6 +2659,18 @@
     padding-inline: var(--sp-h);
     font-size: var(--fs-control-sm);
   }
+  /* Its words are held by their capitals (D123): the same space over them as
+     under their baseline, in a box two cells tall on one line, with a corner of
+     half a cell. A line box would leave more air below the words than above. */
+  @supports (text-box: trim-both cap alphabetic) {
+    .tooltip {
+      --float-radius: var(--r-h);
+      padding-block: calc((var(--size-control-sm) - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+  /* A shortcut beside the name, a step back from it. */
+  .tooltip-key { margin-inline-start: var(--sp-h); color: color-mix(in oklab, var(--float-ink) 60%, var(--surface)); }
 
   /* HELD GEOMETRY (D123) --------------------------------------------------
      One equation: a holder's corner is the corner of what it holds, plus the
@@ -2720,6 +2732,20 @@
   :where(.tag) > .tag-dot:first-child { width: var(--hold-dot); height: var(--hold-dot); }
   /* A menu whose rows hold faces: its corners are its rows' plus its padding. */
   .options-card:has(> .options-card-item > .avatar:first-child) { --float-radius: calc(var(--option-h) / 2 + var(--float-pad)); }
+
+  /* A bar of controls (.float.cc-bar): a toolbar. It holds its buttons a
+     quarter cell in on every side, and its corner is their corner plus that
+     quarter cell. It knows a button's sizes; --bar-h says any other height. */
+  .float.cc-bar {
+    --float-pad: var(--sp-q);
+    --bar-h: var(--density-control-h);
+    --float-radius: calc(min(var(--shape-control), var(--bar-h) / 2) + var(--float-pad));
+    display: flex; align-items: center; gap: var(--line);
+    width: fit-content; max-width: 100%;
+  }
+  .float.cc-bar:has(.button.cc-sm) { --bar-h: var(--size-control-sm); }
+  .float.cc-bar:has(.button.cc-md) { --bar-h: var(--size-control-md); }
+  .float.cc-bar:has(.button.cc-lg) { --bar-h: var(--size-control-xl); }
 
   /* A control with a body in a card's corner. The control (a button, a tag)
      says which corner it is in: .cc-hold-ss, -se, -es or -ee, the corner's own

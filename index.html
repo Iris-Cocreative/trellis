@@ -1744,6 +1744,14 @@
       </div>
       <p class="t-xs faint">A row that leads with a face is round at its start, and the menu's corner is its rows' corner plus its padding: 15 and 3, so 18. A menu of words keeps the corner it had, and its words stay half a cell in.</p>
 
+      <h3 class="t-h5">A bar and a tooltip</h3>
+      <div class="cluster u-gap-2" id="demo-held-bar">
+        <div class="float cc-bar settle" role="toolbar" aria-label="Tools"><button class="button icon-button cc-ghost" type="button" aria-label="Add"><svg class="icon cc-phosphor" aria-hidden="true"><use href="#ph-plus"/></svg></button><button class="button icon-button cc-ghost" type="button" aria-label="Sow"><svg class="icon cc-phosphor" aria-hidden="true"><use href="#ph-leaf"/></svg></button><button class="button icon-button cc-ghost" type="button" aria-label="People"><svg class="icon cc-phosphor" aria-hidden="true"><use href="#ph-users"/></svg></button><button class="button icon-button cc-ghost" type="button" aria-label="Find"><svg class="icon cc-phosphor" aria-hidden="true"><use href="#ph-magnifying-glass"/></svg></button></div>
+        <div class="float cc-bar settle" role="toolbar" aria-label="Small tools"><button class="button icon-button cc-ghost cc-sm" type="button" aria-label="Add"><svg class="icon cc-phosphor" aria-hidden="true"><use href="#ph-plus"/></svg></button><button class="button icon-button cc-ghost cc-sm" type="button" aria-label="Sow"><svg class="icon cc-phosphor" aria-hidden="true"><use href="#ph-leaf"/></svg></button><button class="button icon-button cc-ghost cc-sm" type="button" aria-label="Find"><svg class="icon cc-phosphor" aria-hidden="true"><use href="#ph-magnifying-glass"/></svg></button></div>
+        <span class="float tooltip settle" role="tooltip">Find<span class="tooltip-key">/</span></span>
+      </div>
+      <p class="t-xs faint">A toolbar is <code>.float.cc-bar</code>. Its buttons sit a quarter cell in on every side, and its corner is their corner plus that quarter cell. A tooltip's words have the same space above their capitals as below their baseline, in a box two cells tall, and a shortcut sits beside the name in <code>.tooltip-key</code>.</p>
+
       <h3 class="t-h5">A control in a card's corner</h3>
       <div class="grid demo-tiles" id="demo-held-cards">
         <article class="card stack"><p class="t-h5">New variety</p><p class="t-sm muted">Thirty jars of Cherokee Trail of Tears came in on Saturday.</p><div class="cluster demo-held-end"><button class="button" type="button"><span class="button-label">Cancel</span></button><button class="button cc-primary cc-hold-ee" type="button"><span class="button-label">Save draft</span></button></div></article>
