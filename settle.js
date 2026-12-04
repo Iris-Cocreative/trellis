@@ -8,8 +8,9 @@
      --fit-width  the page's real width, where a classic scrollbar makes 100vw
                   too wide for a fitted cell.
 
-   SAFARI needs it for rhythm. Text hangs from a cell line and rounds its block
-   up to whole cells, so whatever follows starts on a line. core.css does this
+   SAFARI needs it for rhythm. Where text stacks (a block in a stack, a card, a
+   section, prose: D124) it hangs from a cell line and rounds its block up to
+   whole cells, so whatever follows starts on a line. core.css does this
    with calc-size(); where the browser lacks it this script does the same: it
    counts the cells each text block needs and writes the count to --settle-n,
    which core.css makes the block's least height. Clusters and .settle blocks
@@ -190,9 +191,12 @@
 
   var BLOCKTAGS = 'p, div, ul, ol, dl, h1, h2, h3, h4, h5, h6, blockquote, pre, table, figure, hr, details, img, video, iframe';
   var PDIV = '.prose div:not([class], :has(> :is(' + BLOCKTAGS + ')))';
-  var TEXT = '.t-h4, .t-h5, .t-h6, .t-xl, .t-lg, .t-body, .t-sm, .t-xs, .t-label, .t-eyebrow, .snap, .snap-x, ' +
+  // Text rounds where it stacks (D124): as a block in one of these, and in prose.
+  // In a row, a bar or a control it keeps its own height, and takes no count.
+  var STACKS = '.stack, .card, .section-body, .modal-body, .member-tile-body, .cover-body, .field, .pair, .options-card, .chat-item-body, .chat-quote, .chat-link';
+  var TEXT = ':is(' + STACKS + ') > :is(.t-h4, .t-h5, .t-h6, .t-xl, .t-lg, .t-body, .t-sm, .t-xs, .t-label, .t-eyebrow, .snap, .snap-x), ' +
     '.prose :is(h4, h5, h6, p, li, dt, dd, summary, blockquote, figcaption, caption), .prose blockquote > :is(footer, cite), ' + PDIV;
-  var BLOCK = '.cluster, .settle, .field, .pair, .chat-item-meta, .chat-quote, .chat-link, .chat-reactions, .prose :is(pre, table, figure, details, dl, video, audio), ' +
+  var BLOCK = '.cluster, .settle, .field, .pair, .chat-item-meta, .chat-quote, .chat-link, .chat-reactions, .chat-divider, .chat-typing, .prose :is(pre, table, figure, details, dl, video, audio), ' +
     '.prose > :not(h1, h2, h3, h4, h5, h6, p, ul, ol, hr, blockquote, iframe, div:not([class]))';
   // Blocks that nest: what follows text or an image in them lands on a line.
   var INNER = '.prose :is(li, blockquote, figure, details)';

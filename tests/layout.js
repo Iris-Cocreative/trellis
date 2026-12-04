@@ -20,6 +20,11 @@
 //           what clears the corner's curve; a padding that clears it, at the
 //           defaults or one side against the other, is left alone; bleeding
 //           media and a card's scroller still meet its edges (D113)
+//   grid    text rounds up to whole cells where it stacks and only there
+//           (D124): one line in a row of a set height centers on its capitals,
+//           a label beside a control meets its middle, a block in a stack, a
+//           card, a section and the rest is whole cells, and settle.js counts
+//           no cells for text in a row
 //   wrap    a cap-centered label that wraps is marked, hangs from its row's
 //           top line and rounds up to whole cells; one that doesn't, centers
 //   modal   the real dialog: modal, page locked, on screen, a tray flush to
@@ -672,6 +677,42 @@ const chromium = require('./chromium');
     if (short.hasAttribute('data-trellis-wrap')) fails.push('a one-line cap-centered label is marked as wrapped');
     const s = short.getBoundingClientRect(), b = short.nextElementSibling.getBoundingClientRect();
     if (Math.abs((s.top + s.bottom) / 2 - (b.top + b.bottom) / 2) > .75) fails.push('a one-line cap-centered label does not center on its control');
+    host.remove();
+    return fails;
+  }));
+  // Text on the grid (D124): a block of text rounds up to whole cells where it
+  // stacks, and only there. One line in a row of a set height keeps its trimmed
+  // height, so the row centers its capitals: as far over them as under their
+  // baseline. Where settle.js does the rounding it writes no count for it.
+  fails.push(...await page.evaluate(async () => {
+    const fails = [], u = Trellis.cell(), box = e => e.getBoundingClientRect(), host = document.createElement('div');
+    const whole = v => { const m = ((v % u) + u) % u; return m < .5 || m > u - .5; };
+    const base = el => { const s = document.createElement('span'); s.style.cssText = 'display: inline-block; width: 0; height: 0; vertical-align: baseline'; el.append(s); const y = box(s).top; s.remove(); return y; };
+    const ROLES = ['t-h5', 't-lg', 't-body', 't-sm', 't-xs', 't-label', 't-eyebrow'];
+    const STACKS = ['stack', 'card', 'section-body', 'modal-body', 'member-tile-body', 'cover-body', 'field', 'pair'];
+    host.className = 'stack';
+    host.style.cssText = 'position:absolute;top:0;left:0;width:' + (u * 30) + 'px';
+    host.innerHTML = ROLES.map(r => `<div data-bar="${r}" style="display:flex;align-items:center;block-size:${u * 3}px"><span class="${r}">A bar's title</span></div>`).join('')
+      + '<div class="cluster" data-beside><span class="t-xs">A label</span><button class="button" type="button"><span class="button-label">Week</span></button></div>'
+      + STACKS.map(c => `<div class="${c}" data-stacks="${c}">` + ROLES.map(r => `<p class="${r}">One block of text</p>`).join('') + '</div>').join('')
+      + '<p class="t-body" data-after>After</p>';
+    document.body.appendChild(host);
+    await Trellis.settled(); await Trellis.settled();
+    const top = box(host).top;
+    host.querySelectorAll('[data-bar]').forEach(bar => {
+      const w = bar.firstElementChild, B = box(bar), W = box(w), above = W.top - B.top, below = B.bottom - base(w);
+      if (Math.abs(above - below) > .5) fails.push(`text on the grid: one line of ${bar.dataset.bar} in a three-cell row is ${above.toFixed(2)}px under its top and ${below.toFixed(2)}px over its bottom, not centered`);
+      if (W.height > u * 2.5 || (whole(W.height) && Math.abs(W.height - Math.round(W.height / u) * u) < .01)) fails.push(`text on the grid: ${bar.dataset.bar} in a row is ${W.height.toFixed(2)}px tall, rounded where nothing stacks`);
+      if (w.style.getPropertyValue('--settle-n')) fails.push(`text on the grid: ${bar.dataset.bar} in a row was given a count of cells`);
+    });
+    const beside = host.querySelector('[data-beside]'), l = box(beside.firstElementChild), c = box(beside.lastElementChild);
+    if (Math.abs((l.top + l.bottom) / 2 - (c.top + c.bottom) / 2) > .5) fails.push(`text on the grid: a label beside a control is ${((l.top + l.bottom) / 2 - (c.top + c.bottom) / 2).toFixed(2)}px off its middle`);
+    host.querySelectorAll('[data-stacks] > p').forEach(p => {
+      const h = box(p).height, where = p.parentElement.dataset.stacks;
+      if (!whole(h)) fails.push(`text on the grid: ${p.className} in a .${where} is ${h.toFixed(2)}px, not whole cells`);
+    });
+    const after = box(host.querySelector('[data-after]')).top - top;
+    if (!whole(after)) fails.push(`text on the grid: what follows the stacks starts ${(after / u).toFixed(2)} cells down, off its line`);
     host.remove();
     return fails;
   }));
