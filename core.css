@@ -55,6 +55,14 @@
   syntax: "*";
   inherits: false;
 }
+/* A holder's height (D123), as a length: registered, so what it holds reads the
+   holder's own pixels. A height that grows with its type is worked out from
+   1em, and unregistered the face inside would work it out again from its own. */
+@property --hold-h {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
 @property --settle {
   syntax: "<length>";
   inherits: false;
@@ -1537,12 +1545,22 @@
     --card-own-block: var(--card-pad-block);
     --card-inset-inline: calc(var(--card-pad-inline) + round(up, max(0px, min(.293 * var(--card-corner), .415 * (var(--card-corner) - var(--card-own-block))) - var(--card-own-inline) - 1px / 16), var(--u)));
     --card-inset-block: calc(var(--card-pad-block) + round(up, max(0px, min(.293 * var(--card-corner), .415 * (var(--card-corner) - var(--card-own-inline))) - var(--card-own-block) - 1px / 16), var(--u)));
+    /* Each corner is a variable (D123), so one of them can follow a control the
+       card holds there, and what meets the card's edge (its line, a cover, a
+       scroller, bleeding media) follows with it. */
+    --card-r-ss: var(--card-radius);
+    --card-r-se: var(--card-radius);
+    --card-r-es: var(--card-radius);
+    --card-r-ee: var(--card-radius);
     --card-border: var(--border-subtle);
     --surface: var(--bg-raised);
     position: relative;
     container-type: inline-size;
     background: var(--surface);
-    border-radius: var(--card-radius);
+    border-start-start-radius: var(--card-r-ss);
+    border-start-end-radius: var(--card-r-se);
+    border-end-start-radius: var(--card-r-es);
+    border-end-end-radius: var(--card-r-ee);
     padding-block: var(--card-inset-block);
     padding-inline: var(--card-inset-inline);
   }
@@ -1620,11 +1638,11 @@
   }
   .card-scroll:first-child {
     margin-block-start: calc(var(--card-inset-block) * -1); padding-block-start: var(--card-inset-block);
-    border-start-start-radius: var(--card-radius); border-start-end-radius: var(--card-radius);
+    border-start-start-radius: var(--card-r-ss); border-start-end-radius: var(--card-r-se);
   }
   .card-scroll:last-child {
     margin-block-end: calc(var(--card-inset-block) * -1); padding-block-end: var(--card-inset-block);
-    border-end-start-radius: var(--card-radius); border-end-end-radius: var(--card-radius);
+    border-end-start-radius: var(--card-r-es); border-end-end-radius: var(--card-r-ee);
   }
   .board-lane > .card { --card-pad: var(--board-card-pad); }
 
@@ -1641,7 +1659,7 @@
   .card-link { color: inherit; text-decoration: none; }
   .card-link::before {
     content: ""; position: absolute; inset: 0; z-index: 1;
-    border-radius: var(--card-radius, 0px);
+    border-start-start-radius: var(--card-r-ss, 0px); border-start-end-radius: var(--card-r-se, 0px); border-end-start-radius: var(--card-r-es, 0px); border-end-end-radius: var(--card-r-ee, 0px);
     background: color-mix(in oklab, var(--text) calc(var(--state-on) + var(--state-act)), transparent);
   }
   @media (hover: hover) { .card-link:hover::before { --state-act: var(--state-hover); } }
@@ -1692,16 +1710,16 @@
   .media:is(.cc-bleed-start, .cc-bleed-end) { --media-w: 3; }
   .media.cc-fill { --media-h: 18; --media-scrim: linear-gradient(to top, color-mix(in oklab, var(--black) 80%, transparent), transparent 70%); }
   .card > .media.cc-bleed { inline-size: auto; margin-inline: calc(var(--card-inset-inline) * -1); border-radius: 0; }
-  .card > .media.cc-bleed:first-child { margin-block-start: calc(var(--card-inset-block) * -1); border-start-start-radius: var(--card-radius); border-start-end-radius: var(--card-radius); }
-  .card > .media.cc-bleed:last-child { margin-block-end: calc(var(--card-inset-block) * -1); border-end-start-radius: var(--card-radius); border-end-end-radius: var(--card-radius); }
+  .card > .media.cc-bleed:first-child { margin-block-start: calc(var(--card-inset-block) * -1); border-start-start-radius: var(--card-r-ss); border-start-end-radius: var(--card-r-se); }
+  .card > .media.cc-bleed:last-child { margin-block-end: calc(var(--card-inset-block) * -1); border-end-start-radius: var(--card-r-es); border-end-end-radius: var(--card-r-ee); }
   .card:has(> .media:is(.cc-bleed-start, .cc-bleed-end)) { display: flex; flex-direction: row; align-items: flex-start; gap: var(--card-inset-inline); }
   .card:has(> .media.cc-bleed-start) > .media + *, .card:has(> .media.cc-bleed-end) > :first-child:not(.media) { flex: 1 1 0; min-width: 0; }
   .card > .media:is(.cc-bleed-start, .cc-bleed-end) { align-self: stretch; block-size: auto; margin-block: calc(var(--card-inset-block) * -1); border-radius: 0; }
-  .card > .media.cc-bleed-start { margin-inline-start: calc(var(--card-inset-inline) * -1); border-start-start-radius: var(--card-radius); border-end-start-radius: var(--card-radius); }
-  .card > .media.cc-bleed-end { margin-inline-end: calc(var(--card-inset-inline) * -1); border-start-end-radius: var(--card-radius); border-end-end-radius: var(--card-radius); }
+  .card > .media.cc-bleed-start { margin-inline-start: calc(var(--card-inset-inline) * -1); border-start-start-radius: var(--card-r-ss); border-end-start-radius: var(--card-r-es); }
+  .card > .media.cc-bleed-end { margin-inline-end: calc(var(--card-inset-inline) * -1); border-start-end-radius: var(--card-r-se); border-end-end-radius: var(--card-r-ee); }
   .card:has(> .media.cc-fill) { --card-border: transparent; isolation: isolate; display: grid; grid-template: minmax(0, auto) / minmax(0, 1fr); color: var(--white); }
   .card:has(> .media.cc-fill) > * { grid-area: 1 / 1; align-self: end; min-width: 0; }
-  .card > .media.cc-fill { z-index: -1; align-self: stretch; inline-size: auto; block-size: auto; min-block-size: calc(var(--u) * var(--media-h)); margin: calc(var(--card-inset-block) * -1) calc(var(--card-inset-inline) * -1); border-radius: var(--card-radius); }
+  .card > .media.cc-fill { z-index: -1; align-self: stretch; inline-size: auto; block-size: auto; min-block-size: calc(var(--u) * var(--media-h)); margin: calc(var(--card-inset-block) * -1) calc(var(--card-inset-inline) * -1); border-start-start-radius: var(--card-r-ss); border-start-end-radius: var(--card-r-se); border-end-start-radius: var(--card-r-es); border-end-end-radius: var(--card-r-ee); }
   /* A control with no fill of its own (a plain or ghost button, a tinted tag, a
      check, a switch, a tab, a slider) draws on the scrim there, so it reads white
      where it reads the page's ink: on the control, so a surface in the card keeps
@@ -1806,7 +1824,8 @@
      whole half-units, so a row of them keeps every edge on a line. The label
      stays centered in the extra space. */
   @supports (width: calc-size(fit-content, size)) {
-    .button:not(.icon-button), .tag {
+    .button:not(.icon-button):where(:not(:has(> :is(.avatar, .icon, .dot):first-child, > .icon:last-child))),
+    .tag:where(:not(:has(> :is(.avatar, .icon, .dot, .tag-dot):first-child, > .icon:last-child))) {
       width: calc-size(fit-content, round(up, size, var(--sp-h)));
       justify-content: center;
     }
@@ -2045,12 +2064,12 @@
     content: ""; position: absolute; z-index: 1;
     inset: 0 calc(var(--line) * -1) calc(var(--line) * -1) 0;   /* the card's own edge, plane on plane */
     border: var(--card-choice-line) solid var(--card-choice-draw);
-    border-radius: var(--card-radius, 0px);
+    border-start-start-radius: var(--card-r-ss, 0px); border-start-end-radius: var(--card-r-se, 0px); border-end-start-radius: var(--card-r-es, 0px); border-end-end-radius: var(--card-r-ee, 0px);
     background: color-mix(in oklab, var(--text) var(--state-act), transparent);
   }
   .card-choice::after {
     content: ""; position: absolute; z-index: -1; inset: 0;   /* over the card's ground, under what it holds */
-    border-radius: var(--card-radius, 0px);
+    border-start-start-radius: var(--card-r-ss, 0px); border-start-end-radius: var(--card-r-se, 0px); border-end-start-radius: var(--card-r-es, 0px); border-end-end-radius: var(--card-r-ee, 0px);
     background: var(--card-choice-ground);
     box-shadow: var(--card-choice-shadow);
     transition: background-color var(--dur-out) var(--ease-in);
@@ -2262,6 +2281,7 @@
     --av-color: var(--kind-person);
     --av-radius: 50%;
     --av-hue: 30;
+    --av-initials: .38;   /* its initials' size, as a share of the face */
     position: relative;
     display: inline-grid; place-items: center; flex: none;
     width: var(--av-size); height: var(--av-size);
@@ -2274,7 +2294,7 @@
       0 0 0 calc(var(--av-gap) + var(--av-ring)) var(--av-color),
       0 0 0 calc(var(--av-gap) + var(--av-ring) + var(--av-knock)) var(--surface);
     color: var(--text);
-    font-size: calc(var(--av-size) * .38);
+    font-size: calc(var(--av-size) * var(--av-initials));
     font-weight: var(--fw-label);
     letter-spacing: .02em;
   }
@@ -2609,9 +2629,13 @@
   .options-card-item {
     display: flex; align-items: center; gap: var(--sp-h);
     width: 100%;
+    --option-r: max(var(--r-q), calc(var(--float-radius, var(--shape-float)) - var(--float-pad, var(--density-options-pad))));
     min-height: var(--option-h, var(--density-option-h));   /* the fallbacks: an item outside a card */
-    padding-inline: var(--sp-h);
-    border-radius: max(var(--r-q), calc(var(--float-radius) - var(--float-pad)));
+    /* Words at a rounded end sit one corner in, in half cells, never under
+       half a cell (D123, as a tag's do): half a cell in a menu of words, a
+       cell where the rows are round. */
+    padding-inline: max(var(--sp-h), round(down, var(--option-r), var(--sp-h)));
+    border-radius: var(--option-r);
     font-size: var(--option-fs, var(--density-option-fs));
     text-align: start;
     color: var(--text); text-decoration: none;
@@ -2635,6 +2659,100 @@
     padding-inline: var(--sp-h);
     font-size: var(--fs-control-sm);
   }
+
+  /* HELD GEOMETRY (D123) --------------------------------------------------
+     One equation: a holder's corner is the corner of what it holds, plus the
+     space between them. A nested card already takes its parent's corner less
+     the gap (D81, D88); this is the same sum read outward, so a pill, a row
+     and a card take their shape from what is in them.
+
+     A mark with a body (a face, a group's square) at the start of a button, a
+     tag or a menu row sits a quarter cell (--hold-in) from the top, the
+     bottom and the start, sized by its holder, and the start corners are its
+     corner plus that quarter cell. A glyph (an icon, a status dot) has no
+     body: it is centered on the end's circle, at either end, and changes no
+     corner. A ghost button is a glyph too. A block button (.cc-block) centers
+     what it holds and is left as it was. */
+  :where(.button, .tag, .options-card-item) {
+    --hold-in: var(--sp-q);
+    --hold-glyph: var(--size-icon);   /* the icon it leads or ends with */
+    --hold-dot: var(--sp-h);          /* a status dot keeps its own size */
+    /* A face's gap and ring are spread shadows outside its box: three lines,
+       and one line with no gap where the holder is under a control's middle
+       height (30px), so the face keeps its size. */
+    --hold-spread: clamp(var(--line), calc((var(--hold-h) - var(--size-control-md)) * 999 + var(--line) * 3), calc(var(--line) * 3));
+  }
+  .button { --hold-h: var(--btn-draw); --hold-edge: var(--line); }
+  .tag { --hold-h: var(--tag-draw); --hold-edge: var(--line); }
+  .options-card-item { --hold-h: var(--option-h, var(--density-option-h)); --hold-edge: 0px; }
+  :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item):has(> .avatar.cc-plain:first-child) { --hold-spread: 0px; }
+  /* A face, or a group's square. */
+  :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item):has(> .avatar:first-child) {
+    --hold-ext: calc(var(--hold-h) - var(--hold-in) * 2);
+    --hold-r: calc(var(--hold-ext) / 2 + var(--hold-in));
+    padding-inline-start: calc(var(--hold-in) + var(--hold-spread) - var(--hold-edge));   /* the ring is drawn outside the face's box */
+    border-start-start-radius: var(--hold-r);
+    border-end-start-radius: var(--hold-r);
+  }
+  :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item):has(> .avatar:is(.cc-group, .cc-space):first-child) {
+    --hold-r: calc((var(--hold-ext) - var(--hold-spread) * 2) / 4 + var(--hold-spread) + var(--hold-in));
+  }
+  :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item) > .avatar:first-child {
+    --av-size: calc(var(--hold-h) - var(--hold-in) * 2 - var(--hold-spread) * 2);
+    --av-ring: min(var(--hold-spread), max(var(--line), calc(var(--hold-spread) - var(--line))));
+    --av-gap: calc(var(--hold-spread) - var(--av-ring));
+    /* Initials are words held by their face: half its size, on one line, and
+       centered on their capitals. */
+    --av-initials: .5;
+    line-height: 1; letter-spacing: 0;
+  }
+  /* A glyph at the start, and at the end. */
+  :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item):has(> .icon:first-child) { padding-inline-start: calc((var(--hold-h) - var(--hold-glyph)) / 2 - var(--hold-edge)); }
+  :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item):has(> :is(.dot, .tag-dot):first-child) { padding-inline-start: calc((var(--hold-h) - var(--hold-dot)) / 2 - var(--hold-edge)); }
+  :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item):has(> .icon:last-child:not(:first-child)) { padding-inline-end: calc((var(--hold-h) - var(--hold-glyph)) / 2 - var(--hold-edge)); }
+  :where(.button:not(.icon-button, .cc-block), .tag, .options-card-item) > .icon:where(:first-child, :last-child) { --icon-size: var(--hold-glyph); }
+  :where(.button:not(.icon-button, .cc-block), .tag, .options-card-item) > .dot:first-child { --dot-size: var(--hold-dot); }
+  :where(.tag) > .tag-dot:first-child { width: var(--hold-dot); height: var(--hold-dot); }
+  /* A menu whose rows hold faces: its corners are its rows' plus its padding. */
+  .options-card:has(> .options-card-item > .avatar:first-child) { --float-radius: calc(var(--option-h) / 2 + var(--float-pad)); }
+
+  /* A control with a body in a card's corner. The control (a button, a tag)
+     says which corner it is in: .cc-hold-ss, -se, -es or -ee, the corner's own
+     logical name. It sits the card's inset from both edges, as anything in a
+     card does, and the card gives way: that one corner becomes the control's
+     corner plus the inset, each way, so the two are concentric. Only for a
+     control that is shown: a hidden one leaves the corner as it was. The card
+     finds it as its own child, or in its first or last child (a cluster, a
+     row). A start corner follows what the control leads with: a face in a tag
+     in a card's corner share one center.
+     The card can't read the control's variables, so it knows the sizes a
+     button and a tag come in; for anything else, --card-held-h (its height)
+     or --card-held-r (its corner) on the card say it. */
+  .card {
+    --hold-in: var(--sp-q);
+    --card-held-h: var(--density-control-h);
+    --card-held-r: min(var(--shape-control), calc(var(--card-held-h) / 2));
+    --card-held-lead-r: var(--card-held-r);
+    --card-held: calc(var(--card-held-r) + var(--card-inset-inline)) calc(var(--card-held-r) + var(--card-inset-block));
+    --card-held-lead: calc(var(--card-held-lead-r) + var(--card-inset-inline)) calc(var(--card-held-lead-r) + var(--card-inset-block));
+  }
+  .card:has(> .button.cc-sm:is(.cc-hold-ss, .cc-hold-se, .cc-hold-es, .cc-hold-ee), > :not(.card, [hidden]) > .button.cc-sm:is(.cc-hold-ss, .cc-hold-se, .cc-hold-es, .cc-hold-ee)) { --card-held-h: var(--size-control-sm); }
+  .card:has(> .button.cc-md:is(.cc-hold-ss, .cc-hold-se, .cc-hold-es, .cc-hold-ee), > :not(.card, [hidden]) > .button.cc-md:is(.cc-hold-ss, .cc-hold-se, .cc-hold-es, .cc-hold-ee)) { --card-held-h: var(--size-control-md); }
+  .card:has(> .button.cc-lg:is(.cc-hold-ss, .cc-hold-se, .cc-hold-es, .cc-hold-ee), > :not(.card, [hidden]) > .button.cc-lg:is(.cc-hold-ss, .cc-hold-se, .cc-hold-es, .cc-hold-ee)) { --card-held-h: var(--size-control-xl); }
+  .card:has(> .tag:is(.cc-hold-ss, .cc-hold-se, .cc-hold-es, .cc-hold-ee), > :not(.card, [hidden]) > .tag:is(.cc-hold-ss, .cc-hold-se, .cc-hold-es, .cc-hold-ee)) { --card-held-h: var(--tag-default-h); --card-held-r: min(max(var(--tag-r-fixed), calc(var(--card-held-h) * var(--tag-r-ratio))), calc(var(--card-held-h) / 2)); }
+  .card:has(> .tag.cc-sm:is(.cc-hold-ss, .cc-hold-se, .cc-hold-es, .cc-hold-ee), > :not(.card, [hidden]) > .tag.cc-sm:is(.cc-hold-ss, .cc-hold-se, .cc-hold-es, .cc-hold-ee)) { --card-held-h: var(--size-control-xs); }
+  .card:has(> .tag.cc-md:is(.cc-hold-ss, .cc-hold-se, .cc-hold-es, .cc-hold-ee), > :not(.card, [hidden]) > .tag.cc-md:is(.cc-hold-ss, .cc-hold-se, .cc-hold-es, .cc-hold-ee)) { --card-held-h: var(--size-control-sm); }
+  .card:has(> .tag.cc-lg:is(.cc-hold-ss, .cc-hold-se, .cc-hold-es, .cc-hold-ee), > :not(.card, [hidden]) > .tag.cc-lg:is(.cc-hold-ss, .cc-hold-se, .cc-hold-es, .cc-hold-ee)) { --card-held-h: var(--size-control-md); }
+  .card:has(> :is(.button, .tag):is(.cc-hold-ss, .cc-hold-es) > .avatar:first-child, > :not(.card, [hidden]) > :is(.button, .tag):is(.cc-hold-ss, .cc-hold-es) > .avatar:first-child) { --card-held-lead-r: calc(var(--card-held-h) / 2); }
+  .card:has(> :is(.button, .tag):is(.cc-hold-ss, .cc-hold-es) > .avatar:is(.cc-group, .cc-space):first-child, > :not(.card, [hidden]) > :is(.button, .tag):is(.cc-hold-ss, .cc-hold-es) > .avatar:is(.cc-group, .cc-space):first-child) {
+    --card-held-spread: clamp(var(--line), calc((var(--card-held-h) - var(--size-control-md)) * 999 + var(--line) * 3), calc(var(--line) * 3));
+    --card-held-lead-r: calc((var(--card-held-h) - var(--hold-in) * 2 - var(--card-held-spread) * 2) / 4 + var(--card-held-spread) + var(--hold-in));
+  }
+  .card:has(> .cc-hold-ss:not([hidden]), > :first-child:not(.card, [hidden]) > .cc-hold-ss:not([hidden])) { --card-r-ss: var(--card-held-lead); }
+  .card:has(> .cc-hold-se:not([hidden]), > :first-child:not(.card, [hidden]) > .cc-hold-se:not([hidden])) { --card-r-se: var(--card-held); }
+  .card:has(> .cc-hold-es:not([hidden]), > :last-child:not(.card, [hidden]) > .cc-hold-es:not([hidden])) { --card-r-es: var(--card-held-lead); }
+  .card:has(> .cc-hold-ee:not([hidden]), > :last-child:not(.card, [hidden]) > .cc-hold-ee:not([hidden])) { --card-r-ee: var(--card-held); }
+
 
   /* Field and input: the archetype for everything typed or chosen ------------
      One box for input, select and textarea: it occupies whole cells, so a field

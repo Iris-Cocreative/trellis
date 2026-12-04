@@ -191,6 +191,7 @@
   .demo-done { opacity: .55; }
   .demo-done .avatar { filter: grayscale(1); }
   .demo-tiles { --grid-min: calc(var(--u) * 28); }
+  .demo-held-end { justify-content: flex-end; }   /* a control at the end of a card's last row (D123) */
   .demo-list-mark .dot { --dot-size: calc(var(--u) * .75); }
   .demo-list-center { --list-align: center; }
   /* Stages: a card that is a scope and a mood, so both themes show at once. */

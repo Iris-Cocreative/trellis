@@ -25,6 +25,14 @@
 //           a label beside a control meets its middle, a block in a stack, a
 //           card, a section and the rest is whole cells, and settle.js counts
 //           no cells for text in a row
+//   held    held geometry (D123): a face or a square at the start of a button,
+//           a tag or a menu row is a quarter cell and its ring from the top,
+//           the bottom and the start, and the start corners share its center;
+//           a glyph is on the center of its end's circle, at either end; a
+//           menu of faces takes its rows' corner plus its padding; a card's
+//           corner follows a control held in it, so a face, its tag and the
+//           card share one center, left to right and right to left; a hidden
+//           control leaves the corner as it was
 //   wrap    a cap-centered label that wraps is marked, hangs from its row's
 //           top line and rounds up to whole cells; one that doesn't, centers
 //   modal   the real dialog: modal, page locked, on screen, a tray flush to
@@ -716,6 +724,99 @@ const chromium = require('./chromium');
     host.remove();
     return fails;
   }));
+  // Held geometry (D123): a holder's corner is the corner of what it holds plus
+  // the space between them. A face or a square at the start of a button, a tag
+  // or a menu row is as far from the top as from the bottom and the start, a
+  // quarter cell and its ring, and the start corners share its center; a glyph
+  // is centered on the end's circle, at either end, and changes no corner; a
+  // menu of faces takes its rows' corner plus its padding; a card's corner
+  // follows a control held in it, each way by the card's inset, so a face, its
+  // tag and the card share one center, in both directions of writing; and a
+  // hidden control leaves the corner as it was.
+  fails.push(...await page.evaluate(async () => {
+    const fails = [], u = Trellis.cell(), box = e => e.getBoundingClientRect(), px = v => parseFloat(v) || 0, host = document.createElement('div');
+    const face = (cls, t) => `<span class="avatar${cls}">${t}</span>`, icon = '<svg class="icon" viewBox="0 0 14 14"><path d="M7 1v12M1 7h12"/></svg>';
+    const HOLDERS = [
+      ['a button', (m, e) => `<button class="button" type="button">${m}<span class="button-label">Marisol</span>${e}</button>`],
+      ['a medium button', (m, e) => `<button class="button cc-md" type="button">${m}<span class="button-label">Marisol</span>${e}</button>`],
+      ['a small button', (m, e) => `<button class="button cc-sm" type="button">${m}<span class="button-label">Marisol</span>${e}</button>`],
+      ['a large tag', (m, e) => `<span class="tag cc-lg">${m}<span class="tag-label">Marisol</span>${e}</span>`],
+      ['a tag', (m, e) => `<span class="tag cc-md">${m}<span class="tag-label">Marisol</span>${e}</span>`],
+      ['a menu row', (m, e) => `<div class="float options-card"><button class="options-card-item" type="button">${m}<span class="options-card-label">Marisol</span>${e.replace('class="icon"', 'class="icon cc-end"')}</button></div>`],
+    ];
+    const MARKS = [['a face', face('', 'MV')], ['a square', face(' cc-group', 'SL')], ['a plain face', face(' cc-plain', 'MV')], ['an icon', icon], ['a dot', '<span class="dot"></span>']];
+    const card = (dir, tag) => `<article class="card stack" dir="${dir}" data-chain><p class="t-sm">Autumn swap</p><div class="cluster">${tag}</div></article>`;
+    host.className = 'stack';
+    host.style.cssText = 'position:absolute;top:0;left:0;width:' + (u * 40) + 'px';
+    host.innerHTML = HOLDERS.map(([hn, h]) => MARKS.map(([mn, m]) => `<div class="cluster" data-case="${mn} in ${hn}">${h(m, '')}${h(m, icon)}</div>`).join('')).join('')
+      + ['ltr', 'rtl'].map(dir => card(dir, `<span class="tag cc-lg cc-hold-es">${face('', 'MV')}<span class="tag-label">Marisol</span></span>`) + card(dir, `<span class="tag cc-lg cc-hold-es">${face(' cc-group', 'SL')}<span class="tag-label">Seed library</span></span>`)
+        + card(dir, `<span class="tag cc-hold-es">${face(' cc-space', 'SL')}<span class="tag-label">Seed library</span></span>`)).join('')
+      + '<article class="card stack" data-corner><p class="t-sm">New variety</p><div class="cluster"><button class="button cc-primary cc-hold-es" type="button"><span class="button-label">Save</span></button></div></article>'
+      + '<article class="card stack" data-top><button class="button cc-sm cc-hold-se" type="button"><span class="button-label">Edit</span></button><p class="t-sm">New variety</p></article>';
+    document.body.appendChild(host);
+    await Trellis.settled();
+    const q = getComputedStyle(host), line = 1;
+    // The space round a lead mark, and the corner that follows it.
+    host.querySelectorAll('[data-case]').forEach(c => {
+      const k = c.dataset.case;
+      [...c.querySelectorAll('.button, .tag, .options-card-item')].forEach((h, i) => {
+        const m = h.firstElementChild, H = box(h), M = box(m), cs = getComputedStyle(h), top = M.top - H.top, bot = H.bottom - M.bottom, start = M.left - H.left;
+        const r = px(cs.borderStartStartRadius), own = px(cs.borderStartEndRadius), R = Math.min(r, H.height / 2);
+        if (Math.abs(top - bot) > .5 || Math.abs(top - start) > .5) fails.push(`held: ${k}: ${top.toFixed(2)}px over its mark, ${bot.toFixed(2)}px under it and ${start.toFixed(2)}px before it, not equal`);
+        if (m.matches('.avatar')) {
+          const mc = getComputedStyle(m), spread = m.matches('.cc-plain') ? 0 : H.height >= u * 2.5 - .01 ? 3 * line : line, mr = m.matches('.cc-group') ? M.width / 4 : M.width / 2;
+          if (Math.abs(top - spread - u / 4) > .5) fails.push(`held: ${k}: its ring is ${(top - spread).toFixed(2)}px from the top, not a quarter cell`);
+          if (!i && Math.abs(px(mc.fontSize) - M.width / 2) > .1) fails.push(`held: ${k}: its initials are ${mc.fontSize}, not half the face`);
+          // One center: the face's corner and the holder's start corner.
+          if (Math.abs((H.left + R) - (M.left + mr)) > .5 || Math.abs((H.top + R) - (M.top + mr)) > .5) fails.push(`held: ${k}: its start corner (${r}px) is centered ${(H.left + R - M.left - mr).toFixed(2)}px, ${(H.top + R - M.top - mr).toFixed(2)}px off its mark's`);
+          if (h.matches('.button') && Math.abs(Math.min(own, H.height / 2) - H.height / 2) > .5) fails.push(`held: ${k}: its end corner is ${own}px, not its own`);
+        } else if (Math.abs(M.top + M.height / 2 - (H.top + H.height / 2)) > .5 || Math.abs(M.left + M.width / 2 - (H.left + H.height / 2)) > .5) fails.push(`held: ${k}: a glyph is not on the center of its end's circle`);
+        if (i) {
+          const e = box(h.lastElementChild), end = H.right - e.right, under = H.bottom - e.bottom;
+          if (Math.abs(end - under) > .5) fails.push(`held: ${k}: its end glyph is ${end.toFixed(2)}px from the end and ${under.toFixed(2)}px from the bottom`);
+        }
+      });
+    });
+    // A menu of faces: its rows' corner plus its padding.
+    const menu = host.querySelector('.options-card:has(.avatar)'), words = document.createElement('div');
+    words.className = 'float options-card'; words.innerHTML = '<button class="options-card-item" type="button"><span class="options-card-label">Family</span></button>';
+    host.appendChild(words);
+    const mr = px(getComputedStyle(menu).borderStartStartRadius), row = menu.firstElementChild, pad = px(getComputedStyle(menu).paddingLeft);
+    if (Math.abs(mr - (box(row).height / 2 + pad)) > .5) fails.push(`held: a menu of faces has a ${mr}px corner, not its rows' ${box(row).height / 2} plus its padding, ${pad}`);
+    const wr = px(getComputedStyle(words).borderStartStartRadius), wl = box(words.firstElementChild.firstElementChild).left - box(words.firstElementChild).left;
+    if (wr >= mr) fails.push(`held: a menu of words has a ${wr}px corner, as round as a menu of faces`);
+    if (Math.abs(wl - u / 2) > .5) fails.push(`held: a menu of words starts its words ${wl.toFixed(2)}px in, not half a cell`);
+    // A face in a tag in a card's corner: three corners, one center.
+    host.querySelectorAll('[data-chain]').forEach(c => {
+      const rtl = c.dir === 'rtl', tag = c.querySelector('.tag'), av = tag.firstElementChild, C = box(c), T = box(tag), A = box(av), cc = getComputedStyle(c), tc = getComputedStyle(tag);
+      const k = `${rtl ? 'right to left, ' : ''}${av.matches('.cc-group, .cc-space') ? 'a square' : 'a face'} in a ${Math.round(T.height)}px tag in a card's corner`;
+      const two = v => v.split(' ').map(px), [ch, cv = ch] = two(cc.borderEndStartRadius), tr = px(tc.borderEndStartRadius), ar = av.matches('.cc-group, .cc-space') ? A.width / 4 : A.width / 2;
+      const x = (B, r) => rtl ? B.right - r : B.left + r, y = (B, r) => B.bottom - r;
+      const at = [[x(A, ar), y(A, ar)], [x(T, tr), y(T, tr)], [x(C, ch), y(C, cv)]];
+      for (const [n, i] of [['the tag\'s', 1], ['the card\'s', 2]]) {
+        if (Math.abs(at[i][0] - at[0][0]) > .5 || Math.abs(at[i][1] - at[0][1]) > .5) fails.push(`held: ${k}: ${n} corner is centered ${(at[i][0] - at[0][0]).toFixed(2)}px, ${(at[i][1] - at[0][1]).toFixed(2)}px off the face's`);
+      }
+      const other = px(cc.borderStartStartRadius);
+      if (two(cc.borderEndEndRadius)[0] !== other || two(cc.borderStartEndRadius)[0] !== other) fails.push(`held: ${k}: a corner that holds nothing changed`);
+      const edge = c.querySelector(':scope > :last-child'), after = getComputedStyle(c, '::after');
+      if (two(after.borderEndStartRadius)[0] !== ch) fails.push(`held: ${k}: the card's line does not follow its corner`);
+    });
+    // A button: the card's corner is the button's plus the inset; hidden, it is the card's own.
+    const c = host.querySelector('[data-corner]'), b = c.querySelector('.button'), cc = getComputedStyle(c);
+    const own = px(cc.borderStartStartRadius), inset = px(cc.paddingLeft), br = Math.min(px(getComputedStyle(b).borderEndStartRadius), box(b).height / 2);
+    const held = cc.borderEndStartRadius.split(' ').map(px);
+    if (Math.abs(held[0] - (br + inset)) > .5) fails.push(`held: a card that holds a button in its corner has ${held[0]}px there, not the button's ${br} plus its inset, ${inset}`);
+    if (Math.abs(box(b).left - box(c).left - inset) > .5 || Math.abs(box(c).bottom - box(b).bottom - px(cc.paddingBottom)) > .5) fails.push('held: a button in a card\'s corner is not the card\'s inset from both edges');
+    b.hidden = true;
+    if (px(getComputedStyle(c).borderEndStartRadius) !== own) fails.push(`held: a hidden control still holds its card's corner (${getComputedStyle(c).borderEndStartRadius}, the card's own is ${own}px)`);
+    b.hidden = false;
+    if (px(getComputedStyle(c).borderEndStartRadius) === own) fails.push('held: a control shown again does not hold its card\'s corner');
+    const t = host.querySelector('[data-top]'), tc = getComputedStyle(t), tb = t.querySelector('.button');
+    if (Math.abs(px(tc.borderStartEndRadius) - (box(tb).height / 2 + px(tc.paddingLeft))) > .5) fails.push(`held: a small button held in a card's top corner gives it ${tc.borderStartEndRadius}`);
+    if (px(tc.borderStartStartRadius) !== px(tc.borderEndEndRadius)) fails.push('held: a card\'s other corners changed with its top one');
+    host.remove();
+    return fails;
+  }));
   // A button's face (D100): a scope sets its family, weight, case and letter
   // spacing, and the spaced label stays centered (the spacing after its last
   // letter is given back before its first, as an indent). Padding stays even, and
@@ -1310,7 +1411,7 @@ const chromium = require('./chromium');
     return fails;
   }));
   // A switch in a menu row: the row is the control, the switch an empty span at
-  // its end. It keeps no room for a label, ends where a row's end icon does, is
+  // its end. It keeps no room for a label, ends the row's padding from its end, is
   // lit by its row's aria-checked, and the row is not washed as chosen.
   fails.push(...await page.evaluate(async () => {
     const fails = [], host = document.createElement('div');
@@ -1321,8 +1422,11 @@ const chromium = require('./chromium');
     const $ = id => document.getElementById(id), row = $('sw-row'), sw = row.querySelector('.switch'), near = (a, b) => Math.abs(a - b) < .6;
     const track = e => getComputedStyle(e, '::after'), r = e => e.getBoundingClientRect();
     if (!near(r(sw).width, parseFloat(track(sw).width))) fails.push(`an empty switch is ${r(sw).width.toFixed(1)}px wide, not its track's ${track(sw).width}: it keeps room for a label`);
-    const end = r($('sw-plain').querySelector('.icon')).right;
-    if (!near(r(sw).right, end)) fails.push(`a menu row's switch ends at ${r(sw).right.toFixed(1)}, not where a row's end icon does (${end.toFixed(1)})`);
+    // A switch has a body, so it sits the row's padding from its end; an end
+    // icon is a glyph, on the center of the end's circle (D123).
+    const pad = parseFloat(getComputedStyle(row).paddingRight), ic = r($('sw-plain').querySelector('.icon')), plain = r($('sw-plain'));
+    if (!near(r(row).right - r(sw).right, pad)) fails.push(`a menu row's switch ends ${(r(row).right - r(sw).right).toFixed(1)}px from its row's end, not the row's padding (${pad})`);
+    if (!near(plain.right - ic.right, plain.bottom - ic.bottom)) fails.push(`a menu row's end icon is ${(plain.right - ic.right).toFixed(1)}px from the end and ${(plain.bottom - ic.bottom).toFixed(1)}px from the bottom`);
     if (track(sw).backgroundColor !== track($('sw-off')).backgroundColor) fails.push("an unchecked row's switch is not drawn off");
     const ground = getComputedStyle(row).backgroundColor;
     row.setAttribute('aria-checked', 'true');

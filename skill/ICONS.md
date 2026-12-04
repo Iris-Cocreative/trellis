@@ -103,7 +103,7 @@ SOFTWARE.
 - A dot is a circle of radius 4 with the stroke. A filled shape has `stroke="none"` and no `fill`.
 - A name for what it shows, in your own prefix: `#my-seed-jar`, never `#ph-…`.
 
-**For a set of your own,** `.icon` alone draws strokes on any square, at `--icon-stroke` in that square's units. A filled or two-toned shape says so on itself: `<g fill="currentColor" stroke="none">`, `class="icon-tone"`. A whole set of filled drawings takes `.cc-phosphor`, which is only: filled unless a shape says otherwise.
+**For a set of your own,** `.icon` alone draws strokes on any square, at `--icon-stroke` in that square's units. Draw to the edge of a 14-unit box (`viewBox="0 0 14 14"`) with `--icon-stroke: 1`: at `--size-icon`, 14px, that is a one-pixel line that fills its box, so it centers on the circle at a control's end (D123). A filled or two-toned shape says so on itself: `<g fill="currentColor" stroke="none">`, `class="icon-tone"`. A whole set of filled drawings takes `.cc-phosphor`, which is only: filled unless a shape says otherwise.
 
 **Optical variants.** One drawing scaled from 12 to 48 is too heavy at one end and too thin at the other, and detail closes up. Change the weight first (the table above). When the detail itself is too much, draw it again for the size:
 

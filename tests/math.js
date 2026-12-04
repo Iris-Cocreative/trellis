@@ -102,7 +102,9 @@ const CASES = [
           expect(near(M.lineHeight(role, actual, u, seed), parseFloat(s.lineHeight), .05), `hanging: ${role}'s line is ${s.lineHeight}, math says ${M.lineHeight(role, actual, u, seed).toFixed(3)}`);
           // The sample sits in a row beside its name, so the row rounds, once, as
           // a whole (D124). A block that rounds by itself, in a stack, is layout.js's.
-          const h = el.closest('.type-row').getBoundingClientRect().height;
+          // Where settle.js rounds (Safari), a .settle block keeps its box and
+          // takes what it is short by as a margin after it.
+          const row = el.closest('.type-row'), h = row.getBoundingClientRect().height + (parseFloat(getComputedStyle(row).marginBottom) || 0);
           expect(near(M.hang(h, u), h, .05), `hanging: ${role}'s row is ${h}px, not whole cells`);
         }
       });

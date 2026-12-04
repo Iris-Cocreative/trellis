@@ -181,6 +181,7 @@
   <a class="toc-link" href="#avatars"><span class="dot cc-quiet" aria-hidden="true"></span><span class="toc-label">Edges</span></a>
   <a class="toc-link" href="#tags"><span class="dot cc-quiet" aria-hidden="true"></span><span class="toc-label">Tags</span></a>
   <a class="toc-link" href="#icons"><span class="dot cc-quiet" aria-hidden="true"></span><span class="toc-label">Icons</span></a>
+  <a class="toc-link" href="#held"><span class="dot cc-quiet" aria-hidden="true"></span><span class="toc-label">Held geometry</span></a>
   <a class="toc-link" href="#floating"><span class="dot cc-quiet" aria-hidden="true"></span><span class="toc-label">Floating surfaces</span></a>
   <a class="toc-link" href="#scrollbars"><span class="dot cc-quiet" aria-hidden="true"></span><span class="toc-label">Scrollbars</span></a>
   <a class="toc-link" href="#context"><span class="dot cc-quiet" aria-hidden="true"></span><span class="toc-label">Context</span></a>
@@ -1703,6 +1704,59 @@
         </div>
         <p class="t-xs faint"><code>img.icon</code> is sized as any icon is, and keeps its own colors in both themes.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="section cc-split" id="held">
+    <header class="section-head stack">
+      <p class="t-eyebrow">Held geometry</p>
+      <h2 class="t-h4">A corner follows what it holds</h2>
+      <p class="t-sm muted">A holder's corner is the corner of what it holds, plus the space between them. A card inside a card already takes its parent's corner less the gap. This is the same sum going outward: a button, a tag, a menu row and a card take their shape from what's in them (<a href="docs/decisions/D123.md">D123</a>).</p>
+    </header>
+    <div class="section-body stack">
+      <h3 class="t-h5">A face, a square, a glyph</h3>
+      <div class="plate" tabindex="0">
+        <div class="matrix stack" id="demo-held">
+          <div class="matrix-row"><span class="t-label cap-center">A face</span><div class="cluster"><button class="button" type="button"><span class="avatar" aria-hidden="true">MV</span><span class="button-label">Marisol Vega</span></button><button class="button" type="button"><span class="avatar cc-group" aria-hidden="true">SL</span><span class="button-label">Seed library</span></button><button class="button cc-md" type="button"><span class="avatar" aria-hidden="true">JB</span><span class="button-label">Jonah Baptiste</span><svg class="icon cc-phosphor" aria-hidden="true"><use href="#ph-caret-down"/></svg></button><button class="button cc-sm" type="button"><span class="avatar" aria-hidden="true">AO</span><span class="button-label">Ada</span></button></div></div>
+          <div class="matrix-row"><span class="t-label cap-center">A tag</span><div class="cluster"><span class="tag cc-lg cc-quiet"><span class="avatar" aria-hidden="true">MV</span><span class="tag-label">Marisol Vega</span></span><span class="tag cc-lg cc-group"><span class="avatar cc-group" aria-hidden="true">SL</span><span class="tag-label">Seed library</span></span><span class="tag cc-quiet"><span class="avatar" aria-hidden="true">AO</span><span class="tag-label">Ada Okafor</span></span><span class="tag cc-group"><span class="avatar cc-group" aria-hidden="true">GS</span><span class="tag-label">Garden stewards</span></span></div></div>
+          <div class="matrix-row"><span class="t-label cap-center">A glyph</span><div class="cluster"><button class="button cc-primary" type="button"><svg class="icon cc-phosphor" aria-hidden="true"><use href="#ph-plus"/></svg><span class="button-label">Add a variety</span></button><button class="button" type="button"><svg class="icon cc-phosphor" aria-hidden="true"><use href="#ph-leaf"/></svg><span class="button-label">Sown</span></button><button class="button" type="button"><span class="button-label">Sort</span><svg class="icon cc-phosphor" aria-hidden="true"><use href="#ph-caret-down"/></svg></button><span class="tag cc-ok"><span class="tag-dot"></span><span class="tag-label">Active</span></span><span class="tag cc-lg cc-ok"><span class="dot cc-ok" aria-hidden="true"></span><span class="tag-label">Growing</span></span><span class="tag cc-lg"><svg class="icon cc-phosphor" aria-hidden="true"><use href="#ph-leaf"/></svg><span class="tag-label">Legumes</span></span></div></div>
+          <div class="matrix-row"><span class="t-label cap-center">Words</span><div class="cluster"><button class="button cc-primary" type="button"><span class="button-label">Save draft</span></button><button class="button" type="button"><span class="button-label">Cancel</span></button><span class="tag cc-lg"><span class="tag-label">Legumes</span></span><span class="tag"><span class="tag-label">Design</span></span></div></div>
+        </div>
+      </div>
+      <p class="t-xs faint">A face or a group's square sits a quarter cell from the top, the bottom and the start of its button, tag or row. The holder sets the face's size, and its start corners are the face's corner plus that quarter cell, so the two curves share a center. Under 30px the ring thins to one line and the face keeps its size. An icon or a status dot has no body, so it sits on the center of the circle at its end and the corner stays as it was. A caret at the far end works the same way. Words sit one corner in, in half cells. A button that leads with a face is round at the start and keeps its own corner at the end.</p>
+
+      <h3 class="t-h5">A menu of people</h3>
+      <div class="grid demo-tiles" id="demo-held-menus">
+        <div class="float options-card settle" role="listbox" aria-label="Owed to">
+          <p class="t-label options-card-heading">People</p>
+          <button class="options-card-item" type="button" role="option" aria-selected="true"><span class="avatar" aria-hidden="true">MV</span><span class="options-card-label">Marisol Vega</span><svg class="icon cc-phosphor cc-end" aria-hidden="true"><use href="#ph-check"/></svg></button>
+          <button class="options-card-item" type="button" role="option"><span class="avatar" aria-hidden="true">JB</span><span class="options-card-label">Jonah Baptiste</span></button>
+          <p class="t-label options-card-heading">Groups</p>
+          <button class="options-card-item" type="button" role="option"><span class="avatar cc-group" aria-hidden="true">SL</span><span class="options-card-label">Seed library</span></button>
+          <button class="options-card-item" type="button" role="option"><svg class="icon cc-phosphor" aria-hidden="true"><use href="#ph-users"/></svg><span class="options-card-label">Everyone at the swap</span></button>
+        </div>
+        <div class="float options-card settle" role="listbox" aria-label="Sort by">
+          <p class="t-label options-card-heading">Sort by</p>
+          <button class="options-card-item" type="button" role="option" aria-selected="true"><span class="options-card-label">Date sown</span><svg class="icon cc-phosphor cc-end" aria-hidden="true"><use href="#ph-check"/></svg></button>
+          <button class="options-card-item" type="button" role="option"><span class="options-card-label">Family</span></button>
+          <button class="options-card-item" type="button" role="option"><span class="options-card-label">Recently changed</span></button>
+        </div>
+      </div>
+      <p class="t-xs faint">A row that leads with a face is round at its start, and the menu's corner is its rows' corner plus its padding: 15 and 3, so 18. A menu of words keeps the corner it had, and its words stay half a cell in.</p>
+
+      <h3 class="t-h5">A control in a card's corner</h3>
+      <div class="grid demo-tiles" id="demo-held-cards">
+        <article class="card stack"><p class="t-h5">New variety</p><p class="t-sm muted">Thirty jars of Cherokee Trail of Tears came in on Saturday.</p><div class="cluster demo-held-end"><button class="button" type="button"><span class="button-label">Cancel</span></button><button class="button cc-primary cc-hold-ee" type="button"><span class="button-label">Save draft</span></button></div></article>
+        <article class="card stack"><p class="t-h5">Autumn swap</p><p class="t-sm muted">Owed to the seed library by October 12.</p><div class="cluster"><span class="tag cc-lg cc-group cc-hold-es"><span class="avatar cc-group" aria-hidden="true">SL</span><span class="tag-label">Seed library</span></span></div></article>
+        <article class="card stack"><p class="t-h5">Germination test</p><p class="t-sm muted">Nothing to approve yet. The button is in the markup, hidden.</p><div class="cluster demo-held-end"><button class="button cc-primary cc-hold-ee" type="button" hidden><span class="button-label">Approve</span></button><span class="tag cc-quiet"><span class="tag-label">Waiting on 4</span></span></div></article>
+      </div>
+      <p class="t-xs faint">A button or a tag in a card's corner says which corner with <code>.cc-hold-ee</code> or <code>.cc-hold-es</code> (<code>-ss</code> and <code>-se</code> for the top). It sits the card's padding in from both edges, and that one corner of the card becomes the control's corner plus the padding. The other three don't change. In the second card the square, the tag and the card share one center. A hidden control leaves the corner alone, as in the third.</p>
+<pre class="code settle" tabindex="0">&lt;article class="card stack"&gt;
+  …
+  &lt;div class="cluster"&gt;
+    &lt;button class="button cc-primary <span class="k">cc-hold-ee</span>"&gt;Save draft&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/article&gt;</pre>
     </div>
   </section>
 
