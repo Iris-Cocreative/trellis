@@ -770,6 +770,12 @@ const chromium = require('./chromium');
           // One center: the face's corner and the holder's start corner.
           if (Math.abs((H.left + R) - (M.left + mr)) > .5 || Math.abs((H.top + R) - (M.top + mr)) > .5) fails.push(`held: ${k}: its start corner (${r}px) is centered ${(H.left + R - M.left - mr).toFixed(2)}px, ${(H.top + R - M.top - mr).toFixed(2)}px off its mark's`);
           if (h.matches('.button') && Math.abs(Math.min(own, H.height / 2) - H.height / 2) > .5) fails.push(`held: ${k}: its end corner is ${own}px, not its own`);
+          // As drawn: where two corners on a side come to more than the side, the
+          // browser scales all four down together, and a start corner of a few
+          // pixels beside an end of --r-round is drawn square. Computed styles
+          // keep the asked values, so the sums are checked.
+          const es = px(cs.borderEndStartRadius), ee = px(cs.borderEndEndRadius);
+          if (r + own > H.width + .5 || es + ee > H.width + .5 || r + es > H.height + .5 || own + ee > H.height + .5) fails.push(`held: ${k}: its corners (${r}, ${own}, ${ee}, ${es}px) overlap in a ${H.width.toFixed(1)} by ${H.height.toFixed(1)}px box, so its start is drawn square`);
         } else if (Math.abs(M.top + M.height / 2 - (H.top + H.height / 2)) > .5 || Math.abs(M.left + M.width / 2 - (H.left + H.height / 2)) > .5) fails.push(`held: ${k}: a glyph is not on the center of its end's circle`);
         if (i) {
           const e = box(h.lastElementChild), end = H.right - e.right, under = H.bottom - e.bottom;
