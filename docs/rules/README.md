@@ -2,7 +2,7 @@
 
 A rule is a constraint the foundation keeps everywhere, with a reason, a failure it prevents and a way it is checked. This chapter is the review standard: a change that breaks a rule either fixes the change or changes the rule, through a decision.
 
-`R1` to `R22` keep the README's numbers. `F1` to `F6` are the rules for free, flowing and moving layouts. Page shapes and IDs are in [the knowledge base's README](../README.md).
+`R1` to `R23` keep the README's numbers. `F1` to `F6` are the rules for free, flowing and moving layouts. Page shapes and IDs are in [the knowledge base's README](../README.md).
 
 A rule is `questioned` when its reason is missing, the code does not keep it, or a test is missing for something it claims. Each questioned page says what is missing.
 
@@ -42,6 +42,7 @@ A rule is `questioned` when its reason is missing, the code does not keep it, or
 | [R20](R20.md) | Every sideways scroller can be reached by keyboard | settled | `tests/align.js` (keyboard reach, every run) |
 | [R21](R21.md) | Depth is the ground | settled | `tests/layout.js` (levels, corners, grouped rows, trays), `tests/contract.js` (ink on the new grounds) |
 | [R22](R22.md) | Padding clears the corner | settled | `tests/layout.js` (corner) |
+| [R23](R23.md) | A corner follows what it holds | settled | `tests/layout.js` (held) |
 
 ## Free, flowing and moving layouts
 

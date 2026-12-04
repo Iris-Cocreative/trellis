@@ -100,8 +100,12 @@ const CASES = [
           expect(near(lh / u, Math.round(lh / u), .001), `standing: ${role}'s line is not whole cells`);
         } else {
           expect(near(M.lineHeight(role, actual, u, seed), parseFloat(s.lineHeight), .05), `hanging: ${role}'s line is ${s.lineHeight}, math says ${M.lineHeight(role, actual, u, seed).toFixed(3)}`);
-          const h = el.getBoundingClientRect().height;
-          expect(near(M.hang(h, u), h, .05), `hanging: ${role}'s block is ${h}px, not whole cells`);
+          // The sample sits in a row beside its name, so the row rounds, once, as
+          // a whole (D124). A block that rounds by itself, in a stack, is layout.js's.
+          // Where settle.js rounds (Safari), a .settle block keeps its box and
+          // takes what it is short by as a margin after it.
+          const row = el.closest('.type-row'), h = row.getBoundingClientRect().height + (parseFloat(getComputedStyle(row).marginBottom) || 0);
+          expect(near(M.hang(h, u), h, .05), `hanging: ${role}'s row is ${h}px, not whole cells`);
         }
       });
       floored('on the page', onPage);

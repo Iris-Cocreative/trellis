@@ -69,7 +69,9 @@ const { FLOORS } = require('../tools/product');
     const SKIP = '.measure-layer,svg,[popover],.nav,.float,.avatar,.code-panel,.shell-nav,[data-by-ratio]';
     const off = (v) => { const m = ((v % u) + u) % u; return m > .5 && m < u - .5; };
     const desc = e => e.tagName.toLowerCase() + '.' + [...e.classList].join('.') + ' "' + (e.textContent || '').trim().slice(0, 28) + '"';
-    const out = { u, text: 0, box: 0, offText: [], offBox: [], band: 0 };
+    const out = { u, text: 0, box: 0, offText: [], offBox: [], band: 0, centered: 0 };
+    // Where text stacks (D124), as core.css and settle.js list it.
+    const STACKS = '.stack, .card, .section-body, .modal-body, .member-tile-body, .cover-body, .field, .pair, .options-card, .chat-item-body, .chat-quote, .chat-link';
     // Prose: bare tags, no classes, so the roles are read from the tag. Inside a
     // table only the rows are checked: a cell's left edge belongs to its column.
     const P_STANDS = 'h1,h2,h3', P_INLINEISH = 'td,th,tbody,thead,summary *,pre *,pre';
@@ -133,7 +135,15 @@ const { FLOORS } = require('../tools/product');
       } else if (TEXT.test(e.className)) {
         out.text++;
         const edge = STANDS.test(e.className) ? bot : t;
-        if (off(edge)) out.offText.push(desc(e) + (STANDS.test(e.className) ? ' baseline@' : ' top@') + edge.toFixed(1));
+        // Text rounds where it stacks (D124). Anywhere else (a row, a bar) it
+        // keeps its trimmed height: it hangs from a line, or it is centered in
+        // what holds it, as far from its top to the capitals as from the
+        // baseline to its bottom.
+        if (off(edge) && !STANDS.test(e.className) && !e.parentElement.matches(STACKS)) {
+          const P = e.parentElement.getBoundingClientRect(), above = b.top - P.top, below = P.bottom - b.bottom;
+          out.centered++;
+          if (Math.abs(above - below) > .5) out.offText.push(desc(e) + ' in a row, neither on a line (top@' + t.toFixed(1) + ') nor centered: ' + above.toFixed(2) + ' over, ' + below.toFixed(2) + ' under');
+        } else if (off(edge)) out.offText.push(desc(e) + (STANDS.test(e.className) ? ' baseline@' : ' top@') + edge.toFixed(1));
       } else if (BOX.test(e.className)) {
         out.box++;
         // A right-aligned end (a row's end, its swipe actions) and bleeding media have a free left edge, by design.
@@ -325,7 +335,7 @@ const { FLOORS } = require('../tools/product');
   await Promise.race([browser.close(), new Promise(r => setTimeout(r, 5000))]); // WebKit on Windows can hang on close
   const bad = r.offText.length + r.offBox.length + r.offProse.length + errors.length + r.noReach.length + (r.scrollW > r.vw ? 1 : 0) + (band ? band.fails.length : 0) + (small ? small.fails.length : 0);
   console.log(`${flags.includes('webkit') ? 'webkit' : 'chromium'} ${size} ${product} ${theme} ${flags.join(' ')} :: u=${r.u} frame=${r.frame} gutter=${r.gutter} ` +
-    `text ${r.offText.length}/${r.text + r.rows} off (${r.rows} rows) · boxes ${r.offBox.length}/${r.box} off · prose ${r.offProse.length}/${r.prose} off · scroll ${r.scrollW}/${r.vw} · unreachable ${r.noReach.length}/${r.scrollers} · errors ${errors.length}` +
+    `text ${r.offText.length}/${r.text + r.rows} off (${r.rows} rows, ${r.centered} centered in a row) · boxes ${r.offBox.length}/${r.box} off · prose ${r.offProse.length}/${r.prose} off · scroll ${r.scrollW}/${r.vw} · unreachable ${r.noReach.length}/${r.scrollers} · errors ${errors.length}` +
     (band && band.low ? ` · band ${r.band} blocks, ${band.fails.length} off, text from ${band.low.toFixed(1)}:1` : '') +
     (small ? ` · eyebrows ${small.n}, from ${small.low.toFixed(1)}:1` : '') +
     (r.calcSize ? '' : ' · (no calc-size: settle.js)'));
