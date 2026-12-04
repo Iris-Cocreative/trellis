@@ -710,7 +710,9 @@ const chromium = require('./chromium');
     host.querySelectorAll('[data-bar]').forEach(bar => {
       const w = bar.firstElementChild, B = box(bar), W = box(w), above = W.top - B.top, below = B.bottom - base(w);
       if (Math.abs(above - below) > .5) fails.push(`text on the grid: one line of ${bar.dataset.bar} in a three-cell row is ${above.toFixed(2)}px under its top and ${below.toFixed(2)}px over its bottom, not centered`);
-      if (W.height > u * 2.5 || (whole(W.height) && Math.abs(W.height - Math.round(W.height / u) * u) < .01)) fails.push(`text on the grid: ${bar.dataset.bar} in a row is ${W.height.toFixed(2)}px tall, rounded where nothing stacks`);
+      // Its trimmed height is its capitals' (a font's may happen to be a whole cell).
+      const c = document.createElement('span'); c.style.cssText = 'position:absolute;visibility:hidden;height:1cap'; w.append(c); const cap = box(c).height; c.remove();
+      if (Math.abs(W.height - cap) > .5) fails.push(`text on the grid: ${bar.dataset.bar} in a row is ${W.height.toFixed(2)}px tall, not its capitals' ${cap.toFixed(2)}px: rounded where nothing stacks`);
       if (w.style.getPropertyValue('--settle-n')) fails.push(`text on the grid: ${bar.dataset.bar} in a row was given a count of cells`);
     });
     const beside = host.querySelector('[data-beside]'), l = box(beside.firstElementChild), c = box(beside.lastElementChild);
