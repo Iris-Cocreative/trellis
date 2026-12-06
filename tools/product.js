@@ -8,8 +8,8 @@
                 scopes it brings (D96), all in @layer trellis.product
      knobs      it sets variables only, and only those product.template.css lists,
                 or a color of its own, --seed-own-<name>, which must be a color (D117);
-                --night-lift, --day-depth, --color-lift and --ink-flip must be plain
-                numbers, and over their floors
+                --night-lift, --day-depth, --color-lift, --ink-flip, --day-ink and
+                --night-ink must be plain numbers, and inside their limits
      contrast   every text role, the accent and its ink, each status as a line,
                 each stage's ink, each of the product's own colors' ink and the ink
                 on its solid fill, a solid kind's ink and an outline button's
@@ -58,8 +58,13 @@ const OWN = /^--seed-own-(?!.*-(?:ink|solid|tint)$)[a-z][a-z0-9-]*$/;
 //               tertiary ink falls to its floor, and any hue in the grounds takes it under (D117)
 //   day-depth   a raised surface is white at 0, so nothing is left to lift it into
 //   color-lift  a hue is lifted at night, never lowered
+//   day-ink, night-ink   how light text is in each theme (D125). Stronger has no limit but the
+//               end of the scale. Softer stops at the second ink, which stays where it is: text
+//               is never the quieter of the two
 const NUMBERS = { 'color-lift': ['lift', 0, 'a color is lifted at night, never lowered'], 'ink-flip': ['flip', 0, 'it is a lightness'],
-  'night-lift': ['nightLift', -0.025, 'a night deeper than that takes tertiary ink under 4.5:1'], 'day-depth': ['dayDepth', 0, 'a raised surface is white by day already'] };
+  'night-lift': ['nightLift', -0.025, 'a night deeper than that takes tertiary ink under 4.5:1'], 'day-depth': ['dayDepth', 0, 'a raised surface is white by day already'],
+  'day-ink': ['dayInk', 0, 'text by day is from black to as light as the second ink', M.SEED.color.neutrals['text-secondary'][0]],
+  'night-ink': ['nightInk', M.SEED.color.neutrals['text-secondary'][1], 'text at night is from as dark as the second ink to white', 1] };
 const isNumber = (s) => /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s);
 // What an outline button takes its color from (.button.cc-outline, D115): its ink is a label.
 const OUTLINES = ['accent', 'ok', 'alert'];
@@ -141,8 +146,12 @@ function scopesOf(css, label, fails = []) {
 // sRGB holds little color, so a strong --seed-night that is in at core's night can be out of it (D117).
 function ranges(label, seed) {
   const fails = [], col = seed.color;
-  for (const [k, [name, floor, why]] of Object.entries(NUMBERS))
-    if ((col[name] || 0) < floor) fails.push(`${label}: --${k} is ${col[name]}, under its floor of ${floor}: ${why}`);
+  for (const [k, [name, floor, why, ceiling]] of Object.entries(NUMBERS)) {
+    // An ink knob a layer leaves is text's own lightness on the ladder, which is inside its limits.
+    if (col[name] == null) continue;
+    if (col[name] < floor) fails.push(`${label}: --${k} is ${col[name]}, under its floor of ${floor}: ${why}`);
+    else if (col[name] > ceiling) fails.push(`${label}: --${k} is ${col[name]}, over its ceiling of ${ceiling}: ${why}`);
+  }
   if (fails.length || !(col.nightLift < 0)) return fails;
   const p = M.palette('dark', seed), out = Object.keys(p).filter((k) => /^(bg|border)/.test(k) && !M.inGamut(p[k]));
   if (out.length) fails.push(`${label}: with --night-lift at ${col.nightLift}, the night's ${out.map((k) => '--' + k).join(', ')} ${out.length > 1 ? 'are' : 'is'} outside sRGB: quiet --seed-night (the ground, if that isn't set), or raise the lift`);

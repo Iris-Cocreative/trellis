@@ -242,6 +242,7 @@ Our apps carry rich content from editors and markdown, which arrives as bare tag
 - **Paper and ink, from the neutral:** `--seed-ground` for every ground and edge, and `--seed-ink` for every text role, so the paper and the ink can be different hues ([D96](docs/decisions/D96.md)).
 - **Night:** grounds and edges take `--seed-night` (which follows the ground) and are lightened by `--night-lift`, so a ground can change hue after dark ([D97](docs/decisions/D97.md)). At 0 it's core's night; up to about .1 gives a dusk, and under 0, no lower than -.025, a night deeper than core's ([D117](docs/decisions/D117.md)). `--seed-accent-night` gives the accent its own night color in place of the lifted one, and `--seed-ink-night` does the same for text (it follows the ink) ([D98](docs/decisions/D98.md)).
 - **Day:** `--day-depth` darkens grounds and edges by day. It's 0 by default and never under 0; .019 gives a light beige ground ([D98](docs/decisions/D98.md)).
+- **How light text is:** `--day-ink` and `--night-ink` are the lightness of `--text` in each theme, .213 and .967 by default ([D125](docs/decisions/D125.md)). A stronger ink (lower by day, higher at night) takes the three quieter inks part of the way with it: at `--day-ink: .15` they are .349, .482 and .671 where core has .397, .52 and .695. A softer ink moves text alone, and stops at the second ink: `--day-ink` is from 0 to .397, `--night-ink` from .823 to 1.
 
 **A product's own colors ([D117](docs/decisions/D117.md)).** A color core has no seed for (a gold, an axis of an assessment) is named in the product layer, `--seed-own-<name>`, on the root or a scope. An element takes one as its `--seed`, with `.u-seed` on a part of the app's own, or `.cc-seed` on a `.tag` or a `.dot`, and has its roles in both themes:
 
@@ -276,7 +277,7 @@ Our apps carry rich content from editors and markdown, which arrives as bare tag
 - every stage's ink: 4.5:1 on the page and on every raised level, whatever color the stage was given ([D107](docs/decisions/D107.md))
 - the ink of every color of the product's own: 4.5:1 on the page and on every raised level; and the label on its solid fill: 4.5:1 ([D117](docs/decisions/D117.md))
 
-A stage's fill, or a product's own color's, has no floor, so it can be pale. `--night-lift`, `--day-depth`, `--color-lift` and `--ink-flip` must be plain numbers, and no lower than their floors (-.025, 0, 0, 0); a night lifted under 0 must be inside sRGB.
+A stage's fill, or a product's own color's, has no floor, so it can be pale. `--night-lift`, `--day-depth`, `--color-lift` and `--ink-flip` must be plain numbers, and no lower than their floors (-.025, 0, 0, 0); a night lifted under 0 must be inside sRGB. `--day-ink` and `--night-ink` must be plain numbers inside their limits (0 to .397, .823 to 1), and inside them can't take text under a floor it held ([D125](docs/decisions/D125.md)).
 
 ## Rules
 

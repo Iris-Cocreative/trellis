@@ -95,6 +95,8 @@
     --color-lift: .17;                                   /* how much lighter every hue is in the dark theme */
     --night-lift: 0;                                     /* how much lighter every ground and edge is at night: 0 is the default night ground, .1 a lighter dusk, -.012 a deeper night; never under -.025 */
     --day-depth: 0;                                      /* how much darker every ground and edge is by day: 0 is white paper, .02 a faint tint, like linen; never under 0 */
+    --day-ink: .213;                                     /* how light text is by day, as an OKLCH lightness: .15 is a darker ink, and the quieter inks go part of the way with it; .3 is a softer one. From 0 to .397, the second ink */
+    --night-ink: .967;                                   /* how light text is at night: 1 is white, and the quieter inks go part of the way with it; .93 is a softer ink. From .823, the second ink, to 1 */
     --ink-flip: .58;                                     /* ink on the accent is white below this lightness, dark above */
     --gradient-space: oklch;                             /* the space gradients interpolate in */
     --gradient-turn: 40;                                 /* degrees the accent gradient turns its hue */

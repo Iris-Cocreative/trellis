@@ -223,9 +223,25 @@ const CASES = [
               }
             }
           }
+          // How light text is (D125): a stronger ink and a softer one, alone and with a paper and a
+          // night of the product's own. The four inks, and a ground and an edge, which must not move.
+          for (const [dayInk, nightInk, lift, depth] of [[0.213, 0.967, 0, 0], [0.15, 1, 0, 0], [0.3, 0.9, 0, 0], [0.15, 1, -0.024, 0.006], [0.3, 0.9, 0.15, 0.019], [0, 0.823, 0, 0]]) {
+            scopeEl.style.setProperty('--day-ink', String(dayInk));
+            scopeEl.style.setProperty('--night-ink', String(nightInk));
+            scopeEl.style.setProperty('--night-lift', String(lift));
+            scopeEl.style.setProperty('--day-depth', String(depth));
+            for (const theme of ['light', 'dark']) {
+              scopeEl.setAttribute('data-theme', theme);
+              const seed = M.scope(M.SEED, {}, set); Object.assign(seed.color, { dayInk, nightInk, nightLift: lift, dayDepth: depth });
+              const p = M.palette(theme, seed);
+              for (const role of ['text', 'text-secondary', 'text-tertiary', 'text-faint', 'bg', 'border']) {
+                inner.style.color = `var(--${role})`;
+                expect(same(triple(getComputedStyle(inner).color), p[role]), `scope: day ink ${dayInk}, night ink ${nightInk}, night ${lift}, day ${depth}, ${theme}: --${role} is ${getComputedStyle(inner).color}, math says ${p[role].map(x => +x.toFixed(4)).join(' ')}`);
+              }
+            }
+          }
           for (const k of Object.keys(set)) scopeEl.style.removeProperty(`--seed-${k}`);
-          scopeEl.style.removeProperty('--night-lift');
-          scopeEl.style.removeProperty('--day-depth');
+          for (const k of ['--night-lift', '--day-depth', '--day-ink', '--night-ink']) scopeEl.style.removeProperty(k);
         }
         scopeEl.removeAttribute('data-theme');
         inner.style.color = '';

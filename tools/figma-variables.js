@@ -159,6 +159,8 @@ function productSeed(k) {
   if (K('ink-flip') !== undefined) color.flip = K('ink-flip');
   if (K('night-lift') !== undefined) color.nightLift = K('night-lift');   // a dusk (D97)
   if (K('day-depth') !== undefined) color.dayDepth = K('day-depth');      // a paper that is not white (D98)
+  if (K('day-ink') !== undefined) color.dayInk = K('day-ink');            // how light text is by day (D125)
+  if (K('night-ink') !== undefined) color.nightInk = K('night-ink');      // and at night
   return Object.assign({}, seed, { seven, type, color });
 }
 
