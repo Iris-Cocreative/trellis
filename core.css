@@ -1770,7 +1770,8 @@
     display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-h);
     max-width: 100%;
     height: var(--btn-draw);
-    padding-inline: calc(round(down, var(--btn-draw) / 2, var(--sp-h)) - var(--line));   /* half its height, in half cells: 30px gets 12 */
+    --btn-pad: calc(round(down, var(--btn-draw) / 2, var(--sp-h)) - var(--line));   /* half its height, in half cells: 30px gets 12 */
+    padding-inline: var(--btn-pad);
     border: var(--line) solid var(--btn-border);
     border-radius: var(--btn-radius);
     background: color-mix(in oklab, var(--state-tone) calc(var(--state-on) + var(--state-act)), var(--btn-bg));
@@ -2636,7 +2637,8 @@
     /* Words at a rounded end sit one corner in, in half cells, never under
        half a cell (D123, as a tag's do): half a cell in a menu of words, a
        cell where the rows are round. */
-    padding-inline: max(var(--sp-h), round(down, var(--option-r), var(--sp-h)));
+    --option-pad: max(var(--sp-h), round(down, var(--option-r), var(--sp-h)));
+    padding-inline: var(--option-pad);
     border-radius: var(--option-r);
     font-size: var(--option-fs, var(--density-option-fs));
     text-align: start;
@@ -2684,9 +2686,9 @@
      tag or a menu row sits a quarter cell (--hold-in) from the top, the
      bottom and the start, sized by its holder, and the start corners are its
      corner plus that quarter cell. A glyph (an icon, a status dot) has no
-     body: it is centered on the end's circle, at either end, and changes no
-     corner. A ghost button is a glyph too. A block button (.cc-block) centers
-     what it holds and is left as it was. */
+     body and changes no corner: it takes the padding words take (D126). A
+     ghost button is a glyph too. A block button (.cc-block) centers what it
+     holds and is left as it was. */
   :where(.button, .tag, .options-card-item) {
     --hold-in: var(--sp-q);
     --hold-glyph: var(--size-icon);   /* the icon it leads or ends with */
@@ -2696,9 +2698,9 @@
        height (30px), so the face keeps its size. */
     --hold-spread: clamp(var(--line), calc((var(--hold-h) - var(--size-control-md)) * 999 + var(--line) * 3), calc(var(--line) * 3));
   }
-  .button { --hold-h: var(--btn-draw); --hold-edge: var(--line); --hold-own: var(--btn-radius); }
-  .tag { --hold-h: var(--tag-draw); --hold-edge: var(--line); --hold-own: var(--tag-radius); }
-  .options-card-item { --hold-h: var(--option-h, var(--density-option-h)); --hold-edge: 0px; --hold-own: var(--option-r); }
+  .button { --hold-h: var(--btn-draw); --hold-edge: var(--line); --hold-own: var(--btn-radius); --hold-words: var(--btn-pad); }
+  .tag { --hold-h: var(--tag-draw); --hold-edge: var(--line); --hold-own: var(--tag-radius); --hold-words: calc(var(--tag-pad) - var(--line)); }
+  .options-card-item { --hold-h: var(--option-h, var(--density-option-h)); --hold-edge: 0px; --hold-own: var(--option-r); --hold-words: var(--option-pad); }
   :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item):has(> .avatar.cc-plain:first-child) { --hold-spread: 0px; }
   /* A face, or a group's square. */
   :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item):has(> .avatar:first-child) {
@@ -2725,10 +2727,14 @@
     --av-initials: .5;
     line-height: 1; letter-spacing: 0;
   }
-  /* A glyph at the start, and at the end. */
-  :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item):has(> .icon:first-child) { padding-inline-start: calc((var(--hold-h) - var(--hold-glyph)) / 2 - var(--hold-edge)); }
-  :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item):has(> :is(.dot, .tag-dot):first-child) { padding-inline-start: calc((var(--hold-h) - var(--hold-dot)) / 2 - var(--hold-edge)); }
-  :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item):has(> .icon:last-child:not(:first-child)) { padding-inline-end: calc((var(--hold-h) - var(--hold-glyph)) / 2 - var(--hold-edge)); }
+  /* A glyph at the start, and at the end (D126). It is never nearer the edge
+     than words would be: the holder's own padding (--hold-words), or the center
+     of the end's circle where that is further in (a menu row of words, whose
+     padding is half a cell). So a button or a tag has the same space before an
+     icon as after its label. */
+  :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item):has(> .icon:first-child) { padding-inline-start: max(var(--hold-words), calc((var(--hold-h) - var(--hold-glyph)) / 2 - var(--hold-edge))); }
+  :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item):has(> :is(.dot, .tag-dot):first-child) { padding-inline-start: max(var(--hold-words), calc((var(--hold-h) - var(--hold-dot)) / 2 - var(--hold-edge))); }
+  :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item):has(> .icon:last-child:not(:first-child)) { padding-inline-end: max(var(--hold-words), calc((var(--hold-h) - var(--hold-glyph)) / 2 - var(--hold-edge))); }
   :where(.button:not(.icon-button, .cc-block), .tag, .options-card-item) > .icon:where(:first-child, :last-child) { --icon-size: var(--hold-glyph); }
   :where(.button:not(.icon-button, .cc-block), .tag, .options-card-item) > .dot:first-child { --dot-size: var(--hold-dot); }
   :where(.tag) > .tag-dot:first-child { width: var(--hold-dot); height: var(--hold-dot); }

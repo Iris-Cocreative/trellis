@@ -764,7 +764,12 @@ const chromium = require('./chromium');
       [...c.querySelectorAll('.button, .tag, .options-card-item')].forEach((h, i) => {
         const m = h.firstElementChild, H = box(h), M = box(m), cs = getComputedStyle(h), top = M.top - H.top, bot = H.bottom - M.bottom, start = M.left - H.left;
         const r = px(cs.borderStartStartRadius), own = px(cs.borderStartEndRadius), R = Math.min(r, H.height / 2);
-        if (Math.abs(top - bot) > .5 || Math.abs(top - start) > .5) fails.push(`held: ${k}: ${top.toFixed(2)}px over its mark, ${bot.toFixed(2)}px under it and ${start.toFixed(2)}px before it, not equal`);
+        // A glyph in a button or a tag is padded as words are (D126); a face, and any mark in a menu row, is as far from the start as from the top.
+        const worded = !m.matches('.avatar') && !h.matches('.options-card-item'), lastGap = H.right - box(h.lastElementChild).right;
+        const words = h.matches('.button') ? Math.floor(H.height / 2 / (u / 2) + .001) * u / 2 : Math.min(u, Math.max(u / 2, Math.floor(Math.min(px(cs.borderEndEndRadius), H.height / 2) / (u / 2) + .001) * u / 2));
+        if (Math.abs(top - bot) > .5 || (!worded && Math.abs(top - start) > .5)) fails.push(`held: ${k}: ${top.toFixed(2)}px over its mark, ${bot.toFixed(2)}px under it and ${start.toFixed(2)}px before it, not equal`);
+        if (worded && Math.abs(start - lastGap) > .5) fails.push(`held: ${k}: ${start.toFixed(2)}px before its glyph and ${lastGap.toFixed(2)}px after its ${i ? 'end glyph' : 'label'}, not equal`);
+        if (worded && start < words - .5) fails.push(`held: ${k}: its glyph is ${start.toFixed(2)}px from the edge, nearer than its words would be (${words}px)`);
         if (m.matches('.avatar')) {
           const mc = getComputedStyle(m), spread = m.matches('.cc-plain') ? 0 : H.height >= u * 2.5 - .01 ? 3 * line : line, mr = m.matches('.cc-group') ? M.width / 4 : M.width / 2;
           if (Math.abs(top - spread - u / 4) > .5) fails.push(`held: ${k}: its ring is ${(top - spread).toFixed(2)}px from the top, not a quarter cell`);
@@ -778,10 +783,11 @@ const chromium = require('./chromium');
           // keep the asked values, so the sums are checked.
           const es = px(cs.borderEndStartRadius), ee = px(cs.borderEndEndRadius);
           if (r + own > H.width + .5 || es + ee > H.width + .5 || r + es > H.height + .5 || own + ee > H.height + .5) fails.push(`held: ${k}: its corners (${r}, ${own}, ${ee}, ${es}px) overlap in a ${H.width.toFixed(1)} by ${H.height.toFixed(1)}px box, so its start is drawn square`);
-        } else if (Math.abs(M.top + M.height / 2 - (H.top + H.height / 2)) > .5 || Math.abs(M.left + M.width / 2 - (H.left + H.height / 2)) > .5) fails.push(`held: ${k}: a glyph is not on the center of its end's circle`);
-        if (i) {
-          const e = box(h.lastElementChild), end = H.right - e.right, under = H.bottom - e.bottom;
-          if (Math.abs(end - under) > .5) fails.push(`held: ${k}: its end glyph is ${end.toFixed(2)}px from the end and ${under.toFixed(2)}px from the bottom`);
+        } else if (!worded && (Math.abs(M.top + M.height / 2 - (H.top + H.height / 2)) > .5 || Math.abs(M.left + M.width / 2 - (H.left + H.height / 2)) > .5)) fails.push(`held: ${k}: a glyph in a menu row is not on the center of its end's circle`);
+        if (i && h.matches('.options-card-item')) {
+          // On the center of the end's circle, unless the row's words are further in (a menu of faces: a cell).
+          const e = box(h.lastElementChild), end = H.right - e.right, under = H.bottom - e.bottom, rowWords = Math.max(u / 2, Math.floor(px(cs.borderEndEndRadius) / (u / 2) + .001) * u / 2), want = Math.max(under, rowWords);
+          if (Math.abs(end - want) > .5) fails.push(`held: ${k}: its end glyph is ${end.toFixed(2)}px from the end, not the further of the circle's center (${under.toFixed(2)}px) and the row's words (${rowWords}px)`);
         }
       });
     });
