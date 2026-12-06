@@ -1824,11 +1824,13 @@
   .cc-dense .button { --btn-h: var(--size-control-md); --btn-fs: var(--fs-control-md); }
 
   /* Where the browser can round an intrinsic size, controls take a width of
-     whole half-units, so a row of them keeps every edge on a line. The label
-     stays centered in the extra space. */
+     whole half-units, so a row of them keeps every edge on a line. What they
+     hold stays centered in the extra space, an icon or a dot with its label
+     (D126): the two ends keep the same space. A holder that leads with a face
+     is not rounded: its face is held from the start's edge (D123). */
   @supports (width: calc-size(fit-content, size)) {
-    .button:not(.icon-button):where(:not(:has(> :is(.avatar, .icon, .dot):first-child, > .icon:last-child))),
-    .tag:where(:not(:has(> :is(.avatar, .icon, .dot, .tag-dot):first-child, > .icon:last-child))) {
+    .button:not(.icon-button):where(:not(:has(> .avatar:first-child))),
+    .tag:where(:not(:has(> .avatar:first-child))) {
       width: calc-size(fit-content, round(up, size, var(--sp-h)));
       justify-content: center;
     }

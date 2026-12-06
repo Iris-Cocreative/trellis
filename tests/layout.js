@@ -769,6 +769,8 @@ const chromium = require('./chromium');
         const words = h.matches('.button') ? Math.floor(H.height / 2 / (u / 2) + .001) * u / 2 : Math.min(u, Math.max(u / 2, Math.floor(Math.min(px(cs.borderEndEndRadius), H.height / 2) / (u / 2) + .001) * u / 2));
         if (Math.abs(top - bot) > .5 || (!worded && Math.abs(top - start) > .5)) fails.push(`held: ${k}: ${top.toFixed(2)}px over its mark, ${bot.toFixed(2)}px under it and ${start.toFixed(2)}px before it, not equal`);
         if (worded && Math.abs(start - lastGap) > .5) fails.push(`held: ${k}: ${start.toFixed(2)}px before its glyph and ${lastGap.toFixed(2)}px after its ${i ? 'end glyph' : 'label'}, not equal`);
+        // Held to half cells like a holder of words alone, where the browser can round a width (D126).
+        if (worded && CSS.supports('width: calc-size(fit-content, size)') && Math.abs(H.width / (u / 2) - Math.round(H.width / (u / 2))) > .02) fails.push(`held: ${k}: ${H.width.toFixed(2)}px wide, not whole half cells as a holder of words alone is`);
         if (worded && start < words - .5) fails.push(`held: ${k}: its glyph is ${start.toFixed(2)}px from the edge, nearer than its words would be (${words}px)`);
         if (m.matches('.avatar')) {
           const mc = getComputedStyle(m), spread = m.matches('.cc-plain') ? 0 : H.height >= u * 2.5 - .01 ? 3 * line : line, mr = m.matches('.cc-group') ? M.width / 4 : M.width / 2;
