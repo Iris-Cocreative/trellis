@@ -443,7 +443,7 @@ for (let h = 0; h < 360; h += 30) for (const l of [.35, .55, .75, .95]) lit(`an 
   {
     const layer = (root, scope = '', selector = '[data-product="x"]') => `@layer trellis.product { :root[data-product="p"] { --seed-accent: oklch(.553 .166 258.4); ${root} } ${scope && `${selector} { ${scope} }`} }`;
     const colorOf = (css, i = 0) => P.scopesOf(css, 'p')[i][2].color, failsOf = css => P.validate(css, 'p').fails;
-    for (const [k, name] of [['night-lift', 'nightLift'], ['day-depth', 'dayDepth'], ['color-lift', 'lift'], ['ink-flip', 'flip']]) for (const [v, n] of [['-.012', -0.012], ['-0.012', -0.012], ['+.02', 0.02], ['.15', 0.15], ['1e-2', 0.01]]) {
+    for (const [k, name] of [['night-lift', 'nightLift'], ['day-depth', 'dayDepth'], ['color-lift', 'lift'], ['ink-flip', 'flip'], ['day-ink', 'dayInk'], ['night-ink', 'nightInk']]) for (const [v, n] of [['-.012', -0.012], ['-0.012', -0.012], ['+.02', 0.02], ['.15', 0.15], ['1e-2', 0.01]]) {
       check(colorOf(layer(`--${k}: ${v};`))[name] === n, `product.js: --${k}: ${v} on the root is read as ${colorOf(layer(`--${k}: ${v};`))[name]}`);
       check(colorOf(layer('', `--${k}: ${v};`), 1)[name] === n, `product.js: --${k}: ${v} on a scope is read as ${colorOf(layer('', `--${k}: ${v};`), 1)[name]}`);
       check(colorOf(layer(`--${k}: ${v};`, '--shape-card: var(--r-1);'), 1)[name] === n, `product.js: --${k}: ${v} on the root must carry into a scope`);
@@ -471,6 +471,65 @@ for (let h = 0; h < 360; h += 30) for (const l of [.35, .55, .75, .95]) lit(`an 
     check(least[0] >= 4.5, `night: at a lift of ${least[2]} --${least[1]} is ${least[0].toFixed(1)} of 255 over the ground under it`);
     const at = lift => { const s = M.scope(M.SEED); s.color.nightLift = lift; const p = M.palette('dark', s); return M.contrast(p['text-tertiary'], p['bg-raised-3']); };
     check(at(-0.025) >= 4.5 && at(-0.032) < 4.5, `night: tertiary ink on the third raised ground is ${at(-0.025).toFixed(2)}:1 at -.025 and ${at(-0.032).toFixed(2)}:1 at -.032`);
+    // How light text is, by day and at night (D125). A layer that leaves the two knobs has core's
+    // inks to the last digit, and so does one that sets them to core's own.
+    const INKS = ['text', 'text-secondary', 'text-tertiary', 'text-faint'], N = M.SEED.color.neutrals;
+    const inked = (day, night, more = {}) => { const s = M.scope(M.SEED); if (day != null) s.color.dayInk = day; if (night != null) s.color.nightInk = night; Object.assign(s.color, more); return s; };
+    check(M.SEED.color.dayInk === undefined && M.SEED.color.nightInk === undefined, 'math.js: the seed leaves dayInk and nightInk unset, so text\'s lightness lives once, in neutrals.text');
+    for (const theme of ['light', 'dark'])
+      check(JSON.stringify(M.palette(theme, inked(N.text[0], N.text[1]))) === JSON.stringify(M.palette(theme, M.SEED)), `ink: at core's own lightness, ${theme}, the palette must be core's to the last digit`);
+    check(decl(core).some(([k, v]) => k === '--day-ink' && +v === N.text[0]) && decl(core).some(([k, v]) => k === '--night-ink' && +v === N.text[1]), 'core.css: --day-ink and --night-ink must default to the ladder\'s text');
+    // Text is the knob. A stronger ink takes each quieter one with it by its share: by day the
+    // same share of the way from text to white, at night the same share of text.
+    for (const day of [0, 0.1, 0.15, 0.2]) {
+      const p = M.palette('light', inked(day));
+      check(Math.abs(p.text[0] - day) < 1e-12, `ink: --day-ink ${day} gives text ${p.text[0]}`);
+      for (const k of INKS.slice(1)) check(Math.abs((1 - p[k][0]) / (1 - p.text[0]) - (1 - N[k][0]) / (1 - N.text[0])) < 1e-12, `ink: at --day-ink ${day}, --${k} is ${p[k][0]}, not its share of the way from text to white`);
+      check(INKS.every((k, i) => !i || p[k][0] > p[INKS[i - 1]][0]), `ink: at --day-ink ${day} the four inks are out of order`);
+      check(JSON.stringify(M.palette('dark', inked(day))) === JSON.stringify(M.palette('dark', M.SEED)), `ink: --day-ink ${day} moved a color at night`);
+    }
+    for (const night of [0.98, 1]) {
+      const p = M.palette('dark', inked(null, night));
+      check(Math.abs(p.text[0] - night) < 1e-12, `ink: --night-ink ${night} gives text ${p.text[0]}`);
+      for (const k of INKS.slice(1)) check(Math.abs(p[k][0] / p.text[0] - N[k][1] / N.text[1]) < 1e-12, `ink: at --night-ink ${night}, --${k} is ${p[k][0]}, not its share of text`);
+      check(JSON.stringify(M.palette('light', inked(null, night))) === JSON.stringify(M.palette('light', M.SEED)), `ink: --night-ink ${night} moved a color by day`);
+    }
+    // A softer ink leaves the quieter ones where they are, and stops at the second.
+    for (const [day, night] of [[0.3, 0.9], [N['text-secondary'][0], N['text-secondary'][1]]]) for (const [theme, i, t] of [['light', 0, day], ['dark', 1, night]]) {
+      const p = M.palette(theme, inked(day, night));
+      check(Math.abs(p.text[0] - t) < 1e-12 && INKS.slice(1).every(k => p[k][0] === N[k][i]), `ink: a softer ink, ${t} in ${theme}, must move text alone; the inks are ${INKS.map(k => p[k][0]).join(', ')}`);
+    }
+    // Only an ink is moved: no ground, edge or hue.
+    for (const theme of ['light', 'dark']) { const p = M.palette(theme, inked(0.15, 1)), q = M.palette(theme, M.SEED);
+      check(Object.keys(q).every(k => INKS.includes(k) || JSON.stringify(p[k]) === JSON.stringify(q[k])), `ink: the knobs moved something that is not an ink, ${theme}`); }
+    // The paper's depth and the night's lift still act on the ink the knob gives (D97, D98).
+    check(Math.abs(M.palette('light', inked(0.15, null, { dayDepth: 0.02 })).text[0] - 0.15 * (1 - 0.06)) < 1e-12, 'ink: --day-depth must darken the ink --day-ink gives, three times as fast');
+    check(Math.abs(M.palette('dark', inked(null, 0.9, { nightLift: 0.1 })).text[0] - (0.9 + 0.1 * 0.3)) < 1e-12, 'ink: --night-lift must lift the ink --night-ink gives toward white, three times as fast');
+    for (const ok of ['--day-ink: 0;', '--day-ink: .15;', '--day-ink: .3;', '--day-ink: .397;', '--night-ink: 1;', '--night-ink: .93;', '--night-ink: .823;', '--day-ink: .3; --day-depth: .019;', '--night-ink: .9; --night-lift: -.025;', '--day-ink: .15; --night-ink: 1; --seed-ink: oklch(.55 .06 134.5);'])
+      check(failsOf(layer(ok)).length === 0, `product.js: ${ok} must pass; it says ${failsOf(layer(ok))[0]}`);
+    for (const [bad, says] of [['--day-ink: -.01;', /--day-ink is -0.01, under its floor of 0/], ['--day-ink: .398;', /--day-ink is 0.398, over its ceiling of 0.397/],
+      ['--night-ink: .82;', /--night-ink is 0.82, under its floor of 0.823/], ['--night-ink: 1.01;', /--night-ink is 1.01, over its ceiling of 1/],
+      ['--day-ink: 15%;', /--day-ink is "15%": it must be a plain number/], ['--night-ink: var(--day-ink);', /--night-ink is "var\(--day-ink\)": it must be a plain number/]]) {
+      check(failsOf(layer(bad)).some(x => says.test(x)), `product.js: ${bad} must be refused, saying so; it says ${failsOf(layer(bad))[0]}`);
+      check(failsOf(layer('', bad)).some(x => says.test(x)), `product.js: ${bad} on a scope must be refused, saying so; it says ${failsOf(layer('', bad))[0]}`);
+    }
+    // Inside its limits an ink knob breaks no floor that held without it: a stronger ink reads
+    // better on every ground, and a softer one stops at the second ink, which has text's own
+    // floors. So the limits are the whole of the knob's check. Shown on core and on every layer
+    // and scope the contract holds, at both ends and between; the check reads the knob, so
+    // past the limits it fails by name (above), and a layer that fails without it still does.
+    for (const [f, label, seed, themes] of layersToCheck) {
+      if (P.contrast(label, seed, themes).length) continue;
+      for (const [day, night] of [[0, 1], [0.1, 0.98], [0.15, 1], [0.3, 0.9], [N['text-secondary'][0], N['text-secondary'][1]]]) {
+        const s = JSON.parse(JSON.stringify(seed)); s.color.dayInk = day; s.color.nightInk = night;
+        const broke = P.contrast(label, s, themes);
+        check(broke.length === 0, `ink: ${label} holds its floors, and with --day-ink ${day} and --night-ink ${night} it says ${broke[0]}`);
+      }
+    }
+    {
+      const s = M.scope(M.SEED); s.color.dayInk = 0.6;
+      check(P.contrast('p', s).some(x => /--day-ink is 0.6, over its ceiling/.test(x)) && M.contrast(M.palette('light', s).text, M.palette('light', s)['bg-sunken']) < 4.5, 'ink: past its ceiling an ink is refused by name, and the palette the check reads has it under its floor');
+    }
   }
   check(far[0] < 0.1, `stages: a stage seeded oklch(${far.slice(2).map(x => +x.toFixed(2)).join(' ')}) leaves sRGB by ${far[0].toFixed(3)} in ${far[1]}`);
 }

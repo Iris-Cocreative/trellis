@@ -132,6 +132,10 @@ function build(tokens) {
   line('ink-flip', short(col['ink-flip'].$value), 'ink on a fill: white below this lightness, dark above it');
   line('day-depth', short(col['day-depth'].$value), 'how much darker every ground and edge is by day: 0 is white paper, higher is a beige paper; never under 0');
   line('night-lift', short(col['night-lift'].$value), 'how much lighter every ground and edge is at night: 0 is core\'s night, higher is lighter, like dusk, and down to -.025 is a deeper night');
+  // Text's own lightness in each theme is a knob too (D125). Its default is the ladder's, so the
+  // number lives once, in tokens.json (color.neutral.text).
+  line('day-ink', short(col.neutral.text.light.$value), 'how light text is by day: lower is a darker ink, and the quieter inks go part of the way with it; higher is a softer one, no lighter than the second ink');
+  line('night-ink', short(col.neutral.text.dark.$value), 'how light text is at night: higher is a brighter ink, to 1, and the quieter inks go part of the way with it; lower is a softer one, no darker than the second ink');
   line('gradient-space', col.gradient.space.$value, 'the space gradients interpolate in');
   line('gradient-turn', n(col.gradient.turn.$value), 'degrees the accent gradient turns its hue');
   out.push('  }', '', '  /* Everything that follows from the seeds, on the root and again on every scope (D96), so a',
@@ -184,7 +188,7 @@ function build(tokens) {
   for (const k of STAGES)
     line(`derived-stage-${k}`, `oklch(from var(--derived-base) l min(c * ${short(dv('stage-chroma'))}, l * ${limit(d['stage-turn'][k].$value)}) calc(h + ${n(d['stage-turn'][k].$value)}))`);
 
-  head('Neutral roles: a seed\'s hue and chroma at a lightness for each theme. Grounds and edges take the ground seed (the night seed at night, lifted by --night-lift), text the ink seed; all follow the neutral unless set');
+  head('Neutral roles: a seed\'s hue and chroma at a lightness for each theme. Grounds and edges take the ground seed (the night seed at night, lifted by --night-lift), text the ink seed; all follow the neutral unless set. Text is as light as --day-ink and --night-ink say. A stronger ink takes each quieter one part of the way with it; a softer ink leaves them where they are (D125)');
   const GROUND = `var(--seed-ground, ${F('neutral')})`, INK = `var(--seed-ink, ${F('neutral')})`, NIGHT = `var(--seed-night, ${GROUND})`, INK_NIGHT = `var(--seed-ink-night, ${INK})`;
   const at = (sd, l) => `oklch(from ${sd} ${short(l)} c h)`;
   // At night a ground or an edge takes the night seed (the ground unless set) and the night lift.
@@ -193,8 +197,17 @@ function build(tokens) {
     // Ink climbs toward white as the night lifts, three times as fast, so a dusk keeps its floors.
     // By day a ground or an edge is darkened by --day-depth, and ink darkens with it, three times as fast.
     const d = col.neutral[k].light.$value;
-    const dayPart = text ? `oklch(from ${INK} calc(${short(d)} * (1 - min(1, var(--day-depth) * 3))) c h)` : `oklch(from ${GROUND} calc(${short(d)} - var(--day-depth)) c h)`;
-    line(k, `light-dark(${dayPart}, ${text ? `oklch(from ${INK_NIGHT} calc(${short(l)} + ${short(1 - l)} * min(1, var(--night-lift) * 3)) c h)` : `oklch(from ${NIGHT} calc(${short(l)} + var(--night-lift)) c h)`})`);
+    // Text is the ink knob itself (D125). When the knob makes text stronger (darker by day,
+    // lighter at night), a quieter ink moves by its share of what text moved: by day
+    // (1 - d) / (1 - text), so it keeps its share of the way from text to white, and at night
+    // l / text, so it keeps its share of text. When the knob makes text softer the quieter inks
+    // stay: the third is already as quiet as it reads. At the knobs' defaults the move is exactly
+    // 0, so each ink is the ladder's own.
+    const td = col.neutral.text.light.$value, tl = col.neutral.text.dark.$value;
+    const inkDay = k === 'text' ? 'var(--day-ink)' : `(${short(d)} + min(0, var(--day-ink) - ${short(td)}) * ${num((1 - d) / (1 - td))})`;
+    const inkNight = k === 'text' ? 'var(--night-ink)' : `(${short(l)} + max(0, var(--night-ink) - ${short(tl)}) * ${num(l / tl)})`;
+    const dayPart = text ? `oklch(from ${INK} calc(${inkDay} * (1 - min(1, var(--day-depth) * 3))) c h)` : `oklch(from ${GROUND} calc(${short(d)} - var(--day-depth)) c h)`;
+    line(k, `light-dark(${dayPart}, ${text ? `oklch(from ${INK_NIGHT} calc(${inkNight} + (1 - ${inkNight}) * min(1, var(--night-lift) * 3)) c h)` : `oklch(from ${NIGHT} calc(${short(l)} + var(--night-lift)) c h)`})`);
   }
   head('Hues: the seed in the light theme, lifted in the dark. Kinds: what sort of thing this is; shape and color both follow kind');
   for (const k of Object.keys(HUES)) {

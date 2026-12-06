@@ -39,6 +39,8 @@
     color: {
       seeds: { accent: [0.553, 0.166, 258.4] },
       lift: 0.17, flip: 0.58, nightLift: 0, dayDepth: 0,
+      // dayInk and nightInk (D125): how light text is in each theme. Unset, as here, text is
+      // neutrals.text, so the number lives once.
       // Neutral roles: the neutral seed's hue and chroma at a lightness for each theme.
       neutrals: {
         bg: [0.973, 0.176], 'bg-raised': [1, 0.213], 'bg-raised-2': [0.975, 0.245], 'bg-raised-3': [0.95, 0.277], 'bg-sunken': [0.943, 0.148], 'bg-hover': [0.936, 0.264],
@@ -411,6 +413,19 @@
     return base;
   }
 
+  // An ink's lightness in one theme before the day's depth or the night's lift (D125). Text is
+  // the knob (dayInk, nightInk), or the ladder's own when it is unset. When the knob makes text
+  // stronger (darker by day, lighter at night), a quieter ink moves by its share of what text
+  // moved: (1 - l) / (1 - text) by day, so it stays the same share of the way from text to
+  // white, and l / text at night, so it stays the same share of text. When the knob makes text
+  // softer, the quieter inks stay where the ladder has them.
+  function inkAt(col, k, dark) {
+    var l = col.neutrals[k][dark], t0 = col.neutrals.text[dark], t = dark ? col.nightInk : col.dayInk;
+    if (t == null) return l;
+    if (k === 'text') return clamp(0, t, 1);
+    return clamp(0, l + (dark ? Math.max(0, t - t0) * l / t0 : Math.min(0, t - t0) * (1 - l) / (1 - t0)), 1);
+  }
+
   // Every role in one theme, as OKLCH triples. A seed named own-… (a product's
   // own color, D117) adds four: own-gold, its fill; own-gold-ink; own-gold-solid,
   // the fill a label stands on; and own-gold-solid-ink, that label. In CSS they are
@@ -423,7 +438,9 @@
       // Text takes the ink; a ground or an edge the ground by day, and at night the night seed, lifted.
       // At night ink climbs toward white as the night lifts, three times as fast (D97).
       // By day grounds darken by dayDepth and ink with them, three times as fast (D98).
-      if (k.indexOf('text') === 0) { n = dark ? s['ink-night'] : s.ink; l = col.neutrals[k][dark]; out[k] = [dark ? l + (1 - l) * Math.min(1, (col.nightLift || 0) * 3) : l * (1 - Math.min(1, (col.dayDepth || 0) * 3)), n[1], n[2]]; }
+      // Text is as light as dayInk or nightInk says, and a stronger ink takes the quieter ones
+      // part of the way with it (D125).
+      if (k.indexOf('text') === 0) { n = dark ? s['ink-night'] : s.ink; l = inkAt(col, k, dark); out[k] = [dark ? l + (1 - l) * Math.min(1, (col.nightLift || 0) * 3) : l * (1 - Math.min(1, (col.dayDepth || 0) * 3)), n[1], n[2]]; }
       else { n = dark ? s.night : s.ground; out[k] = [clamp(0, col.neutrals[k][dark] + (dark ? (col.nightLift || 0) : -(col.dayDepth || 0)), 1), n[1], n[2]]; }
     }
     out.accent = dark && s['accent-night'] ? s['accent-night'] : hue(s.accent, theme, seed);   // the accent's own night, if set (D98)
