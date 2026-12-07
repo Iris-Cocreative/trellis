@@ -3023,11 +3023,14 @@
         box-shadow: var(--lift);
         font-size: var(--density-option-fs);
         /* It fades in as a float does. At rest it is fully drawn, and only its
-           first frame is not, so an engine that reads the picker and not this
-           state of it still shows the list. It closes at once. */
+           first frame is not, so an engine that reads the picker and not its
+           open state still shows the list. It closes at once. The open state
+           is asked of the select (:open), never of the picker: a pseudo-class
+           after ::picker() is one a bundler's parser refuses (Lightning CSS,
+           so Next.js: the whole stylesheet failed to build). */
         transition: opacity var(--dur-in) var(--ease-out), scale var(--dur-in) var(--ease-out);
       }
-      @starting-style { select:is(.input, .input-control):not([multiple], [size])::picker(select):popover-open { opacity: 0; scale: .98; } }
+      @starting-style { select:is(.input, .input-control):not([multiple], [size]):open::picker(select) { opacity: 0; scale: .98; } }
       select:is(.input, .input-control):not([multiple], [size]) :is(option, optgroup, hr) { --select-pad: var(--density-options-pad); --select-option-r: max(var(--r-q), calc(var(--shape-float) - var(--select-pad))); }
       select:is(.input, .input-control):not([multiple], [size]) option {
         display: block;
