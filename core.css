@@ -1328,6 +1328,33 @@
     border-radius: inherit;
     pointer-events: none;
   }
+  /* Rows that share a surface hold their faces (D137): held geometry, as a
+     button holds a face (D123). A row's face stands the row's padding from the
+     group's top and from its start, so where the first row opens with one the
+     group's start corner there is the face's corner plus that padding, each
+     way, and the two curves share a center; the same at the bottom for the
+     last row. A circle's corner is half its size, a square's the product's
+     share of it. The group can't read a face's variables, so it knows the
+     sizes a face comes in. Rows that open with anything else keep the card's
+     corner. */
+  .list.cc-group {
+    --group-face: 2; --group-face-share: .5;
+    --group-face-end: 2; --group-face-end-share: .5;
+  }
+  .list.cc-group:has(> .list-item:first-child > .avatar:first-child) { border-start-start-radius: calc(var(--u) * var(--group-face) * var(--group-face-share) + var(--list-outset)) calc(var(--u) * var(--group-face) * var(--group-face-share) + var(--list-pad-y)); }
+  .list.cc-group:has(> .list-item:last-child > .avatar:first-child) { border-end-start-radius: calc(var(--u) * var(--group-face-end) * var(--group-face-end-share) + var(--list-outset)) calc(var(--u) * var(--group-face-end) * var(--group-face-end-share) + var(--list-pad-y)); }
+  .list.cc-group:has(> .list-item:first-child > .avatar.cc-xs:first-child) { --group-face: 1; }
+  .list.cc-group:has(> .list-item:first-child > .avatar.cc-md:first-child) { --group-face: 3; }
+  .list.cc-group:has(> .list-item:first-child > .avatar.cc-lg:first-child) { --group-face: 4; }
+  .list.cc-group:has(> .list-item:first-child > .avatar.cc-xl:first-child) { --group-face: 6; }
+  .list.cc-group:has(> .list-item:first-child > .avatar.cc-group:first-child) { --group-face-share: var(--shape-avatar-group); }
+  .list.cc-group:has(> .list-item:first-child > .avatar.cc-space:first-child) { --group-face-share: var(--shape-avatar-space); }
+  .list.cc-group:has(> .list-item:last-child > .avatar.cc-xs:first-child) { --group-face-end: 1; }
+  .list.cc-group:has(> .list-item:last-child > .avatar.cc-md:first-child) { --group-face-end: 3; }
+  .list.cc-group:has(> .list-item:last-child > .avatar.cc-lg:first-child) { --group-face-end: 4; }
+  .list.cc-group:has(> .list-item:last-child > .avatar.cc-xl:first-child) { --group-face-end: 6; }
+  .list.cc-group:has(> .list-item:last-child > .avatar.cc-group:first-child) { --group-face-end-share: var(--shape-avatar-group); }
+  .list.cc-group:has(> .list-item:last-child > .avatar.cc-space:first-child) { --group-face-end-share: var(--shape-avatar-space); }
   .list.cc-group > .list-item { overflow-x: clip; }
   .list.cc-group > .list-item:first-child { border-start-start-radius: inherit; border-start-end-radius: inherit; }
   .list.cc-group > .list-item:last-child { border-end-start-radius: inherit; border-end-end-radius: inherit; }

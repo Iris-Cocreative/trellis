@@ -147,3 +147,4 @@ A new choice gets the next number. A decision is not done until it is applied: t
 | [D134](D134.md) | A select's open list is a float, where the browser lets it be | 2026-12-06 | accepted |
 | [D135](D135.md) | A modal's corner holds its button | 2026-12-06 | accepted |
 | [D136](D136.md) | A square face's corner is the product's, for a group and for a space apart | 2026-12-06 | accepted |
+| [D137](D137.md) | Rows that share a surface hold their faces | 2026-12-06 | accepted |

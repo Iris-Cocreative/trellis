@@ -848,6 +848,33 @@ const chromium = require('./chromium');
     host.remove();
     return fails;
   }));
+  // Rows that share a surface hold their faces (D137): where a grouped list's
+  // first row opens with a face, the group's start corner at the top shares
+  // the face's center, a circle's or a square's, at each size, in a dense list
+  // too; the same at the bottom where the last row is as tall as its face; the
+  // end corners and a group whose rows open with words keep the card's corner;
+  // and the first row's own corner follows.
+  fails.push(...await page.evaluate(async () => {
+    const fails = [], u = Trellis.cell(), box = e => e.getBoundingClientRect(), px = v => parseFloat(v) || 0, host = document.createElement('div');
+    const row = (cls, lines = 2) => `<li class="list-item">${cls === null ? '' : `<span class="avatar ${cls}">ML</span>`}<div class="list-body"><p class="t-sm">Name</p>${lines > 1 ? '<p class="t-xs">Line</p>' : ''}</div></li>`;
+    const CASES = [['a face', 'cc-md', 'cc-md', 2], ['a small face', '', '', 1], ['a group\'s square', 'cc-md cc-group', 'cc-md cc-group', 2], ['a space\'s square', 'cc-md cc-space', 'cc-md cc-space', 2], ['a large face', 'cc-lg', 'cc-lg', 2], ['a circle over a square', 'cc-md', 'cc-md cc-space', 2]];
+    host.style.cssText = 'position:absolute;top:0;left:0;width:' + (u * 40) + 'px;padding:' + (u * 2) + 'px'; host.className = 'stack';
+    host.innerHTML = CASES.map(([n, a, b, lines], i) => `<ul class="list cc-group" data-g="${n}">${row(a, lines)}${row('cc-md')}${row(b, lines)}</ul>`).join('') + `<ul class="list cc-group cc-dense" data-g="a dense list">${row('', 1)}${row('', 1)}</ul><ul class="list cc-group" data-plain>${row(null)}${row(null)}</ul>`;
+    document.body.appendChild(host); await Trellis.settled();
+    const own = px(getComputedStyle(host.querySelector('[data-plain]')).borderStartStartRadius), two = v => { const a = v.split(' ').map(px); return [a[0], a.length > 1 ? a[1] : a[0]]; };
+    if (!own) fails.push('group faces: a group of rows of words has no corner');
+    host.querySelectorAll('[data-g]').forEach(g => {
+      const G = box(g), cs = getComputedStyle(g), name = g.dataset.g;
+      for (const [where, item, corner] of [['top', g.firstElementChild, cs.borderStartStartRadius], ['bottom', g.lastElementChild, cs.borderEndStartRadius]]) {
+        const a = item.querySelector('.avatar'), A = box(a), ar = Math.min(px(getComputedStyle(a).borderStartStartRadius), A.width / 2), [rx, ry] = two(corner), dx = A.left - G.left, dy = where === 'top' ? A.top - G.top : G.bottom - A.bottom;
+        if (Math.abs(rx - (ar + dx)) > .5 || Math.abs(ry - (ar + dy)) > .5) fails.push(`group faces: ${name}: the group's ${where} start corner is ${rx} by ${ry}px, and the face there has a ${ar}px corner ${dx}px in and ${dy}px from the ${where}`);
+      }
+      if (px(cs.borderStartEndRadius) !== own || px(cs.borderEndEndRadius) !== own) fails.push(`group faces: ${name}: an end corner changed (${cs.borderStartEndRadius}, ${cs.borderEndEndRadius})`);
+      if (getComputedStyle(g.firstElementChild).borderStartStartRadius !== cs.borderStartStartRadius) fails.push(`group faces: ${name}: the first row's corner is not the group's`);
+    });
+    host.remove();
+    return fails;
+  }));
   // An input's words clear its corner (D127): its sides pad its padding, or its
   // corner where that is more, and a pill's corner is half its height. The same
   // for a select, whose chevron is as far from the end, a box of slots, whose
