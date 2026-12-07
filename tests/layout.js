@@ -736,9 +736,10 @@ const chromium = require('./chromium');
     host.className = 'stack'; host.style.cssText = 'position:absolute;top:0;left:0;width:' + (u * 40) + 'px;padding-inline:' + (u * 2) + 'px';
     host.innerHTML = `<div class="card stack" id="lc-first"><ul class="list">${row}</ul><p class="t-sm">After</p></div><div class="card stack" id="lc-last"><p class="t-sm">Before</p><ul class="list">${row}</ul></div><div class="card stack" id="lc-mid"><p class="t-sm">Before</p><ul class="list">${row}</ul><p class="t-sm">After</p></div><div class="card stack" id="lc-group"><ul class="list cc-group">${row}</ul></div><div class="card stack" id="lc-none" style="--card-pad: 0px"><ul class="list">${row}</ul></div>`;
     document.body.appendChild(host); await Trellis.settled();
-    const at = id => { const c = document.getElementById(id), C = box(c), a = box(c.querySelector('.avatar')), l = box(c.querySelector('.list')); return { C, a, l, top: a.top - C.top, side: a.left - C.left, under: C.bottom - a.bottom }; };
+    // Under the last row: from the card's bottom to where the row's own padding starts, since a face hangs from its row's top and the row may be taller than it.
+    const at = id => { const c = document.getElementById(id), C = box(c), a = box(c.querySelector('.avatar')), l = box(c.querySelector('.list')), li = c.querySelector('.list-item'); return { C, a, l, top: a.top - C.top, side: a.left - C.left, under: C.bottom - (box(li).bottom - parseFloat(getComputedStyle(li).paddingBottom)) }; };
     const f = at('lc-first'); if (Math.abs(f.top - f.side) > .5) fails.push(`list in a card: a card's first row has its face ${f.top}px from the top and ${f.side}px from the side`);
-    const l = at('lc-last'); if (Math.abs(l.under - l.side) > .5) fails.push(`list in a card: a card's last row has its face ${l.under}px from the bottom and ${l.side}px from the side`);
+    const l = at('lc-last'); if (Math.abs(l.under - l.side) > .5) fails.push(`list in a card: a card's last row ends ${l.under}px from the bottom, and its face is ${l.side}px from the side`);
     const m = at('lc-mid'), ms = getComputedStyle(document.querySelector('#lc-mid .list')); if (ms.marginTop !== '0px' || ms.marginBottom !== '0px') fails.push(`list in a card: a list between other parts moved (${ms.marginTop}, ${ms.marginBottom})`);
     const g = getComputedStyle(document.querySelector('#lc-group .list')); if (g.marginTop !== '0px' || g.marginBottom !== '0px') fails.push('list in a card: a grouped list stepped out of its card');
     const n = at('lc-none'); if (n.l.top < n.C.top - .5 || n.l.bottom > n.C.bottom + .5) fails.push('list in a card: in a card with no padding the list runs past the card');
@@ -902,8 +903,9 @@ const chromium = require('./chromium');
     host.querySelectorAll('[data-g]').forEach(g => {
       const G = box(g), cs = getComputedStyle(g), name = g.dataset.g;
       for (const [where, item, corner] of [['top', g.firstElementChild, cs.borderStartStartRadius], ['bottom', g.lastElementChild, cs.borderEndStartRadius]]) {
-        const a = item.querySelector('.avatar'), A = box(a), ar = Math.min(px(getComputedStyle(a).borderStartStartRadius), A.width / 2), [rx, ry] = two(corner), dx = A.left - G.left, dy = where === 'top' ? A.top - G.top : G.bottom - A.bottom;
-        if (Math.abs(rx - (ar + dx)) > .5 || Math.abs(ry - (ar + dy)) > .5) fails.push(`group faces: ${name}: the group's ${where} start corner is ${rx} by ${ry}px, and the face there has a ${ar}px corner ${dx}px in and ${dy}px from the ${where}`);
+        // At the bottom the sum counts the row's padding under the face: a face hangs from its row's top (D121), so where the row's words are taller than it (other fonts, a smaller cell) it stands further up, and the curve is wider than it asks, never tighter.
+        const a = item.querySelector('.avatar'), A = box(a), ar = Math.min(px(getComputedStyle(a).borderStartStartRadius), A.width / 2), [rx, ry] = two(corner), dx = A.left - G.left, at = where === 'top' ? A.top - G.top : G.bottom - A.bottom, dy = where === 'top' ? at : px(getComputedStyle(item).paddingBottom);
+        if (Math.abs(rx - (ar + dx)) > .5 || Math.abs(ry - (ar + dy)) > .5 || at < dy - .5) fails.push(`group faces: ${name}: the group's ${where} start corner is ${rx} by ${ry}px, and the face there has a ${ar}px corner ${dx}px in and ${at}px from the ${where}, in a row that pads ${dy}px`);
       }
       if (px(cs.borderStartEndRadius) !== own || px(cs.borderEndEndRadius) !== own) fails.push(`group faces: ${name}: an end corner changed (${cs.borderStartEndRadius}, ${cs.borderEndEndRadius})`);
       if (getComputedStyle(g.firstElementChild).borderStartStartRadius !== cs.borderStartStartRadius) fails.push(`group faces: ${name}: the first row's corner is not the group's`);
@@ -3082,6 +3084,8 @@ const chromium = require('./chromium');
   // screen, where it stands on the screen's edge, it has no corner there.
   fails.push(...await page.evaluate(async () => {
     const fails = [], box = e => e.getBoundingClientRect(), px = v => parseFloat(v) || 0, root = document.documentElement, wide = matchMedia('(width >= 48rem)').matches;
+    // The page under the dialogs is taken out of layout while they open and close: each one locks the page, and laying the whole specimen out again some thirty times is most of a minute in WebKit.
+    const quiet = document.createElement('style'); quiet.textContent = 'body > :not(dialog) { display: none !important; }'; document.head.appendChild(quiet);
     const mk = (cls, dir, btn = '', foot = true) => { const d = document.createElement('dialog'); d.className = 'modal ' + cls; d.dir = dir; d.setAttribute('data-trellis-stay', ''); d.innerHTML = `<div class="modal-inner"><div class="modal-header"><h2 class="t-h5">Title</h2></div><div class="modal-body"><p class="t-sm">Body</p></div>${foot ? `<div class="modal-footer"><button class="button ${btn}" type="button"><span class="button-label">Cancel</span></button><button class="button cc-primary ${btn}" type="button"><span class="button-label">Next</span></button></div>` : ''}</div>`; document.body.appendChild(d); return d; };
     const read = async (name, d, corner) => {
       d.showModal(); d.querySelector('.modal-inner').style.transition = 'none'; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -3105,6 +3109,7 @@ const chromium = require('./chromium');
     root.style.removeProperty('--shape-control');
     const bare = await read('a modal with no footer', mk('', 'ltr', '', false)); if (wide && bare.r.br !== bare.r.tl) fails.push(`modal corner: a modal with no footer has a ${bare.r.br}px corner, not its own ${bare.r.tl}px`);
     const hid = mk('', 'ltr'); hid.querySelectorAll('.modal-footer .button').forEach(b => { b.hidden = true; }); const h = await read('a modal whose buttons are hidden', hid); if (wide && h.r.br !== h.r.tl) fails.push(`modal corner: hidden buttons still hold the corner (${h.r.br}px)`);
+    quiet.remove();
     return fails;
   }));
   // A select's open list (D134). Where the browser has the customizable select
@@ -3184,6 +3189,8 @@ const chromium = require('./chromium');
   // which stands on the screen's edge, rounds no bottom corner.
   fails.push(...await page.evaluate(async () => {
     const fails = [], box = e => e.getBoundingClientRect(), px = v => parseFloat(v) || 0;
+    // The page under the dialogs is taken out of layout while they open and close: each one locks the page, and laying the whole specimen out again some thirty times is most of a minute in WebKit.
+    const quiet = document.createElement('style'); quiet.textContent = 'body > :not(dialog) { display: none !important; }'; document.head.appendChild(quiet);
     const mk = (cls, dir, btn = '', foot = true) => { const d = document.createElement('dialog'); d.className = 'modal ' + cls; d.dir = dir; d.setAttribute('data-trellis-stay', ''); d.innerHTML = `<div class="modal-inner"><div class="modal-header"><h2 class="t-h5">Title</h2></div><div class="modal-body"><p class="t-sm">Body</p></div>${foot ? `<div class="modal-footer"><button class="button ${btn}" type="button"><span class="button-label">Cancel</span></button><button class="button cc-primary ${btn}" type="button"><span class="button-label">Next</span></button></div>` : ''}</div>`; document.body.appendChild(d); return d; };
     const read = async (name, d, corner) => {
       d.showModal(); d.querySelector('.modal-inner').style.transition = 'none'; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -3200,6 +3207,7 @@ const chromium = require('./chromium');
       for (const f of flush) if (t.r[f]) fails.push(`tray corner: ${name}: its ${f} corner, on the screen's edge, is ${t.r[f]}px`);
       if (corner && /left|right tray/.test(name)) { const far = corner === 'br' ? Math.min(...t.bs.map(b => b.B.left)) - t.I.left : t.I.right - Math.max(...t.bs.map(b => b.B.right)); if (far < px(getComputedStyle(document.documentElement).fontSize)) fails.push(`tray corner: ${name}: its buttons are not at its free side`); }
     }
+    quiet.remove();
     return fails;
   }));
   // A scroller in a card, where scrollbars are classic (D133). Playwright hides
