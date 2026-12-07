@@ -465,6 +465,17 @@
        default; a product may tighten the sides and keep the vertical rhythm. */
     --density-control-h: var(--size-control-lg);
     --density-control-fs: var(--fs-control);
+    /* The icon in a button, by the button's size (D131): the default button's,
+       and one each for .cc-sm, .cc-md and .cc-lg. All are --size-icon, 14px,
+       unless a product gives a larger control a larger icon: --size-icon-md
+       (18) and --size-icon-lg (24) are the next whole sizes. --icon-glyph is
+       the size of an icon marked .cc-glyph, which is a mark more than a
+       picture (a close, a plus, a caret, a check) and stays small. */
+    --density-control-icon: var(--size-icon);
+    --icon-control-sm: var(--size-icon);
+    --icon-control-md: var(--size-icon);
+    --icon-control-lg: var(--size-icon);
+    --icon-glyph: var(--size-icon);
     /* A compact product sets these once, and every menu and segmented control
        follows; a context still sets the primitive's own variable for a one-off.
        Two cells for a control: --density-seg-h at 1½ cells and --density-seg-pad
@@ -1774,6 +1785,7 @@
   .button {
     --btn-h: var(--density-control-h);
     --btn-fs: var(--density-control-fs);
+    --btn-icon: var(--density-control-icon);   /* the icon it holds, alone or beside its label (D131) */
     --btn-radius: var(--shape-control);
     --btn-bg: transparent;
     --btn-ink: var(--text);
@@ -1835,13 +1847,14 @@
   }
   /* Selected, its edge is two lines: the mark that a plain button's darker edge is. */
   .button.cc-outline[aria-pressed="true"]:not(:disabled, [aria-disabled="true"]) { --btn-border: var(--btn-ink); box-shadow: inset 0 0 0 var(--line) var(--btn-border); }
-  .button.cc-sm { --btn-h: var(--size-control-sm); --btn-fs: var(--fs-control-sm); }
-  .button.cc-md { --btn-h: var(--size-control-md); --btn-fs: var(--fs-control-md); }
-  .button.cc-lg { --btn-h: var(--size-control-xl); --btn-fs: var(--fs-control-lg); }
+  .button.cc-sm { --btn-h: var(--size-control-sm); --btn-fs: var(--fs-control-sm); --btn-icon: var(--icon-control-sm); }
+  .button.cc-md { --btn-h: var(--size-control-md); --btn-fs: var(--fs-control-md); --btn-icon: var(--icon-control-md); }
+  .button.cc-lg { --btn-h: var(--size-control-xl); --btn-fs: var(--fs-control-lg); --btn-icon: var(--icon-control-lg); }
   .button[aria-pressed="true"] { --btn-border: var(--text-tertiary); }
   .button:is(:disabled, [aria-disabled="true"]) { --btn-bg: var(--bg-sunken); --btn-border: var(--border-subtle); --btn-ink: var(--text-faint); }
   .icon-button { padding-inline: 0; width: var(--btn-draw); }
-  .cc-dense .button { --btn-h: var(--size-control-md); --btn-fs: var(--fs-control-md); }
+  :where(.icon-button) > :where(.icon) { --icon-size: var(--btn-icon); }
+  .cc-dense .button { --btn-h: var(--size-control-md); --btn-fs: var(--fs-control-md); --btn-icon: var(--icon-control-md); }
 
   /* Where the browser can round an intrinsic size, controls take a width of
      whole half-units, so a row of them keeps every edge on a line. What they
@@ -2186,6 +2199,7 @@
      weight of its own: any color set on the icon, a disabled control and forced
      colors come first. .icon-tone is a duotone's second shape.
      Markup: svg.icon.cc-phosphor[aria-hidden] > use; or img.icon. */
+  .icon.cc-glyph { --icon-size: var(--icon-glyph); }   /* a mark, not a picture: it keeps its size in a control whose icons are larger (D131) */
   .icon.cc-phosphor { fill: currentColor; stroke: none; stroke-width: var(--icon-weight, 16); }
   :where(.icon) { color: var(--icon-color, inherit); }
   :where(:disabled:not(fieldset), [aria-disabled="true"]) :where(.icon) { color: inherit; }
@@ -2720,7 +2734,7 @@
        height (30px), so the face keeps its size. */
     --hold-spread: clamp(var(--line), calc((var(--hold-h) - var(--size-control-md)) * 999 + var(--line) * 3), calc(var(--line) * 3));
   }
-  .button { --hold-h: var(--btn-draw); --hold-edge: var(--line); --hold-own: var(--btn-radius); --hold-words: var(--btn-pad); }
+  .button { --hold-h: var(--btn-draw); --hold-edge: var(--line); --hold-own: var(--btn-radius); --hold-words: var(--btn-pad); --hold-glyph: var(--btn-icon); }
   .tag { --hold-h: var(--tag-draw); --hold-edge: var(--line); --hold-own: var(--tag-radius); --hold-words: calc(var(--tag-pad) - var(--line)); }
   .options-card-item { --hold-h: var(--option-h, var(--density-option-h)); --hold-edge: 0px; --hold-own: var(--option-r); --hold-words: var(--option-pad); }
   :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item):has(> .avatar.cc-plain:first-child) { --hold-spread: 0px; }
@@ -2937,6 +2951,7 @@
   .input-unit { max-inline-size: min(50%, var(--input-unit, 6em)); overflow-x: clip; white-space: nowrap; text-overflow: ellipsis; }
   .input.cc-slots > .button {
     --btn-h: var(--input-slot); --btn-fs: var(--fs-control-sm);
+    --btn-icon: min(var(--icon-control-md), max(var(--size-icon), calc(var(--input-slot) - var(--sp-h))));   /* a middle button's icon, where the slot has room for it */
     --btn-radius: max(var(--r-q), calc(var(--input-corner) - var(--sp-q)));
     max-block-size: 100%;
     outline-offset: calc(var(--line) * -2);   /* the box clips, so its ring is inside it */
@@ -3028,7 +3043,7 @@
   @media (hover: hover) { .composer:hover { --composer-edge: var(--border-strong); } }
   .composer:has(> .composer-input:focus-visible) { outline: calc(var(--line) * 2) solid var(--focus); outline-offset: var(--line); }
   .composer > .button {
-    --btn-h: var(--composer-control); --btn-fs: var(--fs-control-md);
+    --btn-h: var(--composer-control); --btn-fs: var(--fs-control-md); --btn-icon: var(--icon-control-md);
     --btn-radius: max(var(--r-q), calc(var(--composer-corner) - var(--composer-pad)));
     flex: none; cursor: pointer;
   }

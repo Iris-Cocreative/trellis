@@ -726,6 +726,44 @@ const chromium = require('./chromium');
     host.remove();
     return fails;
   }));
+  // An icon's size follows its button's (D131): one knob for the default
+  // button and one for each of its three sizes, all 14px unless set, so nothing
+  // moves; an icon button and a button with a label take the same one; a
+  // .cc-glyph keeps --icon-glyph; the icon stays on the middle of an icon
+  // button, on whole pixels; a tag's, a menu row's and a field's icon are as
+  // they were; and a count on the corner still covers no more than a quarter
+  // of a larger icon.
+  fails.push(...await page.evaluate(async () => {
+    const fails = [], u = Trellis.cell(), box = e => e.getBoundingClientRect(), root = document.documentElement, host = document.createElement('div');
+    const icon = (c = '') => `<svg class="icon ${c}" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12"/></svg>`, SIZES = [['cc-sm', '--icon-control-sm'], ['cc-md', '--icon-control-md'], ['', '--density-control-icon'], ['cc-lg', '--icon-control-lg']];
+    host.className = 'stack'; host.style.cssText = 'position:absolute;top:0;left:0;width:' + (u * 50) + 'px';
+    host.innerHTML = SIZES.map(([c]) => `<div class="cluster" data-size="${c}"><button class="button icon-button ${c}" type="button" aria-label="a">${icon()}</button><button class="button ${c}" type="button">${icon()}<span class="button-label">Message</span></button><button class="button ${c}" type="button"><span class="button-label">More</span>${icon()}</button><button class="button icon-button ${c}" type="button" aria-label="a">${icon('cc-glyph')}</button><button class="button ${c}" type="button">${icon('cc-glyph')}<span class="button-label">Add</span></button><button class="button icon-button ${c}" type="button" aria-label="A, 3">${icon()}<span class="badge cc-corner" aria-hidden="true">3</span></button></div>`).join('')
+      + `<div class="cluster" data-rest><span class="tag">${icon()}<span class="tag-label">Sown</span></span><div class="float options-card"><button class="options-card-item" type="button">${icon()}<span class="options-card-label">Sort</span></button></div><div class="input cc-slots">${icon()}<input class="input-control" placeholder="Search"></div><span>${icon()}</span></div>`;
+    document.body.appendChild(host);
+    const base = u + 2, KNOBS = SIZES.map(s => s[1]).concat('--icon-glyph'), was = KNOBS.map(k => root.style.getPropertyValue(k));
+    const read = (when, want, glyph) => {
+      SIZES.forEach(([c], i) => {
+        const [alone, lead, end, gAlone, gLead, counted] = host.querySelector(`[data-size="${c}"]`).children, name = `icons: ${when}, a ${c || 'default'} button`;
+        for (const [b, what] of [[alone, 'alone'], [lead, 'before a label'], [end, 'after a label'], [counted, 'under a count']]) { const w = box(b.querySelector('.icon')).width; if (Math.abs(w - want[i]) > .01) fails.push(`${name}: its icon ${what} is ${w}px, not ${want[i]}px`); }
+        for (const b of [gAlone, gLead]) { const w = box(b.querySelector('.icon')).width; if (Math.abs(w - glyph) > .01) fails.push(`${name}: its glyph is ${w}px, not ${glyph}px`); }
+        const B = box(alone), I = box(alone.querySelector('.icon')), dx = (I.left - B.left) - (B.right - I.right), dy = (I.top - B.top) - (B.bottom - I.bottom);
+        if (Math.abs(dx) > .01 || Math.abs(dy) > .01 || (Number.isInteger(u) && (I.left - B.left) % 1)) fails.push(`${name}: its icon is ${(I.left - B.left)}px from the start and ${(B.right - I.right)}px from the end, ${(I.top - B.top)}px down and ${(B.bottom - I.bottom)}px up`);
+        const L = box(lead), li = box(lead.querySelector('.icon')), ll = box(lead.querySelector('.button-label'));
+        if (Math.abs((li.left - L.left) - (L.right - ll.right)) > .5) fails.push(`${name}: ${(li.left - L.left).toFixed(2)}px before its icon and ${(L.right - ll.right).toFixed(2)}px after its label`);
+        const n = box(counted.querySelector('.badge')), g = box(counted.querySelector('.icon')), ow = Math.max(0, Math.min(n.right, g.right) - Math.max(n.left, g.left)), oh = Math.max(0, Math.min(n.bottom, g.bottom) - Math.max(n.top, g.top));
+        if (ow * oh > g.width * g.height / 4 + 1) fails.push(`${name}: its count covers ${Math.round(100 * ow * oh / (g.width * g.height))}% of its icon`);
+      });
+      host.querySelectorAll('[data-rest] .icon').forEach(i => { if (Math.abs(box(i).width - base) > .01) fails.push(`icons: ${when}, an icon in ${i.parentElement.className || 'plain text'} is ${box(i).width}px, not ${base}px`); });
+    };
+    read('unset', [base, base, base, base], base);
+    root.style.setProperty('--icon-control-sm', 'var(--size-icon)'); root.style.setProperty('--icon-control-md', 'var(--size-icon-md)'); root.style.setProperty('--density-control-icon', 'var(--size-icon-md)'); root.style.setProperty('--icon-control-lg', 'var(--size-icon-lg)');
+    read('with larger icons in larger buttons', [base, u * 1.5, u * 1.5, u * 2], base);
+    root.style.setProperty('--icon-glyph', 'var(--size-icon-sm)');
+    read('with a smaller glyph', [base, u * 1.5, u * 1.5, u * 2], u);
+    KNOBS.forEach((k, i) => was[i] ? root.style.setProperty(k, was[i]) : root.style.removeProperty(k));
+    host.remove();
+    return fails;
+  }));
   // The last headings and the eyebrow can be told apart (D129, D130): h5 and h6
   // each take a weight and an ink of their own, and the eyebrow a weight and an
   // ink apart from the label's; unset, each is what it was. h6's lowered floor

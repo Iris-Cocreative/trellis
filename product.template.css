@@ -120,6 +120,11 @@
     --density-card-pad-block: var(--density-card-pad);   /* its top and bottom, if they differ. Follows the padding */
     --density-control-h: var(--size-control-lg);         /* a default button or input's height */
     --density-control-fs: var(--fs-control);             /* a default button or input's type */
+    --density-control-icon: var(--size-icon);            /* a default button's icon: --size-icon (14), --size-icon-md (18) or --size-icon-lg (24) */
+    --icon-control-sm: var(--size-icon);                 /* a small button's icon */
+    --icon-control-md: var(--size-icon);                 /* a medium button's icon, and a dense context's, a composer's and a field slot's */
+    --icon-control-lg: var(--size-icon);                 /* a large button's icon */
+    --icon-glyph: var(--size-icon);                      /* an icon marked .cc-glyph (a close, a plus, a caret, a check), which keeps this size in any button */
     --density-option-h: var(--size-control-md);          /* a menu row's height: an options card's items */
     --density-option-fs: var(--fs-control);              /* a menu row's type; set it with the height */
     --density-options-pad: var(--sp-q);                  /* an options card's padding, around its rows */
