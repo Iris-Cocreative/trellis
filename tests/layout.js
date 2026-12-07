@@ -2963,6 +2963,38 @@ const chromium = require('./chromium');
     }
     await page.evaluate(() => document.getElementById('ic-color').remove());
   }
+  // A modal's corner holds its button (D135): the corner at its footer's end
+  // is the button's corner plus the modal's padding, left to right and right
+  // to left, at each button size and for a product's own corner; a modal with
+  // no footer, or whose buttons are hidden, keeps its corner; and on a narrow
+  // screen, where it stands on the screen's edge, it has no corner there.
+  fails.push(...await page.evaluate(async () => {
+    const fails = [], box = e => e.getBoundingClientRect(), px = v => parseFloat(v) || 0, root = document.documentElement, wide = matchMedia('(width >= 48rem)').matches;
+    const mk = (cls, dir, btn = '', foot = true) => { const d = document.createElement('dialog'); d.className = 'modal ' + cls; d.dir = dir; d.setAttribute('data-trellis-stay', ''); d.innerHTML = `<div class="modal-inner"><div class="modal-header"><h2 class="t-h5">Title</h2></div><div class="modal-body"><p class="t-sm">Body</p></div>${foot ? `<div class="modal-footer"><button class="button ${btn}" type="button"><span class="button-label">Cancel</span></button><button class="button cc-primary ${btn}" type="button"><span class="button-label">Next</span></button></div>` : ''}</div>`; document.body.appendChild(d); return d; };
+    const read = async (name, d, corner) => {
+      d.showModal(); d.querySelector('.modal-inner').style.transition = 'none'; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const i = d.querySelector('.modal-inner'), cs = getComputedStyle(i), I = box(i), r = { tl: px(cs.borderTopLeftRadius), tr: px(cs.borderTopRightRadius), br: px(cs.borderBottomRightRadius), bl: px(cs.borderBottomLeftRadius) }, bs = [...d.querySelectorAll('.modal-footer .button:not([hidden])')];
+      const out = { r, I, bs: bs.map(b => ({ B: box(b), r: Math.min(px(getComputedStyle(b).borderBottomLeftRadius), box(b).height / 2) })) };
+      if (corner) {
+        const b = corner === 'br' ? out.bs.reduce((a, c) => a.B.right > c.B.right ? a : c) : out.bs.reduce((a, c) => a.B.left < c.B.left ? a : c), side = corner === 'br' ? I.right - b.B.right : b.B.left - I.left, under = I.bottom - b.B.bottom;
+        if (Math.abs(r[corner] - (b.r + side)) > .5 || Math.abs(r[corner] - (b.r + under)) > .5) fails.push(`modal corner: ${name}: its ${corner} corner is ${r[corner]}px, and the button there has a ${b.r}px corner ${side.toFixed(1)}px from the side and ${under.toFixed(1)}px from the bottom`);
+      }
+      d.close(); d.remove(); return out;
+    };
+    for (const shape of ['', 'var(--r-1)']) {
+      if (shape) root.style.setProperty('--shape-control', shape); else root.style.removeProperty('--shape-control');
+      const tell = shape ? ', with a control corner of a cell' : '';
+      for (const [name, dir, btn, corner] of [['a modal', 'ltr', '', 'br'], ['a modal, right to left', 'rtl', '', 'bl'], ['a modal with small buttons', 'ltr', 'cc-sm', 'br'], ['a modal with large buttons', 'ltr', 'cc-lg', 'br']]) {
+        const m = await read(name + tell, mk('', dir, btn), wide ? corner : null), other = corner === 'br' ? 'bl' : 'br';
+        if (wide && m.r[other] !== m.r.tl) fails.push(`modal corner: ${name}${tell}: its other bottom corner is ${m.r[other]}px, not its own ${m.r.tl}px`);
+        if (!wide && (m.r.br || m.r.bl)) fails.push(`modal corner: ${name}${tell}, on a narrow screen: a bottom corner of ${m.r.br}px and ${m.r.bl}px on the screen's edge`);
+      }
+    }
+    root.style.removeProperty('--shape-control');
+    const bare = await read('a modal with no footer', mk('', 'ltr', '', false)); if (wide && bare.r.br !== bare.r.tl) fails.push(`modal corner: a modal with no footer has a ${bare.r.br}px corner, not its own ${bare.r.tl}px`);
+    const hid = mk('', 'ltr'); hid.querySelectorAll('.modal-footer .button').forEach(b => { b.hidden = true; }); const h = await read('a modal whose buttons are hidden', hid); if (wide && h.r.br !== h.r.tl) fails.push(`modal corner: hidden buttons still hold the corner (${h.r.br}px)`);
+    return fails;
+  }));
   // A select's open list (D134). Where the browser has the customizable select
   // and the pointer hovers, the list is drawn as a float: an options card's
   // ground, corner and padding, its rows a menu's rows, the chosen one lit, a

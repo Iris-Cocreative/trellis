@@ -3769,6 +3769,29 @@
   .modal.cc-tray.cc-top { --modal-margin: 0 0 auto; --modal-r-tl: 0px; --modal-r-tr: 0px; --modal-from: translateY(-100%); }
   .modal.cc-tray.cc-bottom { --modal-margin: auto 0 0; --modal-r-bl: 0px; --modal-r-br: 0px; --modal-from: translateY(100%); }
   .modal.cc-tray .modal-body { flex: 1 1 auto; overflow-y: auto; }
+  /* A modal's corner holds its button (D135): held geometry (D123) without
+     being asked. A footer's buttons stand the modal's padding from its bottom
+     and its side, so the corner beside them is their corner plus that
+     padding, and the two curves share a center. Which corner: a centered
+     modal's and a top tray's at the footer's end; a side tray's at its free
+     side, where its buttons go, since its other side is flush to the screen
+     (a right tray's buttons are at its left). A bottom tray, and a centered
+     modal on a narrow screen, which is one, stand on the screen's edge: no
+     corner there to round. The modal can't read its button's variables, so it
+     knows the sizes a button comes in; --modal-held-h or --modal-held-r says
+     anything else. Only for a button that is shown. */
+  .modal {
+    --modal-held-h: var(--density-control-h);
+    --modal-held-r: min(var(--shape-control), calc(var(--modal-held-h) / 2));
+    --modal-held: calc(var(--modal-held-r) + var(--modal-pad));
+  }
+  .modal:has(.modal-footer > .button.cc-sm:not([hidden])) { --modal-held-h: var(--size-control-sm); }
+  .modal:has(.modal-footer > .button.cc-md:not([hidden])) { --modal-held-h: var(--size-control-md); }
+  .modal:has(.modal-footer > .button.cc-lg:not([hidden])) { --modal-held-h: var(--size-control-xl); }
+  @media (width >= 48rem) {
+    .modal:not(.cc-tray, .cc-sheet):has(.modal-footer > .button:not([hidden])):dir(ltr) { --modal-r-br: var(--modal-held); }
+    .modal:not(.cc-tray, .cc-sheet):has(.modal-footer > .button:not([hidden])):dir(rtl) { --modal-r-bl: var(--modal-held); }
+  }
   /* The grabber: a pill on a bottom tray's top edge, a cell tall, where a drag
      begins (the detents preset). Elsewhere it is not drawn. */
   .modal-grabber { display: none; flex: none; height: var(--sp-1); align-items: center; justify-content: center; }
