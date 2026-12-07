@@ -2963,6 +2963,54 @@ const chromium = require('./chromium');
     }
     await page.evaluate(() => document.getElementById('ic-color').remove());
   }
+  // A scroller in a card, where scrollbars are classic (D133). Playwright hides
+  // scrollbars, so this opens a Chromium of its own that shows them (wide only:
+  // a touch screen's are overlays). settle.js marks the root; the scroller's
+  // bar is as wide as the browser's thin one, so nothing moves; and scrolled to
+  // its end, nothing of the bar (a thumb, or Windows's arrow button) is in the
+  // card's bottom corner: the corner at the bar's side is the mirror of the
+  // other one. With no mark on the root the scroller keeps the standard bar.
+  if (engine !== 'webkit' && !touch) {
+    const shown = await pw.chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
+    try {
+      const sp = await shown.newPage({ viewport: { width: 900, height: 700 }, deviceScaleFactor: 1 });
+      await sp.goto(url.replace(/[?#].*$/, '') + '?theme=dark', { waitUntil: 'networkidle', timeout: 120000 });
+      await ready(sp);
+      const facts = await sp.evaluate(async () => {
+        const host = document.createElement('div'), rows = Array.from({ length: 14 }, (_, i) => `<p class="t-sm">Member ${i + 1}</p>`).join('');
+        host.id = 'cs-test'; host.style.cssText = 'position:absolute;top:0;left:0;width:420px;background:var(--bg);z-index:2147483647;padding:24px';
+        host.innerHTML = `<article class="card stack"><h3 class="t-h5">Members</h3><div class="card-scroll stack" tabindex="0" role="group" aria-label="Members" style="max-height:120px">${rows}</div></article>`;
+        document.body.appendChild(host); await Trellis.settled();
+        const s = host.querySelector('.card-scroll'), root = document.documentElement, mark = root.getAttribute('data-trellis-scrollbars');
+        s.scrollTop = s.scrollHeight;
+        const own = { bar: s.offsetWidth - s.clientWidth, width: getComputedStyle(s).scrollbarWidth };
+        root.removeAttribute('data-trellis-scrollbars');
+        const std = { bar: s.offsetWidth - s.clientWidth, width: getComputedStyle(s).scrollbarWidth };
+        if (mark) root.setAttribute('data-trellis-scrollbars', mark);
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        return { mark, own, std };
+      });
+      if (facts.std.bar > 0 && facts.mark !== 'classic') fails.push(`card scroller: scrollbars take ${facts.std.bar}px and the root is not marked classic`);
+      if (facts.mark === 'classic') {
+        if (facts.std.width !== 'thin') fails.push(`card scroller: with no mark on the root its bar is ${facts.std.width}, not the standard thin one`);
+        if (facts.own.width !== 'auto') fails.push(`card scroller: where scrollbars are classic its scrollbar-width is ${facts.own.width}, so its own bar is not drawn`);
+        if (Math.abs(facts.own.bar - facts.std.bar) > 2) fails.push(`card scroller: its own bar is ${facts.own.bar}px wide and the browser's thin one ${facts.std.bar}px, so its content moved`);
+        const png = (await sp.locator('#cs-test .card').screenshot()).toString('base64');
+        const off = await sp.evaluate(async b64 => {
+          const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+          const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+          const D = g.getImageData(0, 0, c.width, c.height).data, R = parseFloat(getComputedStyle(document.querySelector('#cs-test .card')).borderEndEndRadius);
+          let worst = 0, n = 0;
+          for (let y = c.height - Math.round(R); y < c.height; y++) for (let x = 0; x < 14; x++) {
+            const a = (y * c.width + x) * 4, b = (y * c.width + (c.width - 1 - x)) * 4, d = Math.max(Math.abs(D[a] - D[b]), Math.abs(D[a + 1] - D[b + 1]), Math.abs(D[a + 2] - D[b + 2]));
+            if (d > 30) n++; worst = Math.max(worst, d);   // the card's own line is a pixel further out on this side, and differs by under 20; a thumb or an arrow by about 48
+          }
+          return { n, worst };
+        }, png);
+        if (off.n > 0) fails.push(`card scroller: scrolled to its end, ${off.n} pixels of the card's corner at the bar's side differ from the other corner (by up to ${off.worst} of 255): the bar is in the corner`);
+      }
+    } finally { await Promise.race([shown.close(), new Promise(r => setTimeout(r, 5000))]); }
+  }
   await Promise.race([browser.close(), new Promise(r => setTimeout(r, 5000))]); // WebKit on Windows can hang on close
   console.log(`${engine} ${size}${touch ? ' touch' : ''}: layout ${fails.length ? fails.length + ' FAILED' : 'ok'}`);
   fails.forEach(f => console.log('  ' + f));

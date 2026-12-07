@@ -1677,6 +1677,26 @@
     margin-block-end: calc(var(--card-inset-block) * -1); padding-block-end: var(--card-inset-block);
     border-end-start-radius: var(--card-r-es); border-end-end-radius: var(--card-r-ee);
   }
+  /* Where scrollbars are classic (settle.js marks the root), a card's scroller
+     draws its own (D133). A classic scrollbar is not cut by its box's corner,
+     and on Windows it ends in an arrow button, which stood in the card's round
+     corner and past its edge; scrollbar-width and scrollbar-color can take
+     neither the buttons away nor the track in. So here, and only where the
+     browser has the older pseudo-elements, the scroller sets those two back
+     to auto, which is what lets the pseudo-elements apply, and draws a thumb
+     with no buttons on a track that stops a corner short of each end of the
+     card it reaches. The thumb is the same one: --scrollbar-thumb, with a
+     line of clear track each side of it. Overlay scrollbars are left alone. */
+  @supports selector(::-webkit-scrollbar) {
+    :root[data-trellis-scrollbars="classic"] .card-scroll { scrollbar-width: auto; scrollbar-color: auto; --card-scroll-corner: min(var(--card-radius), calc(var(--u) * 8)); }
+    :root[data-trellis-scrollbars="classic"] .card-scroll::-webkit-scrollbar { width: calc(var(--scrollbar-size) + var(--line) * 4); height: calc(var(--scrollbar-size) + var(--line) * 4); }
+    :root[data-trellis-scrollbars="classic"] .card-scroll::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+    :root[data-trellis-scrollbars="classic"] .card-scroll::-webkit-scrollbar-thumb { border: calc(var(--line) * 2) solid transparent; border-radius: var(--r-round); background: var(--scrollbar-thumb) padding-box; }
+    :root[data-trellis-scrollbars="classic"] .card-scroll::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover) padding-box; }
+    :root[data-trellis-scrollbars="classic"] .card-scroll:first-child::-webkit-scrollbar-track { margin-top: var(--card-scroll-corner); }
+    :root[data-trellis-scrollbars="classic"] .card-scroll:last-child::-webkit-scrollbar-track { margin-bottom: var(--card-scroll-corner); }
+    :root[data-trellis-scrollbars="classic"] .card-scroll:is(.cc-scroll-none, [data-trellis-reveal]:not([data-trellis-scrolling], :hover))::-webkit-scrollbar-thumb { background: transparent; }
+  }
   .board-lane > .card { --card-pad: var(--board-card-pad); }
 
   /* Cover link and cover image (D108) ------------------------------------

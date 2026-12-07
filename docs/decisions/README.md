@@ -143,3 +143,4 @@ A new choice gets the next number. A decision is not done until it is applied: t
 | [D130](D130.md) | The eyebrow has a weight and an ink of its own | 2026-12-06 | accepted |
 | [D131](D131.md) | An icon's size follows its button's | 2026-12-06 | accepted |
 | [D132](D132.md) | Between whole pixel ratios a centered mark may sit a device pixel off | 2026-12-06 | accepted |
+| [D133](D133.md) | A card's scroller keeps a classic scrollbar out of the corner | 2026-12-06 | accepted |
