@@ -106,7 +106,7 @@
     --shape-card-dense: var(--r-1);                      /* a card's corner in .cc-dense; its padding still clears it. One cell unless set: it does not follow --shape-card, unless you set it to that */
     --icon-weight: 16;                                   /* the line of a Phosphor icon drawn as strokes, in 256ths of its size: 8 thin, 12 light, 16 regular */
     --shape-control: var(--r-round);                     /* buttons and segmented tabs */
-    --shape-input: var(--r-h);                           /* inputs, selects, textareas */
+    --shape-input: var(--r-h);                           /* inputs, selects, textareas; their sides pad at least this (D127) */
     --shape-float: var(--r-1);                           /* popovers and options cards */
     --density-card-pad: var(--sp-2);                     /* a card's padding, both ways */
     --density-card-pad-inline: var(--density-card-pad);  /* its sides, if they differ. Follows the padding */

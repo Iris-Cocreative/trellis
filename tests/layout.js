@@ -726,6 +726,57 @@ const chromium = require('./chromium');
     host.remove();
     return fails;
   }));
+  // An input's words clear its corner (D127): its sides pad its padding, or its
+  // corner where that is more, and a pill's corner is half its height. The same
+  // for a select, whose chevron is as far from the end, a box of slots, whose
+  // button keeps a quarter cell and a corner concentric with the box's, and a
+  // textarea, whose corner is one line's. The field's label starts where the
+  // words do. At core's own corner nothing moves.
+  fails.push(...await page.evaluate(async () => {
+    const fails = [], u = Trellis.cell(), box = e => e.getBoundingClientRect(), px = v => parseFloat(v) || 0, root = document.documentElement, host = document.createElement('div');
+    const icon = '<svg class="icon" viewBox="0 0 14 14"><path d="M7 1v12M1 7h12"/></svg>', field = (k, inner) => `<div class="field" data-k="${k}"><label class="field-label t-label">Name</label>${inner}</div>`;
+    host.className = 'stack'; host.style.cssText = 'position:absolute;top:0;left:0;width:' + (u * 30) + 'px';
+    host.innerHTML = [['small', 'cc-sm'], ['default', ''], ['large', 'cc-lg']].map(([n, s]) => field(`a ${n} input`, `<input class="input ${s}" placeholder="Search">`) + field(`a ${n} select`, `<select class="input ${s}"><option>One</option></select>`)
+      + field(`a ${n} box of slots`, `<div class="input cc-slots ${s}"><input class="input-control" placeholder="Search"><button class="button icon-button" type="button" aria-label="Clear">${icon}</button></div>`)
+      + field(`a ${n} box with an icon`, `<div class="input cc-slots ${s}">${icon}<input class="input-control" placeholder="Search"></div>`)).join('') + field('a textarea', '<textarea class="input"></textarea>')
+      + `<div class="field" data-composer><div class="composer"><textarea class="composer-input" rows="1" placeholder="Write"></textarea><button class="button icon-button composer-send" type="button" aria-label="Send">${icon}</button></div><p class="field-hint t-xs">Enter sends</p></div>`;
+    document.body.appendChild(host);
+    const was = root.style.getPropertyValue('--shape-input');
+    for (const [shape, name] of [['', 'core\'s corner'], ['var(--r-1)', 'a corner of a cell'], ['var(--r-round)', 'a pill']]) {
+      if (shape) root.style.setProperty('--shape-input', shape); else root.style.removeProperty('--shape-input');
+      await Trellis.settled();
+      // A composer that opens with its words: its corner is one line's, however tall it is, and the words and the hint clear it.
+      const cf = host.querySelector('[data-composer]'), cb = cf.firstElementChild, ct = cb.firstElementChild, C = box(cb), cr = px(getComputedStyle(cb).borderStartStartRadius), cw = box(ct).left - C.left + px(getComputedStyle(ct).paddingLeft), cwant = Math.max(Math.round(u / 4) * 2, Math.min(cr, C.height / 2));
+      if (cr > C.height / 2 + .5) fails.push(`input corner: a composer, ${name}: a corner of ${cr}px on a ${C.height}px line`);
+      if (Math.abs(cw - cwant) > .5) fails.push(`input corner: a composer, ${name}: its words start ${cw.toFixed(2)}px in, not ${cwant}px`);
+      if (Math.abs(px(getComputedStyle(cf.lastElementChild).paddingLeft) - cwant) > .5) fails.push(`input corner: a composer, ${name}: its hint starts ${getComputedStyle(cf.lastElementChild).paddingLeft} in and its words ${cwant}px`);
+      host.querySelectorAll('.field[data-k]').forEach(f => {
+        const k = `${f.dataset.k}, ${name}`, i = f.children[1], cs = getComputedStyle(i), I = box(i), ic = i.querySelector('.input-control'), first = i.matches('.cc-slots') ? i.firstElementChild : null;
+        const one = f.dataset.k === 'a textarea' ? px(getComputedStyle(host.querySelector('[data-k="a default input"] .input')).height) : I.height;
+        const corner = Math.min(px(cs.borderStartStartRadius), one / 2), base = /small/.test(f.dataset.k) ? u / 2 : u, want = Math.max(base, corner);
+        const words = first && !first.matches('.input-control') ? box(first).left - I.left : ic ? box(ic).left - I.left + px(getComputedStyle(ic).paddingLeft) : px(cs.paddingLeft) + px(cs.borderLeftWidth);
+        if (Math.abs(words - want) > .5) fails.push(`input corner: ${k}: what it holds starts ${words.toFixed(2)}px in, not ${want}px (its padding ${base}, its corner ${corner})`);
+        if (!shape && Math.abs(words - base) > .5) fails.push(`input corner: ${k}: moved at core's own corner`);
+        if (f.dataset.k === 'a textarea' && px(cs.borderStartStartRadius) > one / 2 + .5) fails.push(`input corner: ${k}: a corner of ${cs.borderStartStartRadius}, rounder than half a ${one}px line`);
+        const lab = px(getComputedStyle(f.children[0]).paddingLeft);
+        if (Math.abs(lab - want) > .5) fails.push(`input corner: ${k}: its label starts ${lab}px in and its words ${want}px`);
+        if (i.matches('select')) {
+          const at = cs.backgroundPosition.split(',').map(v => px(v.replace(/calc\(100% - /, ''))), end = Math.max(u, corner);
+          if (Math.abs(at[1] - end) > .5) fails.push(`input corner: ${k}: its chevron ends ${at[1]}px from the end, not ${end}px`);
+          if (px(cs.paddingRight) + 1 < at[0] + u / 2 - .5) fails.push(`input corner: ${k}: its words run under its chevron`);
+        }
+        const btn = i.querySelector('.button');
+        if (btn) {
+          if (Math.abs(I.right - box(btn).right - Math.round(u / 4)) > .5) fails.push(`input corner: ${k}: its button is ${(I.right - box(btn).right).toFixed(2)}px from the end, not a quarter cell`);
+          const br = Math.min(px(getComputedStyle(btn).borderStartStartRadius), box(btn).height / 2), concentric = Math.max(Math.round(u / 4), corner - Math.round(u / 4));
+          if (Math.abs(br - Math.min(concentric, box(btn).height / 2)) > .5) fails.push(`input corner: ${k}: its button's corner is ${br}px, not the box's ${corner} less a quarter cell`);
+        }
+      });
+    }
+    if (was) root.style.setProperty('--shape-input', was); else root.style.removeProperty('--shape-input');
+    host.remove();
+    return fails;
+  }));
   // Held geometry (D123): a holder's corner is the corner of what it holds plus
   // the space between them. A face or a square at the start of a button, a tag
   // or a menu row is as far from the top as from the bottom and the start, a

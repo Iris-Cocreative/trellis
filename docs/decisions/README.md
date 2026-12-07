@@ -137,3 +137,4 @@ A new choice gets the next number. A decision is not done until it is applied: t
 | [D124](D124.md) | Text rounds to whole cells only where it stacks | 2026-12-04 | accepted |
 | [D125](D125.md) | How light text is, is a knob | 2026-12-05 | accepted |
 | [D126](D126.md) | A glyph is padded as words are | 2026-12-06 | accepted |
+| [D127](D127.md) | An input's words clear its corner | 2026-12-06 | accepted |

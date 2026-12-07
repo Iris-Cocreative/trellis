@@ -2800,11 +2800,18 @@
      in a stack keeps what follows on a line; a real border given back in its
      padding; a label that hangs above it.
      The label and the hint start where the input's text does (--field-inset).
-     States change variables. Markup: .field > label.field-label + .input +
-     p.field-hint. */
+     An input's text is never nearer its edge than its corner is round (D127):
+     its sides pad --input-pad, or its corner where that is more, and a pill's
+     corner is half its height. A field can't read its input's variables, so it
+     works the same sum out from the product's corner and the sizes an input
+     comes in. States change variables. Markup: .field > label.field-label +
+     .input + p.field-hint. */
   .field {
     --stack-gap: var(--sp-1);
-    --field-inset: var(--sp-1);
+    --field-pad: var(--sp-1);
+    --field-h: var(--density-control-h);
+    --field-hit: 0px;
+    --field-inset: max(var(--field-pad), min(var(--shape-input), calc(max(var(--field-h), var(--field-hit)) / 2)));
     display: flex; flex-direction: column;
     gap: var(--stack-gap);
     min-width: 0;
@@ -2812,7 +2819,8 @@
   .field-label { color: var(--text-secondary); }
   .field-hint { color: var(--text-tertiary); }
   .field-label, .field-hint { padding-inline-start: var(--field-inset); }
-  .cc-dense .field, .field:has(> .input.cc-sm) { --field-inset: var(--sp-h); }
+  .cc-dense .field, .field:has(> .input.cc-sm) { --field-pad: var(--sp-h); --field-h: var(--size-control-sm); }
+  .field:has(> .input.cc-lg) { --field-h: var(--size-control-xl); }
   .field:has(:is(.input, .input-control)[aria-invalid="true"]) .field-hint { color: var(--alert); }
   .input {
     --input-h: var(--density-control-h);
@@ -2824,15 +2832,17 @@
     --input-pad: var(--sp-1);
     --input-hit: 0px;
     --input-draw: calc(max(var(--input-h), var(--input-hit)) + max(0px, round(up, calc(1em - max(var(--input-h), var(--input-hit))), var(--u))));   /* grows by whole cells with its type, as a button does */
+    --input-corner: min(var(--input-radius), calc(var(--input-draw) / 2));   /* the corner it really has: a pill's is half its height, and a textarea's is no rounder than one line's */
+    --input-in: max(var(--input-pad), var(--input-corner));   /* its sides: its padding, or its corner where that is more (D127) */
     display: block;
     width: 100%;
     height: var(--input-draw);
     /* It draws at the product's control height, so it matches a button beside it,
        and occupies whole cells, so what follows stays on a line. */
     margin-block-end: calc(round(up, var(--input-draw), var(--u)) - var(--input-draw));
-    padding: 0 calc(var(--input-pad) - var(--line));
+    padding: 0 calc(var(--input-in) - var(--line));
     border: var(--line) solid var(--input-border);
-    border-radius: var(--input-radius);
+    border-radius: var(--input-corner);
     background-color: var(--input-bg);
     color: var(--input-ink);
     font-size: var(--input-fs);
@@ -2863,17 +2873,18 @@
     appearance: none; -webkit-appearance: none;
     --chevron: calc(var(--sp-q) + var(--line) * 2);
     --chevron-color: currentColor;
-    padding-inline-end: var(--sp-3);
+    --chevron-in: max(var(--sp-1), var(--input-in, 0px));   /* a cell from the end, or the corner where that is more; a bare control in a box of slots has no corner of its own */
+    padding-inline-end: calc(var(--chevron-in) + var(--sp-2));
     /* A choice longer than the box is cut at the box: WebKit lets a select's
        text overflow it, and on a phone at large text the page scrolled sideways. */
     overflow: clip; text-overflow: ellipsis; white-space: nowrap;
     background-image: linear-gradient(45deg, transparent 50%, var(--chevron-color) 50%), linear-gradient(135deg, var(--chevron-color) 50%, transparent 50%);
-    background-position: right calc(var(--sp-1) + var(--chevron)) center, right var(--sp-1) center;
+    background-position: right calc(var(--chevron-in) + var(--chevron)) center, right var(--chevron-in) center;
     background-size: var(--chevron) var(--chevron);
     background-repeat: no-repeat;
     cursor: pointer;
   }
-  [dir="rtl"] select:is(.input, .input-control) { background-position: left var(--sp-1) center, left calc(var(--sp-1) + var(--chevron)) center; }
+  [dir="rtl"] select:is(.input, .input-control) { background-position: left var(--chevron-in) center, left calc(var(--chevron-in) + var(--chevron)) center; }
   /* A field with something in its box (D116): a unit, an icon, a button that
      shows a password or clears a search. The box is a div.input.cc-slots,
      which draws what an input draws (its height, its edge, its ground, its
@@ -2895,7 +2906,7 @@
   .input.cc-slots {
     --input-unit: 6em;   /* a unit's longest, and how far the control runs under one */
     --input-slot-ink: var(--text-secondary);
-    --input-inset: calc(var(--input-pad) - var(--line));
+    --input-inset: calc(var(--input-in) - var(--line));
     --input-slot: calc(max(var(--input-h), var(--input-hit)) - var(--sp-h));
     display: flex; align-items: center; gap: var(--sp-h);
     overflow: clip; isolation: isolate;
@@ -2906,12 +2917,12 @@
   .input-unit { max-inline-size: min(50%, var(--input-unit, 6em)); overflow-x: clip; white-space: nowrap; text-overflow: ellipsis; }
   .input.cc-slots > .button {
     --btn-h: var(--input-slot); --btn-fs: var(--fs-control-sm);
-    --btn-radius: max(var(--r-q), calc(var(--input-radius) - var(--sp-q)));
+    --btn-radius: max(var(--r-q), calc(var(--input-corner) - var(--sp-q)));
     max-block-size: 100%;
     outline-offset: calc(var(--line) * -2);   /* the box clips, so its ring is inside it */
   }
-  .input.cc-slots > .button:first-child { margin-inline-start: calc(var(--sp-q) - var(--input-pad)); }
-  .input.cc-slots > .button:last-child { margin-inline-end: calc(var(--sp-q) - var(--input-pad)); }
+  .input.cc-slots > .button:first-child { margin-inline-start: calc(var(--sp-q) - var(--input-in)); }
+  .input.cc-slots > .button:last-child { margin-inline-end: calc(var(--sp-q) - var(--input-in)); }
   .input-control {
     --control-start: var(--input-inset);
     --control-end: var(--input-inset);
@@ -2985,7 +2996,10 @@
        whole cells at any cell. */
     --composer-pad-block: calc((round(up, calc(var(--composer-control) + var(--composer-pad)), var(--u)) - var(--composer-control)) / 2);
     padding: var(--composer-pad-block) var(--composer-pad);
-    border-radius: var(--composer-radius);
+    /* Its corner is no rounder than one line's box, however many lines it has
+       grown to, and words that start the box clear it (D127). */
+    --composer-corner: min(var(--composer-radius), calc(round(up, calc(var(--composer-control) + var(--composer-pad)), var(--u)) / 2));
+    border-radius: var(--composer-corner);
     background: var(--bg-raised);
     box-shadow: inset 0 0 0 var(--line) var(--composer-edge);   /* an inset shadow, which takes no layout space; a border would snap to device pixels */
     cursor: text;
@@ -2995,7 +3009,7 @@
   .composer:has(> .composer-input:focus-visible) { outline: calc(var(--line) * 2) solid var(--focus); outline-offset: var(--line); }
   .composer > .button {
     --btn-h: var(--composer-control); --btn-fs: var(--fs-control-md);
-    --btn-radius: max(var(--r-q), calc(var(--composer-radius) - var(--composer-pad)));
+    --btn-radius: max(var(--r-q), calc(var(--composer-corner) - var(--composer-pad)));
     flex: none; cursor: pointer;
   }
   .composer-input {
@@ -3012,6 +3026,7 @@
     resize: none; overflow-y: auto;
     field-sizing: content;
   }
+  .composer > .composer-input:first-child { padding-inline-start: max(var(--sp-q), calc(var(--composer-corner) - var(--composer-pad))); }
   .composer-input:focus-visible { outline: none; }
   .composer-input::placeholder { color: var(--text-tertiary); opacity: 1; }
   @supports not (field-sizing: content) { .composer-input { height: var(--composer-h, auto); } }
@@ -3019,7 +3034,7 @@
   .composer:has(> .composer-input:not(:placeholder-shown)) > .composer-send { --btn-bg: var(--composer-send-ready); --btn-ink: var(--composer-send-ink); }
   /* Its hint starts at the text: past the leading control, when there is one.
      It names keys, and a touch keyboard has none of them: there it is gone. */
-  .field:has(> .composer) { --field-inset: calc(var(--sp-q) * 2); }
+  .field:has(> .composer) { --field-inset: max(calc(var(--sp-q) * 2), min(var(--shape-input), calc(round(up, calc(var(--size-control-md) + var(--sp-q)), var(--u)) / 2))); }
   .field:has(> .composer > .button:first-child) { --field-inset: calc(var(--sp-q) * 3 + var(--size-control-md)); }
   .field:has(> .composer) > .field-hint { overflow-x: clip; white-space: nowrap; text-overflow: ellipsis; }
   @media (pointer: coarse) { .field:has(> .composer) > .field-hint { display: none; } }
@@ -3028,6 +3043,7 @@
      type is under 16px. */
   @media (pointer: coarse) {
     .input { --input-hit: round(up, var(--hit-min), var(--u)); font-size: max(1rem, var(--input-fs)); }
+    .field { --field-hit: round(up, var(--hit-min), var(--u)); }
   }
 
   /* Tabs: whole cells tall, on a baseline that is a plane after its coordinate.
