@@ -786,6 +786,33 @@ const chromium = require('./chromium');
     host.remove();
     return fails;
   }));
+  // A square face's corner is a share of its size the product sets, for a
+  // group and for a space apart (D136): a quarter each unset; set, the face,
+  // the tag that holds it and the group of rows that holds it all follow.
+  fails.push(...await page.evaluate(async () => {
+    const fails = [], u = Trellis.cell(), px = v => parseFloat(v) || 0, box = e => e.getBoundingClientRect(), root = document.documentElement, host = document.createElement('div');
+    host.className = 'stack'; host.style.cssText = 'position:absolute;top:0;left:0;width:' + (u * 30) + 'px';
+    host.innerHTML = '<div class="cluster"><span class="avatar cc-lg cc-group" id="sh-g">G</span><span class="avatar cc-lg cc-space" id="sh-s">S</span><span class="avatar cc-lg" id="sh-p">P</span></div><div class="cluster"><span class="tag cc-lg" id="sh-tag"><span class="avatar cc-space">S</span><span class="tag-label">Seed library</span></span></div><ul class="list cc-group" id="sh-list"><li class="list-item"><span class="avatar cc-md cc-space">S</span><div class="list-body"><p class="t-sm">Name</p><p class="t-xs">Line</p></div></li></ul>';
+    document.body.appendChild(host);
+    const r = id => px(getComputedStyle(document.getElementById(id)).borderStartStartRadius), read = (when, g, s) => {
+      if (Math.abs(r('sh-g') - u * 4 * g) > .01) fails.push(`avatar shape: ${when}, a group's corner is ${r('sh-g')}px on a ${u * 4}px face, not ${u * 4 * g}px`);
+      if (Math.abs(r('sh-s') - u * 4 * s) > .01) fails.push(`avatar shape: ${when}, a space's corner is ${r('sh-s')}px on a ${u * 4}px face, not ${u * 4 * s}px`);
+      if (getComputedStyle(document.getElementById('sh-p')).borderStartStartRadius !== '50%') fails.push(`avatar shape: ${when}, a person is not a circle`);
+      const tag = document.getElementById('sh-tag'), f = tag.firstElementChild, T = box(tag), F = box(f), fr = px(getComputedStyle(f).borderStartStartRadius), tr = px(getComputedStyle(tag).borderStartStartRadius);
+      if (Math.abs(F.width * s - fr) > .01) fails.push(`avatar shape: ${when}, a held space's corner is ${fr}px on a ${F.width}px face`);
+      if (Math.abs((tr) - (fr + (F.left - T.left))) > .5) fails.push(`avatar shape: ${when}, the tag's start corner is ${tr}px, its face's ${fr}px and ${(F.left - T.left).toFixed(2)}px in: not one center`);
+      const list = document.getElementById('sh-list'), lf = list.querySelector('.avatar'), L = box(list), LF = box(lf), lr = px(getComputedStyle(list).borderStartStartRadius);
+      if (Math.abs(lr - (LF.width * s + LF.left - L.left)) > .5) fails.push(`avatar shape: ${when}, the group of rows' corner is ${lr}px and its face's ${LF.width * s}px, ${LF.left - L.left}px in`);
+    };
+    read('unset', .25, .25);
+    root.style.setProperty('--shape-avatar-space', '.125');
+    read('with a space\'s corner an eighth', .25, .125);
+    root.style.setProperty('--shape-avatar-group', '.375');
+    read('with a group\'s three eighths', .375, .125);
+    root.style.removeProperty('--shape-avatar-space'); root.style.removeProperty('--shape-avatar-group');
+    host.remove();
+    return fails;
+  }));
   // A card's corner is never larger than a padding a context gives it, and a
   // surface starts its own stack gap (D128): a lane's card, which pads a cell,
   // has a corner of a cell at most; a card padded under a cell, or left at the

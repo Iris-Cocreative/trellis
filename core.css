@@ -450,6 +450,12 @@
     --shape-control: var(--r-round);
     --shape-input: var(--r-h);   /* a small corner: a pill suits a button's short label, but an input holds a sentence */
     --shape-float: var(--r-1);
+    /* A square face's corner, as a share of its size (D136): a group's and a
+       space's, a quarter each unless a product tells the two apart. Half is a
+       circle. What holds a face (a button, a tag, a card's corner, a group of
+       rows) reads the same share. */
+    --shape-avatar-group: .25;
+    --shape-avatar-space: .25;
     /* Speech (D122): a bubble's own corner, its padding, and the faint grounds
        of others' messages and your own, as shares of the text and the accent
        over the surface. --chat-bubble-bg, --chat-own-bg, --chat-own-ink and
@@ -2364,13 +2370,13 @@
   .avatar.cc-xl  { --av-n: 6; --av-gap: var(--sp-q); --av-ring: var(--sp-q); }
   .avatar.cc-xxl { --av-n: 8; --av-gap: var(--sp-q); --av-ring: var(--sp-q); }
   .avatar.cc-hero { --av-n: 12; --av-gap: var(--sp-q); --av-ring: var(--sp-q); }
-  .avatar.cc-group { --av-radius: calc(var(--av-size) / 4); --av-color: var(--kind-group); }
+  .avatar.cc-group { --av-share: var(--shape-avatar-group); --av-radius: calc(var(--av-size) * var(--av-share)); --av-color: var(--kind-group); }
   /* Shape is kind: a circle is a person, a rounded square a group, and a
      rounded square in the accent a space (a project with people of its own: a
      collaboration, a workspace). In dense rows (an inbox, a thread) the ring is
      noise: .cc-plain draws neither the gap nor the ring. After the sizes, so it
      wins over the larger ones' ring. */
-  .avatar.cc-space { --av-radius: calc(var(--av-size) / 4); --av-color: var(--accent); }
+  .avatar.cc-space { --av-share: var(--shape-avatar-space); --av-radius: calc(var(--av-size) * var(--av-share)); --av-color: var(--accent); }
   .avatar.cc-plain { --av-gap: 0px; --av-ring: 0px; }
   .avatar-dot {
     position: absolute;
@@ -2772,8 +2778,10 @@
     border-end-end-radius: min(var(--hold-own), calc(var(--hold-h) / 2));
   }
   :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item):has(> .avatar:is(.cc-group, .cc-space):first-child) {
-    --hold-r: calc((var(--hold-ext) - var(--hold-spread) * 2) / 4 + var(--hold-spread) + var(--hold-in));
+    --hold-share: var(--shape-avatar-group);
+    --hold-r: calc((var(--hold-ext) - var(--hold-spread) * 2) * var(--hold-share) + var(--hold-spread) + var(--hold-in));
   }
+  :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item):has(> .avatar.cc-space:first-child) { --hold-share: var(--shape-avatar-space); }
   :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item) > .avatar:first-child {
     --av-size: calc(var(--hold-h) - var(--hold-in) * 2 - var(--hold-spread) * 2);
     --av-ring: min(var(--hold-spread), max(var(--line), calc(var(--hold-spread) - var(--line))));
@@ -2841,8 +2849,10 @@
   .card:has(> :is(.button, .tag):is(.cc-hold-ss, .cc-hold-es) > .avatar:first-child, > :not(.card, [hidden]) > :is(.button, .tag):is(.cc-hold-ss, .cc-hold-es) > .avatar:first-child) { --card-held-lead-r: calc(var(--card-held-h) / 2); }
   .card:has(> :is(.button, .tag):is(.cc-hold-ss, .cc-hold-es) > .avatar:is(.cc-group, .cc-space):first-child, > :not(.card, [hidden]) > :is(.button, .tag):is(.cc-hold-ss, .cc-hold-es) > .avatar:is(.cc-group, .cc-space):first-child) {
     --card-held-spread: clamp(var(--line), calc((var(--card-held-h) - var(--size-control-md)) * 999 + var(--line) * 3), calc(var(--line) * 3));
-    --card-held-lead-r: calc((var(--card-held-h) - var(--hold-in) * 2 - var(--card-held-spread) * 2) / 4 + var(--card-held-spread) + var(--hold-in));
+    --card-held-share: var(--shape-avatar-group);
+    --card-held-lead-r: calc((var(--card-held-h) - var(--hold-in) * 2 - var(--card-held-spread) * 2) * var(--card-held-share) + var(--card-held-spread) + var(--hold-in));
   }
+  .card:has(> :is(.button, .tag):is(.cc-hold-ss, .cc-hold-es) > .avatar.cc-space:first-child, > :not(.card, [hidden]) > :is(.button, .tag):is(.cc-hold-ss, .cc-hold-es) > .avatar.cc-space:first-child) { --card-held-share: var(--shape-avatar-space); }
   .card:has(> .cc-hold-ss:not([hidden]), > :first-child:not(.card, [hidden]) > .cc-hold-ss:not([hidden])) { --card-r-ss: var(--card-held-lead); }
   .card:has(> .cc-hold-se:not([hidden]), > :first-child:not(.card, [hidden]) > .cc-hold-se:not([hidden])) { --card-r-se: var(--card-held); }
   .card:has(> .cc-hold-es:not([hidden]), > :last-child:not(.card, [hidden]) > .cc-hold-es:not([hidden])) { --card-r-es: var(--card-held-lead); }
