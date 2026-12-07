@@ -139,3 +139,4 @@ A new choice gets the next number. A decision is not done until it is applied: t
 | [D126](D126.md) | A glyph is padded as words are | 2026-12-06 | accepted |
 | [D127](D127.md) | An input's words clear its corner | 2026-12-06 | accepted |
 | [D128](D128.md) | A card padded by its context: its corner and its gap | 2026-12-06 | accepted |
+| [D129](D129.md) | The last two headings can be told apart | 2026-12-06 | accepted |

@@ -663,13 +663,14 @@
      A heading is never smaller than body text (D89): each of its two ends is
      floored at body's. A wide ratio runs out of room under H1 before it runs
      out of headings; the ones it would put under body take body's size, and
-     keep the heading's family, weight, line and space. */
+     keep the heading's family, weight, line and space. A product may lower
+     h6's floor by text steps (--h6-drop, D129). */
   .t-h1, :where(.prose h1) { --t-min: max(var(--type-body-min), var(--type-h1-min)); --t-max: max(var(--body-max), var(--h1-max)); --t-lh: var(--lh-h1); --t-mb: var(--mb-h1); }
   .t-h2, :where(.prose h2) { --t-min: max(var(--type-body-min), var(--type-h1-min) / var(--rh-min)); --t-max: max(var(--body-max), var(--h1-max) / var(--rh-max)); --t-lh: calc(var(--lh-h1) + var(--lh-h-step)); --t-mb: calc(var(--mb-h1) + var(--mb-h-step)); }
   .t-h3, :where(.prose h3) { --t-min: max(var(--type-body-min), var(--type-h1-min) / pow(var(--rh-min), 2)); --t-max: max(var(--body-max), var(--h1-max) / pow(var(--rh-max), 2)); --t-lh: calc(var(--lh-h1) + var(--lh-h-step) * 2); --t-mb: calc(var(--mb-h1) + var(--mb-h-step) * 2); }
   .t-h4, :where(.prose h4) { --t-min: max(var(--type-body-min), var(--type-h1-min) / pow(var(--rh-min), 3)); --t-max: max(var(--body-max), var(--h1-max) / pow(var(--rh-max), 3)); --t-lh: calc(var(--lh-h1) + var(--lh-h-step) * 3); --t-mb: calc(var(--mb-h1) + var(--mb-h-step) * 3); }
   .t-h5, :where(.prose h5) { --t-min: max(var(--type-body-min), var(--type-h1-min) / pow(var(--rh-min), 4)); --t-max: max(var(--body-max), var(--h1-max) / pow(var(--rh-max), 4)); --t-lh: calc(var(--lh-h1) + var(--lh-h-step) * 4); --t-mb: calc(var(--mb-h1) + var(--mb-h-step) * 4); }
-  .t-h6, :where(.prose h6) { --t-min: max(var(--type-body-min), var(--type-h1-min) / pow(var(--rh-min), 5)); --t-max: max(var(--body-max), var(--h1-max) / pow(var(--rh-max), 5)); --t-lh: calc(var(--lh-h1) + var(--lh-h-step) * 5); --t-mb: calc(var(--mb-h1) + var(--mb-h-step) * 5); }
+  .t-h6, :where(.prose h6) { --t-min: max(var(--type-body-min) / pow(var(--type-rp-min), var(--h6-drop, 0)), var(--type-h1-min) / pow(var(--rh-min), 5)); --t-max: max(var(--body-max) / pow(var(--type-rp-max), var(--h6-drop, 0)), var(--h1-max) / pow(var(--rh-max), 5)); --t-lh: calc(var(--lh-h1) + var(--lh-h-step) * 5); --t-mb: calc(var(--mb-h1) + var(--mb-h-step) * 5); }
   .t-xl { --t-min: calc(var(--type-body-min) * pow(var(--type-rp-min), 2)); --t-max: calc(var(--body-max) * pow(var(--type-rp-max), 2)); --t-lh: calc(var(--lh-body) - var(--lh-p-step) * 2); }
   .t-lg, :where(.prose blockquote), :where(.prose) blockquote :is(p, li) { --t-min: calc(var(--type-body-min) * var(--type-rp-min)); --t-max: calc(var(--body-max) * var(--type-rp-max)); --t-lh: calc(var(--lh-body) - var(--lh-p-step)); }
   .t-body, :where(.prose :is(p, li, dt, dd, summary), .prose div:not([class], :has(> :is(p, div, ul, ol, dl, h1, h2, h3, h4, h5, h6, blockquote, pre, table, figure, hr, details, img, video, iframe)))) { --t-min: var(--type-body-min); --t-max: var(--body-max); --t-lh: var(--lh-body); }
@@ -692,6 +693,13 @@
   }
   :where(.t-h1, .t-h2, .t-h3, .prose :is(h1, h2, h3)) { --t-line: round(nearest, calc(1em * var(--t-lh)), var(--u)); }
   :where(.t-h1, .t-h2, .t-h3, .t-h4, .t-h5, .t-h6, .prose :is(h1, h2, h3, h4, h5, h6)) { font-family: var(--font-heading, var(--font-sans)); font-weight: var(--fw-heading); text-wrap: balance; letter-spacing: var(--heading-tracking, -.01em); }
+  /* The last two headings may be told apart where the ratio has run into body
+     text and they come out one size (D129): each has a weight and an ink of
+     its own, unset so they follow the headings' and the text round them, and
+     h6's floor may sit --h6-drop text steps under body (0: body's size; 1:
+     .t-sm's), never under its own step of the ratio. */
+  :where(.t-h5, .prose h5) { font-weight: var(--fw-h5, var(--fw-heading)); color: var(--h5-ink, currentColor); }
+  :where(.t-h6, .prose h6) { font-weight: var(--fw-h6, var(--fw-heading)); color: var(--h6-ink, currentColor); }
   /* A heading carries its own space after it, proportional to its size and
      rounded up to whole cells. In a stack, the space below it is whichever is
      larger, that space or the stack's gap; the two aren't added. */

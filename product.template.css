@@ -32,6 +32,10 @@
     --font-heading: var(--font-sans);                    /* h1 to h6. Follows the sans */
     --fw-body: 400;                                      /* running text */
     --fw-heading: 500;                                   /* h1 to h6 */
+    --fw-h5: var(--fw-heading);                          /* h5's weight. Follows the headings' */
+    --fw-h6: var(--fw-heading);                          /* h6's weight. Follows the headings' */
+    --h5-ink: currentColor;                              /* h5's color: a text role. Follows the text round it */
+    --h6-ink: currentColor;                              /* h6's color: a text role (--text-secondary for a fainter one). Follows the text round it */
     --fw-label: 500;                                     /* controls: buttons, tags, tabs */
     --fw-label-text: 400;                                /* .t-label, .t-eyebrow and a table head */
     --fw-strong: 600;                                    /* strong and b in prose */
@@ -55,6 +59,7 @@
     --body-min: calc(var(--body-max) / sqrt(var(--rh-min)));   /* body in a narrow space. Follows body and the ratio */
     --h1-min: calc(var(--body-min) * pow(var(--rh-min), log(var(--h1-max) / var(--body-max), var(--rh-max))));   /* H1 in a narrow space. As many steps above body as in a wide one */
     --label-min: var(--label-max);                       /* .t-label in a narrow space. The label is one size */
+    --h6-drop: 0;                                        /* text steps under body that h6's floor sits: 0 is body's size, 1 is .t-sm's */
     --lh-h1: 1.05;                                       /* H1's line height, before rounding to cells */
     --lh-h-step: .05;                                    /* how much each smaller heading opens */
     --lh-body: 1.45;                                     /* body's line height */
