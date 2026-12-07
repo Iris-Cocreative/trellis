@@ -726,6 +726,26 @@ const chromium = require('./chromium');
     host.remove();
     return fails;
   }));
+  // Rows that open or close a card step out at that end (D138): the first
+  // row's face is as far from the card's top as from its side, and the last
+  // row's words as far from its bottom; a list between other parts, a grouped
+  // list and a list in a card with no padding to spare stay where they are.
+  fails.push(...await page.evaluate(async () => {
+    const fails = [], u = Trellis.cell(), box = e => e.getBoundingClientRect(), host = document.createElement('div');
+    const row = '<li class="list-item"><span class="avatar cc-md">RF</span><div class="list-body"><p class="t-sm">Regenerative Futures</p><p class="t-xs">12 members</p></div></li>';
+    host.className = 'stack'; host.style.cssText = 'position:absolute;top:0;left:0;width:' + (u * 40) + 'px;padding-inline:' + (u * 2) + 'px';
+    host.innerHTML = `<div class="card stack" id="lc-first"><ul class="list">${row}</ul><p class="t-sm">After</p></div><div class="card stack" id="lc-last"><p class="t-sm">Before</p><ul class="list">${row}</ul></div><div class="card stack" id="lc-mid"><p class="t-sm">Before</p><ul class="list">${row}</ul><p class="t-sm">After</p></div><div class="card stack" id="lc-group"><ul class="list cc-group">${row}</ul></div><div class="card stack" id="lc-none" style="--card-pad: 0px"><ul class="list">${row}</ul></div>`;
+    document.body.appendChild(host); await Trellis.settled();
+    const at = id => { const c = document.getElementById(id), C = box(c), a = box(c.querySelector('.avatar')), l = box(c.querySelector('.list')); return { C, a, l, top: a.top - C.top, side: a.left - C.left, under: C.bottom - a.bottom }; };
+    const f = at('lc-first'); if (Math.abs(f.top - f.side) > .5) fails.push(`list in a card: a card's first row has its face ${f.top}px from the top and ${f.side}px from the side`);
+    const l = at('lc-last'); if (Math.abs(l.under - l.side) > .5) fails.push(`list in a card: a card's last row has its face ${l.under}px from the bottom and ${l.side}px from the side`);
+    const m = at('lc-mid'), ms = getComputedStyle(document.querySelector('#lc-mid .list')); if (ms.marginTop !== '0px' || ms.marginBottom !== '0px') fails.push(`list in a card: a list between other parts moved (${ms.marginTop}, ${ms.marginBottom})`);
+    const g = getComputedStyle(document.querySelector('#lc-group .list')); if (g.marginTop !== '0px' || g.marginBottom !== '0px') fails.push('list in a card: a grouped list stepped out of its card');
+    const n = at('lc-none'); if (n.l.top < n.C.top - .5 || n.l.bottom > n.C.bottom + .5) fails.push('list in a card: in a card with no padding the list runs past the card');
+    for (const id of ['lc-first', 'lc-last']) if ((at(id).C.height / u) % 1 > .01) fails.push(`list in a card: #${id} is ${at(id).C.height}px tall, not whole cells`);
+    host.remove();
+    return fails;
+  }));
   // An icon's size follows its button's (D131): one knob for the default
   // button and one for each of its three sizes, all 14px unless set, so nothing
   // moves; an icon button and a button with a label take the same one; a

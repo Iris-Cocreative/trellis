@@ -1685,6 +1685,15 @@
   :is(.card .card, .card .card *):where(.cols, .grid, .split, .rail):has(> .card):not(:has(> :not(.card))) { margin-inline: calc(var(--card-nest-out2) * -1); }
   /* A nested card that opens or closes its parent steps out at that end too,
      so the same cell parts the two edges all the way round. */
+  /* Rows that open or close a card step out at that end too (D138). A list's
+     rows already step out a cell at the sides, so their words stand on the
+     card's padding; at the card's top a row's own padding came on top of the
+     card's, three cells over a face that was two from the side. The list
+     gives the row's padding back there, as far as the card has it to spare,
+     so the same space is over the first row's words as beside them, and
+     under the last row's. A grouped list is a surface of its own and stays. */
+  .card > .list:not(.cc-group):first-child { margin-block-start: calc(min(var(--list-pad-y), var(--card-inset-block)) * -1); }
+  .card > .list:not(.cc-group):last-child { margin-block-end: calc(min(var(--list-pad-y), var(--card-inset-block)) * -1); }
   .card > .card:first-child { margin-block-start: calc(var(--card-nest-out) * -1); }
   .card > .card:last-child { margin-block-end: calc(var(--card-nest-out) * -1); }
   .card .card > .card:first-child { margin-block-start: calc(var(--card-nest-out2) * -1); }
