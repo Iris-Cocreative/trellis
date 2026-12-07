@@ -764,6 +764,22 @@ const chromium = require('./chromium');
     host.remove();
     return fails;
   }));
+  // A member tile in a row centers its words on its face where they are
+  // shorter than it (D139), and hangs them from its top where they are taller.
+  fails.push(...await page.evaluate(async () => {
+    const fails = [], u = Trellis.cell(), box = e => e.getBoundingClientRect(), host = document.createElement('div');
+    host.className = 'stack'; host.style.cssText = 'position:absolute;top:0;left:0;width:' + (u * 40) + 'px';
+    host.innerHTML = '<article class="card member-tile cc-row" id="mt-short"><span class="avatar cc-xl">AK</span><div class="member-tile-body"><p class="t-sm">Amara Kone</p><p class="t-xs">Seed keeper</p></div></article><article class="card member-tile cc-row" id="mt-tall"><span class="avatar cc-sm">AK</span><div class="member-tile-body"><p class="t-sm">Amara Kone</p><p class="t-xs">Seed keeper</p><p class="t-xs">Bamako</p><p class="t-xs">Joined 2024</p></div></article><article class="card member-tile" id="mt-col"><span class="avatar cc-xl">AK</span><div class="member-tile-body"><p class="t-sm">Amara Kone</p></div></article>';
+    document.body.appendChild(host); await Trellis.settled();
+    const parts = id => { const t = document.getElementById(id), a = box(t.querySelector('.avatar')), k = [...t.querySelector('.member-tile-body').children].map(box); return { a, top: k[0].top, bottom: k[k.length - 1].bottom, T: box(t) }; };
+    const s = parts('mt-short'), over = s.top - s.a.top, under = s.a.bottom - s.bottom;
+    if (Math.abs(over - under) > .5) fails.push(`member tile: in a row, words shorter than the face have ${over.toFixed(2)}px over them and ${under.toFixed(2)}px under, measured against the face`);
+    if ((s.T.height / u) % 1 > .01) fails.push(`member tile: a row tile is ${s.T.height}px tall, not whole cells`);
+    const t = parts('mt-tall'); if (Math.abs(t.top - t.a.top) > .5) fails.push(`member tile: in a row, words taller than the face start ${(t.top - t.a.top).toFixed(2)}px from its top`);
+    const c = parts('mt-col'); if (c.top < c.a.bottom) fails.push('member tile: a column tile\'s words are not under its face');
+    host.remove();
+    return fails;
+  }));
   // The last headings and the eyebrow can be told apart (D129, D130): h5 and h6
   // each take a weight and an ink of their own, and the eyebrow a weight and an
   // ink apart from the label's; unset, each is what it was. h6's lowered floor

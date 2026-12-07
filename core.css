@@ -3582,6 +3582,8 @@
      .member-tile-body + .cluster. */
   .member-tile { --tile-dir: column; --tile-align: flex-start; display: flex; flex-direction: var(--tile-dir); align-items: var(--tile-align); gap: var(--sp-2); }
   .member-tile.cc-row { --tile-dir: row; }
+  /* In a row the words center on the face where they are shorter than it, as a list row's do (D121); taller, they hang from its top as before. */
+  .member-tile.cc-row > .member-tile-body { justify-content: center; }
   .member-tile > .cluster { max-width: 100%; }   /* never wider than its tile, so a long tag in it truncates (rule 11) */
   .member-tile-body { --stack-gap: var(--sp-1); display: flex; flex-direction: column; gap: var(--stack-gap); flex: 1 1 auto; min-width: 0; align-self: stretch; }
   .cc-dense .member-tile { gap: var(--sp-1); }
