@@ -870,6 +870,11 @@
   }
 
   /* COMPOSITIONS */
+  /* A surface starts its own gap (D128): a section's body is three cells
+     between its blocks, and a card in it is not three cells between its lines.
+     No specificity, so a class that sets a gap on the card itself (.prose,
+     .u-gap-2, a context of the app's) still does. */
+  :where(.card, .float) { --stack-gap: initial; }
   .stack   { display: flex; flex-direction: column; gap: var(--stack-gap, var(--sp-1)); }
   .cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cluster-gap, var(--sp-h)); }
   /* Pair: two lines that belong together, a name over its context, a title over
@@ -1535,7 +1540,12 @@
     --card-pad: initial;
     --card-pad-inline: var(--card-pad, var(--density-card-pad-inline, var(--density-card-pad)));
     --card-pad-block: var(--card-pad, var(--density-card-pad-block, var(--density-card-pad)));
-    --card-radius: var(--shape-card);
+    /* Its corner is the product's, and never larger than a padding a variant
+       or a context gives it (D128): a lane's card pads a cell, so its corner is
+       a cell at most. Only from a cell of padding up: a card padded less than
+       that holds something that bleeds, and keeps the product's corner. With
+       --card-pad unset the product's own corner and padding stand as chosen. */
+    --card-radius: min(var(--shape-card), max(var(--card-pad, var(--shape-card)), (var(--u) - var(--card-pad, var(--shape-card))) * 999));
     /* Padding clears the corner (D113): what a card lays out is its inset, its
        padding and whole cells more where content would meet the corner's curve.
        Content p in on both sides is inside a corner of radius r from .293r

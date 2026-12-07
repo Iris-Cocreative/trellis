@@ -726,6 +726,41 @@ const chromium = require('./chromium');
     host.remove();
     return fails;
   }));
+  // A card's corner is never larger than a padding a context gives it, and a
+  // surface starts its own stack gap (D128): a lane's card, which pads a cell,
+  // has a corner of a cell at most; a card padded under a cell, or left at the
+  // product's padding, keeps the product's corner; a corner set on the card
+  // wins. A card in a section's body has a cell between its lines, not the
+  // section's three, and a gap set on the card itself still holds.
+  fails.push(...await page.evaluate(async () => {
+    const fails = [], u = Trellis.cell(), px = v => parseFloat(v) || 0, host = document.createElement('div'), root = document.documentElement;
+    host.className = 'section-body stack'; host.style.cssText = 'position:absolute;top:0;left:0;width:' + (u * 40) + 'px';
+    host.innerHTML = '<div class="board" tabindex="0" role="group" aria-label="t"><div class="board-lane"><article class="card stack" id="dc-lane"><p class="t-sm">Autumn swap</p><p class="t-xs">Saturday</p></article></div></div>'
+      + '<article class="card stack" id="dc-own"><p class="t-sm">a</p><p class="t-xs">b</p></article><article class="card stack" id="dc-cell" style="--card-pad: var(--sp-1)"><p class="t-sm">a</p></article>'
+      + '<article class="card" id="dc-none" style="--card-pad: 0px">a</article><article class="card" id="dc-wide" style="--card-pad: var(--sp-3)">a</article><article class="card" id="dc-set" style="--card-pad: var(--sp-1); --card-radius: var(--r-2)">a</article>'
+      + '<article class="card stack u-gap-2" id="dc-util"><p class="t-sm">a</p><p class="t-xs">b</p></article><article class="card prose" id="dc-prose"><p>a</p><p>b</p></article><div class="card" id="dc-in"><div class="stack"><p class="t-sm">a</p><p class="t-xs">b</p></div></div>';
+    document.body.appendChild(host);
+    const $ = id => getComputedStyle(document.getElementById(id)), r = id => px($(id).borderStartStartRadius), was = root.style.getPropertyValue('--shape-card');
+    for (const shape of [u * 1.5, u * 2, u / 2]) {
+      root.style.setProperty('--shape-card', shape + 'px');
+      const say = (id, want, what) => { if (Math.abs(r(id) - want) > .01) fails.push(`dense card: with a product corner of ${shape}px, ${what} has a corner of ${r(id)}px, not ${want}px`); };
+      say('dc-lane', Math.min(shape, u), 'a lane\'s card, padded a cell,');
+      say('dc-cell', Math.min(shape, u), 'a card given a cell of padding');
+      say('dc-own', shape, 'a card at the product\'s padding');
+      say('dc-none', shape, 'a card with no padding');
+      say('dc-wide', shape, 'a card given three cells of padding');
+      say('dc-set', u * 2, 'a card whose corner is set on it');
+    }
+    if (was) root.style.setProperty('--shape-card', was); else root.style.removeProperty('--shape-card');
+    const gap = id => px($(id).rowGap);
+    if (px(getComputedStyle(host).rowGap) !== u * 3) fails.push('dense card: the test\'s section body is not three cells between its blocks');
+    for (const [id, what] of [['dc-lane', 'a lane\'s card'], ['dc-own', 'a card']]) if (gap(id) !== u) fails.push(`dense card: ${what} in a section's body has ${gap(id)}px between its lines, not a cell`);
+    if (px(getComputedStyle(document.querySelector('#dc-in > .stack')).rowGap) !== u) fails.push('dense card: a stack inside a card in a section\'s body is not a cell between its lines');
+    if (gap('dc-util') !== u * 2) fails.push(`dense card: a gap utility on a card gives ${gap('dc-util')}px, not two cells`);
+    if (gap('dc-prose') !== u * 2) fails.push(`dense card: a card that is prose has ${gap('dc-prose')}px between its blocks, not prose's two cells`);
+    host.remove();
+    return fails;
+  }));
   // An input's words clear its corner (D127): its sides pad its padding, or its
   // corner where that is more, and a pill's corner is half its height. The same
   // for a select, whose chevron is as far from the end, a box of slots, whose
