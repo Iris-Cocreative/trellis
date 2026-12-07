@@ -29,6 +29,7 @@ Semver, staying 0.x until two apps ship on the same version. A 0.x minor may bre
 - The specimen's Held geometry section, and the README's guidance for a stroke icon of your own: drawn to the edge of a 14-unit box with a line of 1.
 
 **Fixed**
+- **A disabled tab looks disabled.** A `.tab` that was `:disabled` or `aria-disabled="true"` lost its press state and took the not-allowed cursor, and kept the ink of any other tab. Its words are `--text-faint` now, as a disabled button's label is, at rest and under the pointer, in plain tabs and in `.tabs.cc-seg`. `tests/layout.js`, both engines.
 - **A scrollbar's arrow no longer stands in a card's corner (D133).** A `.card-scroll` that ends its card takes the card's corner, and a browser cuts the content there and not the scrollbar: on Windows the classic scrollbar's arrow button stood square in the round corner, past the card's edge. `settle.js` marks the root `data-trellis-scrollbars="classic"` where scrollbars take room, and there a card's scroller draws its own with the older pseudo-elements: the same thumb, no buttons, a track that stops a corner short of each end of the card it reaches, 10px wide as the browser's thin one is, so nothing moves. Overlay scrollbars, Firefox and every other scroller are as they were. `tests/layout.js`, Chromium with its scrollbars shown.
 
 ## 0.11.0 · 2026-11-28

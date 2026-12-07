@@ -3246,6 +3246,8 @@
   }
   .tab { --state-ink: var(--text); --state-fill: var(--tab-bg, transparent); background: color-mix(in oklab, var(--state-tone) var(--state-act), var(--state-fill)); }
   @media (hover: hover) { .tab:hover { color: var(--text); } }
+  /* A tab that can't be chosen is quieted as a disabled button's label is, under the pointer too. */
+  .tab:is(:disabled, [aria-disabled="true"]) { color: var(--text-faint); }
   /* A tab that is a link (a view, a filter, a page) is the current one by aria-current, and
      carries no underline: its mark says it is a control (D101). A segmented
      control written as radios (role="radio") is selected by aria-checked. */

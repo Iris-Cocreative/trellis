@@ -962,6 +962,28 @@ const chromium = require('./chromium');
     host.remove();
     return fails;
   }));
+  // A tab that can't be chosen is quiet: its words the faint ink of a disabled
+  // button's label, at rest and under the pointer, in plain tabs and in a
+  // segmented control, by the attribute or by aria-disabled; it has no state
+  // layer, and a tab beside it is as it was.
+  fails.push(...await page.evaluate(async () => {
+    const fails = [], host = document.createElement('div');
+    host.className = 'stack'; host.style.cssText = 'position:absolute;top:0;left:0;width:480px';
+    const tabs = cls => `<div class="tabs ${cls}" role="tablist"><button class="tab" role="tab" aria-selected="true" type="button">Profile</button><button class="tab" role="tab" type="button">Courses</button><button class="tab" role="tab" type="button" disabled>Certificates</button><a class="tab" role="tab" aria-disabled="true">Billing</a></div>`;
+    host.innerHTML = tabs('') + tabs('cc-seg') + '<button class="button" type="button" disabled id="td-btn"><span class="button-label">Off</span></button>';
+    document.body.appendChild(host);
+    const faint = getComputedStyle(document.getElementById('td-btn')).color;
+    host.querySelectorAll('.tabs').forEach(t => {
+      const kind = t.matches('.cc-seg') ? 'a segmented control' : 'tabs', [on, plain, off, aria] = [...t.children].map(e => getComputedStyle(e));
+      for (const [what, cs] of [['a disabled tab', off], ['an aria-disabled tab', aria]]) {
+        if (cs.color !== faint) fails.push(`disabled tab: in ${kind}, ${what} is ${cs.color}, not a disabled button's ${faint}`);
+        if (cs.cursor !== 'not-allowed') fails.push(`disabled tab: in ${kind}, ${what} has the cursor ${cs.cursor}`);
+      }
+      if (plain.color === faint || on.color === faint || plain.color === on.color) fails.push(`disabled tab: in ${kind}, the tabs beside it changed`);
+    });
+    host.remove();
+    return fails;
+  }));
   // Held geometry (D123): a holder's corner is the corner of what it holds plus
   // the space between them. A face or a square at the start of a button, a tag
   // or a menu row is as far from the top as from the bottom and the start, a
