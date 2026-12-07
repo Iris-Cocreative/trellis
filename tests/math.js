@@ -81,6 +81,17 @@ const CASES = [
         const size = M.typeSize(role, space(el), { textScale: rem / 16 }, seed), actual = parseFloat(s.fontSize);
         onPage[role] = actual;
         expect(near(size, actual, .06), `ratio: ${role} is ${actual}px, math says ${size.toFixed(3)}`);
+        // h6's floor, lowered by text steps (D129): the browser's pow() against math.js, and never under its own step.
+        if (role === 'h6') {
+          for (const drop of [1, 2, .5]) {
+            el.style.setProperty('--h6-drop', drop);
+            const lowered = M.typeSize('h6', space(el), { textScale: rem / 16 }, Object.assign({}, seed, { type: Object.assign({}, seed.type, { h6Drop: drop }) })), got = parseFloat(getComputedStyle(el).fontSize);
+            expect(near(lowered, got, .06), `h6 drop: with its floor ${drop} text steps under body h6 is ${got}px, math says ${lowered.toFixed(3)}`);
+            expect(got <= actual + .01, `h6 drop: a lowered floor made h6 larger, ${got}px for ${actual}px`);
+          }
+          el.style.removeProperty('--h6-drop');
+          expect(near(parseFloat(getComputedStyle(el).fontSize), actual, .001), 'h6 drop: unset, h6 is not what it was');
+        }
         // A heading's own space after it, rounded up to whole cells. The specimen
         // zeroes its samples' margins, so a hidden copy in the same container,
         // followed by a sibling and outside any stack, is measured instead.

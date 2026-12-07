@@ -7,6 +7,9 @@
                   Android phones are 2.625), so --hair is one real device pixel.
      --fit-width  the page's real width, where a classic scrollbar makes 100vw
                   too wide for a fitted cell.
+   and it marks the root data-trellis-scrollbars="classic" where scrollbars
+   take room (Windows, Linux), so a card's scroller can keep its scrollbar out
+   of the card's corner (D133).
 
    SAFARI needs it for rhythm. Where text stacks (a block in a stack, a card, a
    section, prose: D124) it hangs from a cell line and rounds its block up to
@@ -81,7 +84,21 @@
     window.matchMedia('(resolution: ' + (window.devicePixelRatio || 1) + 'dppx)')
       .addEventListener('change', function () { fit(); watchRatio(); }, { once: true });
   }
+  // Classic scrollbars take room and, on Windows, end in arrow buttons that
+  // CSS's own scrollbar properties can't remove. core.css draws a card's
+  // scroller its own where the root says so (D133). Measured once, from a box
+  // that scrolls: an overlay scrollbar takes no width.
+  function scrollbars() {
+    var box = document.createElement('div');
+    box.style.cssText = 'position:absolute;top:0;left:0;width:64px;height:64px;overflow:scroll;visibility:hidden;pointer-events:none';
+    root.appendChild(box);
+    var classic = box.offsetWidth - box.clientWidth > 0;
+    root.removeChild(box);
+    if (classic) root.setAttribute('data-trellis-scrollbars', 'classic');
+    else root.removeAttribute('data-trellis-scrollbars');
+  }
   fit();
+  scrollbars();
   watchRatio();
   window.addEventListener('resize', fit);
   // A scrollbar arriving with the content changes the width, not the window.

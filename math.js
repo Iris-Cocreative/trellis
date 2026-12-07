@@ -177,9 +177,13 @@
     var key = r[2] || RATIO[r[0]], ratio = key ? t[key] : [1, 1];
     return [anchor[0] * Math.pow(ratio[0], n), anchor[1] * Math.pow(ratio[1], n)];
   }
+  // h6's floor may sit text steps under body (type.h6Drop, core's --h6-drop,
+  // D129): 0 is body's size, 1 the small paragraph's.
   function typeEnds(role, seed) {
-    var e = typeSteps(role, seed), body = (seed || SEED).type.body;
-    return isHeading(role) ? [Math.max(e[0], body[0]), Math.max(e[1], body[1])] : e;
+    var e = typeSteps(role, seed), t = (seed || SEED).type, body = t.body;
+    if (!isHeading(role)) return e;
+    var d = role === 'h6' ? (t.h6Drop || 0) : 0, p = t.paragraphRatio;
+    return [Math.max(e[0], body[0] / Math.pow(p[0], d)), Math.max(e[1], body[1] / Math.pow(p[1], d))];
   }
 
   // A role's size in a space of a given width: a straight line between its two

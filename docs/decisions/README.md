@@ -136,3 +136,17 @@ A new choice gets the next number. A decision is not done until it is applied: t
 | [D123](D123.md) | Held geometry: a corner follows what it holds | 2026-12-04 | accepted |
 | [D124](D124.md) | Text rounds to whole cells only where it stacks | 2026-12-04 | accepted |
 | [D125](D125.md) | How light text is, is a knob | 2026-12-05 | accepted |
+| [D126](D126.md) | A glyph is padded as words are | 2026-12-06 | accepted |
+| [D127](D127.md) | An input's words clear its corner | 2026-12-06 | accepted |
+| [D128](D128.md) | A card padded by its context: its corner and its gap | 2026-12-06 | accepted |
+| [D129](D129.md) | The last two headings can be told apart | 2026-12-06 | accepted |
+| [D130](D130.md) | The eyebrow has a weight and an ink of its own | 2026-12-06 | accepted |
+| [D131](D131.md) | An icon's size follows its button's | 2026-12-06 | accepted |
+| [D132](D132.md) | Between whole pixel ratios a centered mark may sit a device pixel off | 2026-12-06 | accepted |
+| [D133](D133.md) | A card's scroller keeps a classic scrollbar out of the corner | 2026-12-06 | accepted |
+| [D134](D134.md) | A select's open list is a float, where the browser lets it be | 2026-12-06 | accepted |
+| [D135](D135.md) | A modal's corner holds its button | 2026-12-06 | accepted |
+| [D136](D136.md) | A square face's corner is the product's, for a group and for a space apart | 2026-12-06 | accepted |
+| [D137](D137.md) | Rows that share a surface hold their faces | 2026-12-06 | accepted |
+| [D138](D138.md) | Rows that open or close a card step out at that end | 2026-12-06 | accepted |
+| [D139](D139.md) | A member tile in a row centers its words on its face | 2026-12-06 | accepted |

@@ -726,6 +726,266 @@ const chromium = require('./chromium');
     host.remove();
     return fails;
   }));
+  // Rows that open or close a card step out at that end (D138): the first
+  // row's face is as far from the card's top as from its side, and the last
+  // row's words as far from its bottom; a list between other parts, a grouped
+  // list and a list in a card with no padding to spare stay where they are.
+  fails.push(...await page.evaluate(async () => {
+    const fails = [], u = Trellis.cell(), box = e => e.getBoundingClientRect(), host = document.createElement('div');
+    const row = '<li class="list-item"><span class="avatar cc-md">RF</span><div class="list-body"><p class="t-sm">Regenerative Futures</p><p class="t-xs">12 members</p></div></li>';
+    host.className = 'stack'; host.style.cssText = 'position:absolute;top:0;left:0;width:' + (u * 40) + 'px;padding-inline:' + (u * 2) + 'px';
+    host.innerHTML = `<div class="card stack" id="lc-first"><ul class="list">${row}</ul><p class="t-sm">After</p></div><div class="card stack" id="lc-last"><p class="t-sm">Before</p><ul class="list">${row}</ul></div><div class="card stack" id="lc-mid"><p class="t-sm">Before</p><ul class="list">${row}</ul><p class="t-sm">After</p></div><div class="card stack" id="lc-group"><ul class="list cc-group">${row}</ul></div><div class="card stack" id="lc-none" style="--card-pad: 0px"><ul class="list">${row}</ul></div>`;
+    document.body.appendChild(host); await Trellis.settled();
+    // Under the last row: from the card's bottom to where the row's own padding starts, since a face hangs from its row's top and the row may be taller than it.
+    const at = id => { const c = document.getElementById(id), C = box(c), a = box(c.querySelector('.avatar')), l = box(c.querySelector('.list')), li = c.querySelector('.list-item'); return { C, a, l, top: a.top - C.top, side: a.left - C.left, under: C.bottom - (box(li).bottom - parseFloat(getComputedStyle(li).paddingBottom)) }; };
+    const f = at('lc-first'); if (Math.abs(f.top - f.side) > .5) fails.push(`list in a card: a card's first row has its face ${f.top}px from the top and ${f.side}px from the side`);
+    const l = at('lc-last'); if (Math.abs(l.under - l.side) > .5) fails.push(`list in a card: a card's last row ends ${l.under}px from the bottom, and its face is ${l.side}px from the side`);
+    const m = at('lc-mid'), ms = getComputedStyle(document.querySelector('#lc-mid .list')); if (ms.marginTop !== '0px' || ms.marginBottom !== '0px') fails.push(`list in a card: a list between other parts moved (${ms.marginTop}, ${ms.marginBottom})`);
+    const g = getComputedStyle(document.querySelector('#lc-group .list')); if (g.marginTop !== '0px' || g.marginBottom !== '0px') fails.push('list in a card: a grouped list stepped out of its card');
+    const n = at('lc-none'); if (n.l.top < n.C.top - .5 || n.l.bottom > n.C.bottom + .5) fails.push('list in a card: in a card with no padding the list runs past the card');
+    for (const id of ['lc-first', 'lc-last']) if ((at(id).C.height / u) % 1 > .01) fails.push(`list in a card: #${id} is ${at(id).C.height}px tall, not whole cells`);
+    host.remove();
+    return fails;
+  }));
+  // An icon's size follows its button's (D131): one knob for the default
+  // button and one for each of its three sizes, all 14px unless set, so nothing
+  // moves; an icon button and a button with a label take the same one; a
+  // .cc-glyph keeps --icon-glyph; the icon stays on the middle of an icon
+  // button, on whole pixels; a tag's, a menu row's and a field's icon are as
+  // they were; and a count on the corner still covers no more than a quarter
+  // of a larger icon.
+  fails.push(...await page.evaluate(async () => {
+    const fails = [], u = Trellis.cell(), box = e => e.getBoundingClientRect(), root = document.documentElement, host = document.createElement('div');
+    const icon = (c = '') => `<svg class="icon ${c}" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12"/></svg>`, SIZES = [['cc-sm', '--icon-control-sm'], ['cc-md', '--icon-control-md'], ['', '--density-control-icon'], ['cc-lg', '--icon-control-lg']];
+    host.className = 'stack'; host.style.cssText = 'position:absolute;top:0;left:0;width:' + (u * 50) + 'px';
+    host.innerHTML = SIZES.map(([c]) => `<div class="cluster" data-size="${c}"><button class="button icon-button ${c}" type="button" aria-label="a">${icon()}</button><button class="button ${c}" type="button">${icon()}<span class="button-label">Message</span></button><button class="button ${c}" type="button"><span class="button-label">More</span>${icon()}</button><button class="button icon-button ${c}" type="button" aria-label="a">${icon('cc-glyph')}</button><button class="button ${c}" type="button">${icon('cc-glyph')}<span class="button-label">Add</span></button><button class="button icon-button ${c}" type="button" aria-label="A, 3">${icon()}<span class="badge cc-corner" aria-hidden="true">3</span></button></div>`).join('')
+      + `<div class="cluster" data-rest><span class="tag">${icon()}<span class="tag-label">Sown</span></span><div class="float options-card"><button class="options-card-item" type="button">${icon()}<span class="options-card-label">Sort</span></button></div><div class="input cc-slots">${icon()}<input class="input-control" placeholder="Search"></div><span>${icon()}</span></div>`;
+    document.body.appendChild(host);
+    const base = u + 2, KNOBS = SIZES.map(s => s[1]).concat('--icon-glyph'), was = KNOBS.map(k => root.style.getPropertyValue(k));
+    const read = (when, want, glyph) => {
+      SIZES.forEach(([c], i) => {
+        const [alone, lead, end, gAlone, gLead, counted] = host.querySelector(`[data-size="${c}"]`).children, name = `icons: ${when}, a ${c || 'default'} button`;
+        for (const [b, what] of [[alone, 'alone'], [lead, 'before a label'], [end, 'after a label'], [counted, 'under a count']]) { const w = box(b.querySelector('.icon')).width; if (Math.abs(w - want[i]) > .01) fails.push(`${name}: its icon ${what} is ${w}px, not ${want[i]}px`); }
+        for (const b of [gAlone, gLead]) { const w = box(b.querySelector('.icon')).width; if (Math.abs(w - glyph) > .01) fails.push(`${name}: its glyph is ${w}px, not ${glyph}px`); }
+        const B = box(alone), I = box(alone.querySelector('.icon')), dx = (I.left - B.left) - (B.right - I.right), dy = (I.top - B.top) - (B.bottom - I.bottom);
+        if (Math.abs(dx) > .01 || Math.abs(dy) > .01 || (Number.isInteger(u) && (I.left - B.left) % 1)) fails.push(`${name}: its icon is ${(I.left - B.left)}px from the start and ${(B.right - I.right)}px from the end, ${(I.top - B.top)}px down and ${(B.bottom - I.bottom)}px up`);
+        const L = box(lead), li = box(lead.querySelector('.icon')), ll = box(lead.querySelector('.button-label'));
+        if (Math.abs((li.left - L.left) - (L.right - ll.right)) > .5) fails.push(`${name}: ${(li.left - L.left).toFixed(2)}px before its icon and ${(L.right - ll.right).toFixed(2)}px after its label`);
+        const n = box(counted.querySelector('.badge')), g = box(counted.querySelector('.icon')), ow = Math.max(0, Math.min(n.right, g.right) - Math.max(n.left, g.left)), oh = Math.max(0, Math.min(n.bottom, g.bottom) - Math.max(n.top, g.top));
+        if (ow * oh > g.width * g.height / 4 + 1) fails.push(`${name}: its count covers ${Math.round(100 * ow * oh / (g.width * g.height))}% of its icon`);
+      });
+      host.querySelectorAll('[data-rest] .icon').forEach(i => { if (Math.abs(box(i).width - base) > .01) fails.push(`icons: ${when}, an icon in ${i.parentElement.className || 'plain text'} is ${box(i).width}px, not ${base}px`); });
+    };
+    read('unset', [base, base, base, base], base);
+    root.style.setProperty('--icon-control-sm', 'var(--size-icon-md)'); root.style.setProperty('--icon-control-md', 'var(--size-icon-md)'); root.style.setProperty('--density-control-icon', 'var(--size-icon-md)'); root.style.setProperty('--icon-control-lg', 'var(--size-icon-lg)');
+    read('with larger icons in larger buttons', [u * 1.5, u * 1.5, u * 1.5, u * 2], base);
+    root.style.setProperty('--icon-glyph', 'var(--size-icon-sm)');
+    read('with a smaller glyph', [u * 1.5, u * 1.5, u * 1.5, u * 2], u);
+    KNOBS.forEach((k, i) => was[i] ? root.style.setProperty(k, was[i]) : root.style.removeProperty(k));
+    host.remove();
+    return fails;
+  }));
+  // A member tile in a row centers its words on its face where they are
+  // shorter than it (D139), and hangs them from its top where they are taller.
+  fails.push(...await page.evaluate(async () => {
+    const fails = [], u = Trellis.cell(), box = e => e.getBoundingClientRect(), host = document.createElement('div');
+    host.className = 'stack'; host.style.cssText = 'position:absolute;top:0;left:0;width:' + (u * 40) + 'px';
+    host.innerHTML = '<article class="card member-tile cc-row" id="mt-short"><span class="avatar cc-xl">AK</span><div class="member-tile-body"><p class="t-sm">Amara Kone</p><p class="t-xs">Seed keeper</p></div></article><article class="card member-tile cc-row" id="mt-tall"><span class="avatar cc-sm">AK</span><div class="member-tile-body"><p class="t-sm">Amara Kone</p><p class="t-xs">Seed keeper</p><p class="t-xs">Bamako</p><p class="t-xs">Joined 2024</p></div></article><article class="card member-tile" id="mt-col"><span class="avatar cc-xl">AK</span><div class="member-tile-body"><p class="t-sm">Amara Kone</p></div></article>';
+    document.body.appendChild(host); await Trellis.settled();
+    const parts = id => { const t = document.getElementById(id), a = box(t.querySelector('.avatar')), k = [...t.querySelector('.member-tile-body').children].map(box); return { a, top: k[0].top, bottom: k[k.length - 1].bottom, T: box(t) }; };
+    const s = parts('mt-short'), over = s.top - s.a.top, under = s.a.bottom - s.bottom;
+    if (Math.abs(over - under) > .5) fails.push(`member tile: in a row, words shorter than the face have ${over.toFixed(2)}px over them and ${under.toFixed(2)}px under, measured against the face`);
+    if ((s.T.height / u) % 1 > .01) fails.push(`member tile: a row tile is ${s.T.height}px tall, not whole cells`);
+    const t = parts('mt-tall'); if (Math.abs(t.top - t.a.top) > .5) fails.push(`member tile: in a row, words taller than the face start ${(t.top - t.a.top).toFixed(2)}px from its top`);
+    const c = parts('mt-col'); if (c.top < c.a.bottom) fails.push('member tile: a column tile\'s words are not under its face');
+    host.remove();
+    return fails;
+  }));
+  // The last headings and the eyebrow can be told apart (D129, D130): h5 and h6
+  // each take a weight and an ink of their own, and the eyebrow a weight and an
+  // ink apart from the label's; unset, each is what it was. h6's lowered floor
+  // is measured against math.js in tests/math.js.
+  fails.push(...await page.evaluate(async () => {
+    const fails = [], host = document.createElement('div');
+    host.className = 'stack'; host.style.cssText = 'position:absolute;top:0;left:0;width:480px;color:rgb(10, 20, 30)';
+    const set = '<p class="t-h4">a</p><p class="t-h5">a</p><p class="t-h6">a</p><p class="t-label">a</p><p class="t-eyebrow">a</p><div class="prose"><h5>a</h5><h6>a</h6></div>';
+    host.innerHTML = `<div class="stack" id="rk-plain">${set}</div><div class="stack" id="rk-set" style="--fw-h5: 700; --fw-h6: 300; --h5-ink: rgb(1, 2, 3); --h6-ink: rgb(4, 5, 6); --fw-eyebrow: 800; --eyebrow-ink: rgb(7, 8, 9)">${set}</div>`;
+    document.body.appendChild(host);
+    const of = (id, sel) => getComputedStyle(document.querySelector(`#${id} ${sel}`)), is = (what, got, want) => { if (String(got) !== String(want)) fails.push(`roles: ${what} is ${got}, not ${want}`); };
+    const heading = of('rk-plain', '.t-h4').fontWeight, label = of('rk-plain', '.t-label').fontWeight, ink = 'rgb(10, 20, 30)';
+    for (const sel of ['.t-h5', '.t-h6', '.prose h5', '.prose h6']) { is(`${sel}'s weight, unset,`, of('rk-plain', sel).fontWeight, heading); is(`${sel}'s ink, unset,`, of('rk-plain', sel).color, ink); }
+    is('the eyebrow\'s weight, unset,', of('rk-plain', '.t-eyebrow').fontWeight, label); is('the eyebrow\'s ink, unset,', of('rk-plain', '.t-eyebrow').color, ink);
+    for (const sel of ['.t-h5', '.prose h5']) { is(`${sel}'s weight`, of('rk-set', sel).fontWeight, 700); is(`${sel}'s ink`, of('rk-set', sel).color, 'rgb(1, 2, 3)'); }
+    for (const sel of ['.t-h6', '.prose h6']) { is(`${sel}'s weight`, of('rk-set', sel).fontWeight, 300); is(`${sel}'s ink`, of('rk-set', sel).color, 'rgb(4, 5, 6)'); }
+    is('the eyebrow\'s weight', of('rk-set', '.t-eyebrow').fontWeight, 800); is('the eyebrow\'s ink', of('rk-set', '.t-eyebrow').color, 'rgb(7, 8, 9)');
+    is('h4\'s weight beside them', of('rk-set', '.t-h4').fontWeight, heading); is('h4\'s ink beside them', of('rk-set', '.t-h4').color, ink);
+    is('the label\'s weight beside a set eyebrow', of('rk-set', '.t-label').fontWeight, label); is('the label\'s ink beside a set eyebrow', of('rk-set', '.t-label').color, ink);
+    host.remove();
+    return fails;
+  }));
+  // A square face's corner is a share of its size the product sets, for a
+  // group and for a space apart (D136): a quarter each unset; set, the face,
+  // the tag that holds it and the group of rows that holds it all follow.
+  fails.push(...await page.evaluate(async () => {
+    const fails = [], u = Trellis.cell(), px = v => parseFloat(v) || 0, box = e => e.getBoundingClientRect(), root = document.documentElement, host = document.createElement('div');
+    host.className = 'stack'; host.style.cssText = 'position:absolute;top:0;left:0;width:' + (u * 30) + 'px';
+    host.innerHTML = '<div class="cluster"><span class="avatar cc-lg cc-group" id="sh-g">G</span><span class="avatar cc-lg cc-space" id="sh-s">S</span><span class="avatar cc-lg" id="sh-p">P</span></div><div class="cluster"><span class="tag cc-lg" id="sh-tag"><span class="avatar cc-space">S</span><span class="tag-label">Seed library</span></span></div><ul class="list cc-group" id="sh-list"><li class="list-item"><span class="avatar cc-md cc-space">S</span><div class="list-body"><p class="t-sm">Name</p><p class="t-xs">Line</p></div></li></ul>';
+    document.body.appendChild(host);
+    const r = id => px(getComputedStyle(document.getElementById(id)).borderStartStartRadius), read = (when, g, s) => {
+      if (Math.abs(r('sh-g') - u * 4 * g) > .01) fails.push(`avatar shape: ${when}, a group's corner is ${r('sh-g')}px on a ${u * 4}px face, not ${u * 4 * g}px`);
+      if (Math.abs(r('sh-s') - u * 4 * s) > .01) fails.push(`avatar shape: ${when}, a space's corner is ${r('sh-s')}px on a ${u * 4}px face, not ${u * 4 * s}px`);
+      if (getComputedStyle(document.getElementById('sh-p')).borderStartStartRadius !== '50%') fails.push(`avatar shape: ${when}, a person is not a circle`);
+      const tag = document.getElementById('sh-tag'), f = tag.firstElementChild, T = box(tag), F = box(f), fr = px(getComputedStyle(f).borderStartStartRadius), tr = px(getComputedStyle(tag).borderStartStartRadius);
+      if (Math.abs(F.width * s - fr) > .01) fails.push(`avatar shape: ${when}, a held space's corner is ${fr}px on a ${F.width}px face`);
+      if (Math.abs((tr) - (fr + (F.left - T.left))) > .5) fails.push(`avatar shape: ${when}, the tag's start corner is ${tr}px, its face's ${fr}px and ${(F.left - T.left).toFixed(2)}px in: not one center`);
+      const list = document.getElementById('sh-list'), lf = list.querySelector('.avatar'), L = box(list), LF = box(lf), lr = px(getComputedStyle(list).borderStartStartRadius);
+      if (Math.abs(lr - (LF.width * s + LF.left - L.left)) > .5) fails.push(`avatar shape: ${when}, the group of rows' corner is ${lr}px and its face's ${LF.width * s}px, ${LF.left - L.left}px in`);
+    };
+    read('unset', .25, .25);
+    root.style.setProperty('--shape-avatar-space', '.125');
+    read('with a space\'s corner an eighth', .25, .125);
+    root.style.setProperty('--shape-avatar-group', '.375');
+    read('with a group\'s three eighths', .375, .125);
+    root.style.removeProperty('--shape-avatar-space'); root.style.removeProperty('--shape-avatar-group');
+    host.remove();
+    return fails;
+  }));
+  // A card's corner is never larger than a padding a context gives it, and a
+  // surface starts its own stack gap (D128): a lane's card, which pads a cell,
+  // has a corner of a cell at most; a card padded under a cell, or left at the
+  // product's padding, keeps the product's corner; a corner set on the card
+  // wins. A card in a section's body has a cell between its lines, not the
+  // section's three, and a gap set on the card itself still holds.
+  fails.push(...await page.evaluate(async () => {
+    const fails = [], u = Trellis.cell(), px = v => parseFloat(v) || 0, host = document.createElement('div'), root = document.documentElement;
+    host.className = 'section-body stack'; host.style.cssText = 'position:absolute;top:0;left:0;width:' + (u * 40) + 'px';
+    host.innerHTML = '<div class="board" tabindex="0" role="group" aria-label="t"><div class="board-lane"><article class="card stack" id="dc-lane"><p class="t-sm">Autumn swap</p><p class="t-xs">Saturday</p></article></div></div>'
+      + '<article class="card stack" id="dc-own"><p class="t-sm">a</p><p class="t-xs">b</p></article><article class="card stack" id="dc-cell" style="--card-pad: var(--sp-1)"><p class="t-sm">a</p></article>'
+      + '<article class="card" id="dc-none" style="--card-pad: 0px">a</article><article class="card" id="dc-wide" style="--card-pad: var(--sp-3)">a</article><article class="card" id="dc-set" style="--card-pad: var(--sp-1); --card-radius: var(--r-2)">a</article>'
+      + '<article class="card stack u-gap-2" id="dc-util"><p class="t-sm">a</p><p class="t-xs">b</p></article><article class="card prose" id="dc-prose"><p>a</p><p>b</p></article><div class="card" id="dc-in"><div class="stack"><p class="t-sm">a</p><p class="t-xs">b</p></div></div>';
+    document.body.appendChild(host);
+    const $ = id => getComputedStyle(document.getElementById(id)), r = id => px($(id).borderStartStartRadius), was = root.style.getPropertyValue('--shape-card');
+    for (const shape of [u * 1.5, u * 2, u / 2]) {
+      root.style.setProperty('--shape-card', shape + 'px');
+      const say = (id, want, what) => { if (Math.abs(r(id) - want) > .01) fails.push(`dense card: with a product corner of ${shape}px, ${what} has a corner of ${r(id)}px, not ${want}px`); };
+      say('dc-lane', Math.min(shape, u), 'a lane\'s card, padded a cell,');
+      say('dc-cell', Math.min(shape, u), 'a card given a cell of padding');
+      say('dc-own', shape, 'a card at the product\'s padding');
+      say('dc-none', shape, 'a card with no padding');
+      say('dc-wide', shape, 'a card given three cells of padding');
+      say('dc-set', u * 2, 'a card whose corner is set on it');
+    }
+    if (was) root.style.setProperty('--shape-card', was); else root.style.removeProperty('--shape-card');
+    const gap = id => px($(id).rowGap);
+    if (px(getComputedStyle(host).rowGap) !== u * 3) fails.push('dense card: the test\'s section body is not three cells between its blocks');
+    for (const [id, what] of [['dc-lane', 'a lane\'s card'], ['dc-own', 'a card']]) if (gap(id) !== u) fails.push(`dense card: ${what} in a section's body has ${gap(id)}px between its lines, not a cell`);
+    if (px(getComputedStyle(document.querySelector('#dc-in > .stack')).rowGap) !== u) fails.push('dense card: a stack inside a card in a section\'s body is not a cell between its lines');
+    if (gap('dc-util') !== u * 2) fails.push(`dense card: a gap utility on a card gives ${gap('dc-util')}px, not two cells`);
+    if (gap('dc-prose') !== u * 2) fails.push(`dense card: a card that is prose has ${gap('dc-prose')}px between its blocks, not prose's two cells`);
+    host.remove();
+    return fails;
+  }));
+  // Rows that share a surface hold their faces (D137): where a grouped list's
+  // first row opens with a face, the group's start corner at the top shares
+  // the face's center, a circle's or a square's, at each size, in a dense list
+  // too; the same at the bottom where the last row is as tall as its face; the
+  // end corners and a group whose rows open with words keep the card's corner;
+  // and the first row's own corner follows.
+  fails.push(...await page.evaluate(async () => {
+    const fails = [], u = Trellis.cell(), box = e => e.getBoundingClientRect(), px = v => parseFloat(v) || 0, host = document.createElement('div');
+    const row = (cls, lines = 2) => `<li class="list-item">${cls === null ? '' : `<span class="avatar ${cls}">ML</span>`}<div class="list-body"><p class="t-sm">Name</p>${lines > 1 ? '<p class="t-xs">Line</p>' : ''}</div></li>`;
+    const CASES = [['a face', 'cc-md', 'cc-md', 2], ['a small face', '', '', 1], ['a group\'s square', 'cc-md cc-group', 'cc-md cc-group', 2], ['a space\'s square', 'cc-md cc-space', 'cc-md cc-space', 2], ['a large face', 'cc-lg', 'cc-lg', 2], ['a circle over a square', 'cc-md', 'cc-md cc-space', 2]];
+    host.style.cssText = 'position:absolute;top:0;left:0;width:' + (u * 40) + 'px;padding:' + (u * 2) + 'px'; host.className = 'stack';
+    host.innerHTML = CASES.map(([n, a, b, lines], i) => `<ul class="list cc-group" data-g="${n}">${row(a, lines)}${row('cc-md')}${row(b, lines)}</ul>`).join('') + `<ul class="list cc-group cc-dense" data-g="a dense list">${row('', 1)}${row('', 1)}</ul><ul class="list cc-group" data-plain>${row(null)}${row(null)}</ul>`;
+    document.body.appendChild(host); await Trellis.settled();
+    const own = px(getComputedStyle(host.querySelector('[data-plain]')).borderStartStartRadius), two = v => { const a = v.split(' ').map(px); return [a[0], a.length > 1 ? a[1] : a[0]]; };
+    if (!own) fails.push('group faces: a group of rows of words has no corner');
+    host.querySelectorAll('[data-g]').forEach(g => {
+      const G = box(g), cs = getComputedStyle(g), name = g.dataset.g;
+      for (const [where, item, corner] of [['top', g.firstElementChild, cs.borderStartStartRadius], ['bottom', g.lastElementChild, cs.borderEndStartRadius]]) {
+        // At the bottom the sum counts the row's padding under the face: a face hangs from its row's top (D121), so where the row's words are taller than it (other fonts, a smaller cell) it stands further up, and the curve is wider than it asks, never tighter.
+        const a = item.querySelector('.avatar'), A = box(a), ar = Math.min(px(getComputedStyle(a).borderStartStartRadius), A.width / 2), [rx, ry] = two(corner), dx = A.left - G.left, at = where === 'top' ? A.top - G.top : G.bottom - A.bottom, dy = where === 'top' ? at : px(getComputedStyle(item).paddingBottom);
+        if (Math.abs(rx - (ar + dx)) > .5 || Math.abs(ry - (ar + dy)) > .5 || at < dy - .5) fails.push(`group faces: ${name}: the group's ${where} start corner is ${rx} by ${ry}px, and the face there has a ${ar}px corner ${dx}px in and ${at}px from the ${where}, in a row that pads ${dy}px`);
+      }
+      if (px(cs.borderStartEndRadius) !== own || px(cs.borderEndEndRadius) !== own) fails.push(`group faces: ${name}: an end corner changed (${cs.borderStartEndRadius}, ${cs.borderEndEndRadius})`);
+      if (getComputedStyle(g.firstElementChild).borderStartStartRadius !== cs.borderStartStartRadius) fails.push(`group faces: ${name}: the first row's corner is not the group's`);
+    });
+    host.remove();
+    return fails;
+  }));
+  // An input's words clear its corner (D127): its sides pad its padding, or its
+  // corner where that is more, and a pill's corner is half its height. The same
+  // for a select, whose chevron is as far from the end, a box of slots, whose
+  // button keeps a quarter cell and a corner concentric with the box's, and a
+  // textarea, whose corner is one line's. The field's label starts where the
+  // words do. At core's own corner nothing moves.
+  fails.push(...await page.evaluate(async () => {
+    const fails = [], u = Trellis.cell(), box = e => e.getBoundingClientRect(), px = v => parseFloat(v) || 0, root = document.documentElement, host = document.createElement('div');
+    const icon = '<svg class="icon" viewBox="0 0 14 14"><path d="M7 1v12M1 7h12"/></svg>', field = (k, inner) => `<div class="field" data-k="${k}"><label class="field-label t-label">Name</label>${inner}</div>`;
+    host.className = 'stack'; host.style.cssText = 'position:absolute;top:0;left:0;width:' + (u * 30) + 'px';
+    host.innerHTML = [['small', 'cc-sm'], ['default', ''], ['large', 'cc-lg']].map(([n, s]) => field(`a ${n} input`, `<input class="input ${s}" placeholder="Search">`) + field(`a ${n} select`, `<select class="input ${s}"><option>One</option></select>`)
+      + field(`a ${n} box of slots`, `<div class="input cc-slots ${s}"><input class="input-control" placeholder="Search"><button class="button icon-button" type="button" aria-label="Clear">${icon}</button></div>`)
+      + field(`a ${n} box with an icon`, `<div class="input cc-slots ${s}">${icon}<input class="input-control" placeholder="Search"></div>`)).join('') + field('a textarea', '<textarea class="input"></textarea>')
+      + `<div class="field" data-composer><div class="composer"><textarea class="composer-input" rows="1" placeholder="Write"></textarea><button class="button icon-button composer-send" type="button" aria-label="Send">${icon}</button></div><p class="field-hint t-xs">Enter sends</p></div>`;
+    document.body.appendChild(host);
+    const was = root.style.getPropertyValue('--shape-input');
+    for (const [shape, name] of [['', 'core\'s corner'], ['var(--r-1)', 'a corner of a cell'], ['var(--r-round)', 'a pill']]) {
+      if (shape) root.style.setProperty('--shape-input', shape); else root.style.removeProperty('--shape-input');
+      await Trellis.settled();
+      // A composer that opens with its words: its corner is one line's, however tall it is, and the words and the hint clear it.
+      const cf = host.querySelector('[data-composer]'), cb = cf.firstElementChild, ct = cb.firstElementChild, C = box(cb), cr = px(getComputedStyle(cb).borderStartStartRadius), cw = box(ct).left - C.left + px(getComputedStyle(ct).paddingLeft), cwant = Math.max(Math.round(u / 4) * 2, Math.min(cr, C.height / 2));
+      if (cr > C.height / 2 + .5) fails.push(`input corner: a composer, ${name}: a corner of ${cr}px on a ${C.height}px line`);
+      if (Math.abs(cw - cwant) > .5) fails.push(`input corner: a composer, ${name}: its words start ${cw.toFixed(2)}px in, not ${cwant}px`);
+      if (Math.abs(px(getComputedStyle(cf.lastElementChild).paddingLeft) - cwant) > .5) fails.push(`input corner: a composer, ${name}: its hint starts ${getComputedStyle(cf.lastElementChild).paddingLeft} in and its words ${cwant}px`);
+      host.querySelectorAll('.field[data-k]').forEach(f => {
+        const k = `${f.dataset.k}, ${name}`, i = f.children[1], cs = getComputedStyle(i), I = box(i), ic = i.querySelector('.input-control'), first = i.matches('.cc-slots') ? i.firstElementChild : null;
+        const one = f.dataset.k === 'a textarea' ? px(getComputedStyle(host.querySelector('[data-k="a default input"] .input')).height) : I.height;
+        const corner = Math.min(px(cs.borderStartStartRadius), one / 2), base = /small/.test(f.dataset.k) ? u / 2 : u, want = Math.max(base, corner);
+        const words = first && !first.matches('.input-control') ? box(first).left - I.left : ic ? box(ic).left - I.left + px(getComputedStyle(ic).paddingLeft) : px(cs.paddingLeft) + px(cs.borderLeftWidth);
+        if (Math.abs(words - want) > .5) fails.push(`input corner: ${k}: what it holds starts ${words.toFixed(2)}px in, not ${want}px (its padding ${base}, its corner ${corner})`);
+        if (!shape && Math.abs(words - base) > .5) fails.push(`input corner: ${k}: moved at core's own corner`);
+        if (f.dataset.k === 'a textarea' && px(cs.borderStartStartRadius) > one / 2 + .5) fails.push(`input corner: ${k}: a corner of ${cs.borderStartStartRadius}, rounder than half a ${one}px line`);
+        const lab = px(getComputedStyle(f.children[0]).paddingLeft);
+        if (Math.abs(lab - want) > .5) fails.push(`input corner: ${k}: its label starts ${lab}px in and its words ${want}px`);
+        if (i.matches('select')) {
+          const at = cs.backgroundPosition.split(',').map(v => px(v.replace(/calc\(100% - /, ''))), end = Math.max(u, corner);
+          if (Math.abs(at[1] - end) > .5) fails.push(`input corner: ${k}: its chevron ends ${at[1]}px from the end, not ${end}px`);
+          if (px(cs.paddingRight) + 1 < at[0] + u / 2 - .5) fails.push(`input corner: ${k}: its words run under its chevron`);
+        }
+        const btn = i.querySelector('.button');
+        if (btn) {
+          if (Math.abs(I.right - box(btn).right - Math.round(u / 4)) > .5) fails.push(`input corner: ${k}: its button is ${(I.right - box(btn).right).toFixed(2)}px from the end, not a quarter cell`);
+          const br = Math.min(px(getComputedStyle(btn).borderStartStartRadius), box(btn).height / 2), concentric = Math.max(Math.round(u / 4), corner - Math.round(u / 4));
+          if (Math.abs(br - Math.min(concentric, box(btn).height / 2)) > .5) fails.push(`input corner: ${k}: its button's corner is ${br}px, not the box's ${corner} less a quarter cell`);
+        }
+      });
+    }
+    if (was) root.style.setProperty('--shape-input', was); else root.style.removeProperty('--shape-input');
+    host.remove();
+    return fails;
+  }));
+  // A tab that can't be chosen is quiet: its words the faint ink of a disabled
+  // button's label, at rest and under the pointer, in plain tabs and in a
+  // segmented control, by the attribute or by aria-disabled; it has no state
+  // layer, and a tab beside it is as it was.
+  fails.push(...await page.evaluate(async () => {
+    const fails = [], host = document.createElement('div');
+    host.className = 'stack'; host.style.cssText = 'position:absolute;top:0;left:0;width:480px';
+    const tabs = cls => `<div class="tabs ${cls}" role="tablist"><button class="tab" role="tab" aria-selected="true" type="button">Profile</button><button class="tab" role="tab" type="button">Courses</button><button class="tab" role="tab" type="button" disabled>Certificates</button><a class="tab" role="tab" aria-disabled="true">Billing</a></div>`;
+    host.innerHTML = tabs('') + tabs('cc-seg') + '<button class="button" type="button" disabled id="td-btn"><span class="button-label">Off</span></button>';
+    document.body.appendChild(host);
+    const faint = getComputedStyle(document.getElementById('td-btn')).color;
+    host.querySelectorAll('.tabs').forEach(t => {
+      const kind = t.matches('.cc-seg') ? 'a segmented control' : 'tabs', [on, plain, off, aria] = [...t.children].map(e => getComputedStyle(e));
+      for (const [what, cs] of [['a disabled tab', off], ['an aria-disabled tab', aria]]) {
+        if (cs.color !== faint) fails.push(`disabled tab: in ${kind}, ${what} is ${cs.color}, not a disabled button's ${faint}`);
+        if (cs.cursor !== 'not-allowed') fails.push(`disabled tab: in ${kind}, ${what} has the cursor ${cs.cursor}`);
+      }
+      if (plain.color === faint || on.color === faint || plain.color === on.color) fails.push(`disabled tab: in ${kind}, the tabs beside it changed`);
+    });
+    host.remove();
+    return fails;
+  }));
   // Held geometry (D123): a holder's corner is the corner of what it holds plus
   // the space between them. A face or a square at the start of a button, a tag
   // or a menu row is as far from the top as from the bottom and the start, a
@@ -764,7 +1024,14 @@ const chromium = require('./chromium');
       [...c.querySelectorAll('.button, .tag, .options-card-item')].forEach((h, i) => {
         const m = h.firstElementChild, H = box(h), M = box(m), cs = getComputedStyle(h), top = M.top - H.top, bot = H.bottom - M.bottom, start = M.left - H.left;
         const r = px(cs.borderStartStartRadius), own = px(cs.borderStartEndRadius), R = Math.min(r, H.height / 2);
-        if (Math.abs(top - bot) > .5 || Math.abs(top - start) > .5) fails.push(`held: ${k}: ${top.toFixed(2)}px over its mark, ${bot.toFixed(2)}px under it and ${start.toFixed(2)}px before it, not equal`);
+        // A glyph in a button or a tag is padded as words are (D126); a face, and any mark in a menu row, is as far from the start as from the top.
+        const worded = !m.matches('.avatar') && !h.matches('.options-card-item'), lastGap = H.right - box(h.lastElementChild).right;
+        const words = h.matches('.button') ? Math.floor(H.height / 2 / (u / 2) + .001) * u / 2 : Math.min(u, Math.max(u / 2, Math.floor(Math.min(px(cs.borderEndEndRadius), H.height / 2) / (u / 2) + .001) * u / 2));
+        if (Math.abs(top - bot) > .5 || (!worded && Math.abs(top - start) > .5)) fails.push(`held: ${k}: ${top.toFixed(2)}px over its mark, ${bot.toFixed(2)}px under it and ${start.toFixed(2)}px before it, not equal`);
+        if (worded && Math.abs(start - lastGap) > .5) fails.push(`held: ${k}: ${start.toFixed(2)}px before its glyph and ${lastGap.toFixed(2)}px after its ${i ? 'end glyph' : 'label'}, not equal`);
+        // Held to half cells like a holder of words alone, where the browser can round a width (D126).
+        if (worded && CSS.supports('width: calc-size(fit-content, size)') && Math.abs(H.width / (u / 2) - Math.round(H.width / (u / 2))) > .02) fails.push(`held: ${k}: ${H.width.toFixed(2)}px wide, not whole half cells as a holder of words alone is`);
+        if (worded && start < words - .5) fails.push(`held: ${k}: its glyph is ${start.toFixed(2)}px from the edge, nearer than its words would be (${words}px)`);
         if (m.matches('.avatar')) {
           const mc = getComputedStyle(m), spread = m.matches('.cc-plain') ? 0 : H.height >= u * 2.5 - .01 ? 3 * line : line, mr = m.matches('.cc-group') ? M.width / 4 : M.width / 2;
           if (Math.abs(top - spread - u / 4) > .5) fails.push(`held: ${k}: its ring is ${(top - spread).toFixed(2)}px from the top, not a quarter cell`);
@@ -778,10 +1045,11 @@ const chromium = require('./chromium');
           // keep the asked values, so the sums are checked.
           const es = px(cs.borderEndStartRadius), ee = px(cs.borderEndEndRadius);
           if (r + own > H.width + .5 || es + ee > H.width + .5 || r + es > H.height + .5 || own + ee > H.height + .5) fails.push(`held: ${k}: its corners (${r}, ${own}, ${ee}, ${es}px) overlap in a ${H.width.toFixed(1)} by ${H.height.toFixed(1)}px box, so its start is drawn square`);
-        } else if (Math.abs(M.top + M.height / 2 - (H.top + H.height / 2)) > .5 || Math.abs(M.left + M.width / 2 - (H.left + H.height / 2)) > .5) fails.push(`held: ${k}: a glyph is not on the center of its end's circle`);
-        if (i) {
-          const e = box(h.lastElementChild), end = H.right - e.right, under = H.bottom - e.bottom;
-          if (Math.abs(end - under) > .5) fails.push(`held: ${k}: its end glyph is ${end.toFixed(2)}px from the end and ${under.toFixed(2)}px from the bottom`);
+        } else if (!worded && (Math.abs(M.top + M.height / 2 - (H.top + H.height / 2)) > .5 || Math.abs(M.left + M.width / 2 - (H.left + H.height / 2)) > .5)) fails.push(`held: ${k}: a glyph in a menu row is not on the center of its end's circle`);
+        if (i && h.matches('.options-card-item')) {
+          // On the center of the end's circle, unless the row's words are further in (a menu of faces: a cell).
+          const e = box(h.lastElementChild), end = H.right - e.right, under = H.bottom - e.bottom, rowWords = Math.max(u / 2, Math.floor(px(cs.borderEndEndRadius) / (u / 2) + .001) * u / 2), want = Math.max(under, rowWords);
+          if (Math.abs(end - want) > .5) fails.push(`held: ${k}: its end glyph is ${end.toFixed(2)}px from the end, not the further of the circle's center (${under.toFixed(2)}px) and the row's words (${rowWords}px)`);
         }
       });
     });
@@ -2808,6 +3076,187 @@ const chromium = require('./chromium');
       await page.emulateMedia({ forcedColors: 'none' });
     }
     await page.evaluate(() => document.getElementById('ic-color').remove());
+  }
+  // A modal's corner holds its button (D135): the corner at its footer's end
+  // is the button's corner plus the modal's padding, left to right and right
+  // to left, at each button size and for a product's own corner; a modal with
+  // no footer, or whose buttons are hidden, keeps its corner; and on a narrow
+  // screen, where it stands on the screen's edge, it has no corner there.
+  fails.push(...await page.evaluate(async () => {
+    const fails = [], box = e => e.getBoundingClientRect(), px = v => parseFloat(v) || 0, root = document.documentElement, wide = matchMedia('(width >= 48rem)').matches;
+    // The page under the dialogs is taken out of layout while they open and close: each one locks the page, and laying the whole specimen out again some thirty times is most of a minute in WebKit.
+    const quiet = document.createElement('style'); quiet.textContent = 'body > :not(dialog) { display: none !important; }'; document.head.appendChild(quiet);
+    const mk = (cls, dir, btn = '', foot = true) => { const d = document.createElement('dialog'); d.className = 'modal ' + cls; d.dir = dir; d.setAttribute('data-trellis-stay', ''); d.innerHTML = `<div class="modal-inner"><div class="modal-header"><h2 class="t-h5">Title</h2></div><div class="modal-body"><p class="t-sm">Body</p></div>${foot ? `<div class="modal-footer"><button class="button ${btn}" type="button"><span class="button-label">Cancel</span></button><button class="button cc-primary ${btn}" type="button"><span class="button-label">Next</span></button></div>` : ''}</div>`; document.body.appendChild(d); return d; };
+    const read = async (name, d, corner) => {
+      d.showModal(); d.querySelector('.modal-inner').style.transition = 'none'; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const i = d.querySelector('.modal-inner'), cs = getComputedStyle(i), I = box(i), r = { tl: px(cs.borderTopLeftRadius), tr: px(cs.borderTopRightRadius), br: px(cs.borderBottomRightRadius), bl: px(cs.borderBottomLeftRadius) }, bs = [...d.querySelectorAll('.modal-footer .button:not([hidden])')];
+      const out = { r, I, bs: bs.map(b => ({ B: box(b), r: Math.min(px(getComputedStyle(b).borderBottomLeftRadius), box(b).height / 2) })) };
+      if (corner) {
+        const b = corner === 'br' ? out.bs.reduce((a, c) => a.B.right > c.B.right ? a : c) : out.bs.reduce((a, c) => a.B.left < c.B.left ? a : c), side = corner === 'br' ? I.right - b.B.right : b.B.left - I.left, under = I.bottom - b.B.bottom;
+        if (Math.abs(r[corner] - (b.r + side)) > .5 || Math.abs(r[corner] - (b.r + under)) > .5) fails.push(`modal corner: ${name}: its ${corner} corner is ${r[corner]}px, and the button there has a ${b.r}px corner ${side.toFixed(1)}px from the side and ${under.toFixed(1)}px from the bottom`);
+      }
+      d.close(); d.remove(); return out;
+    };
+    for (const shape of ['', 'var(--r-1)']) {
+      if (shape) root.style.setProperty('--shape-control', shape); else root.style.removeProperty('--shape-control');
+      const tell = shape ? ', with a control corner of a cell' : '';
+      for (const [name, dir, btn, corner] of [['a modal', 'ltr', '', 'br'], ['a modal, right to left', 'rtl', '', 'bl'], ['a modal with small buttons', 'ltr', 'cc-sm', 'br'], ['a modal with large buttons', 'ltr', 'cc-lg', 'br']]) {
+        const m = await read(name + tell, mk('', dir, btn), wide ? corner : null), other = corner === 'br' ? 'bl' : 'br';
+        if (wide && m.r[other] !== m.r.tl) fails.push(`modal corner: ${name}${tell}: its other bottom corner is ${m.r[other]}px, not its own ${m.r.tl}px`);
+        if (!wide && (m.r.br || m.r.bl)) fails.push(`modal corner: ${name}${tell}, on a narrow screen: a bottom corner of ${m.r.br}px and ${m.r.bl}px on the screen's edge`);
+      }
+    }
+    root.style.removeProperty('--shape-control');
+    const bare = await read('a modal with no footer', mk('', 'ltr', '', false)); if (wide && bare.r.br !== bare.r.tl) fails.push(`modal corner: a modal with no footer has a ${bare.r.br}px corner, not its own ${bare.r.tl}px`);
+    const hid = mk('', 'ltr'); hid.querySelectorAll('.modal-footer .button').forEach(b => { b.hidden = true; }); const h = await read('a modal whose buttons are hidden', hid); if (wide && h.r.br !== h.r.tl) fails.push(`modal corner: hidden buttons still hold the corner (${h.r.br}px)`);
+    quiet.remove();
+    return fails;
+  }));
+  // A select's open list (D134). Where the browser has the customizable select
+  // and the pointer hovers, the list is drawn as a float: an options card's
+  // ground, corner and padding, its rows a menu's rows, the chosen one lit, a
+  // disabled one faint; it opens under its box, on the screen, no wider than
+  // 24 cells or its box; a click on a row chooses it and Escape closes it. The
+  // closed box is the box it was: its height, its padding, its chevron. On a
+  // touch screen, and where the browser has no such select, the native list
+  // stays and nothing is restyled.
+  {
+    const opts = '<option>Regenerative Futures</option><option selected>Living Systems Lab</option><option>Valley Commons</option><option disabled>Closed circle</option><option>A very long name of a community that will not fit the box it is in at all, however wide</option>';
+    const before = await page.evaluate(async opts => {
+      const host = document.createElement('div'), u = Trellis.cell();
+      host.id = 'sel-test'; host.className = 'stack'; host.style.cssText = 'position:absolute;top:0;left:0;width:' + (u * 26) + 'px;padding:' + (u * 2) + 'px;background:var(--bg);z-index:2147483647';
+      host.innerHTML = `<div class="field"><label class="field-label t-label" for="sel-a">Community</label><select class="input" id="sel-a">${opts}</select></div><div class="field"><label class="field-label t-label" for="sel-b">Small</label><select class="input cc-sm" id="sel-b">${opts}</select></div><div class="field"><label class="field-label t-label" for="sel-c">Off</label><select class="input" id="sel-c" disabled>${opts}</select></div><div class="field"><label class="field-label t-label" for="sel-d">Many</label><select class="input" id="sel-d" multiple>${opts}</select></div><div class="float options-card" id="sel-ref"><button class="options-card-item" type="button"><span class="options-card-label">Row</span></button></div>`;
+      document.body.appendChild(host); await Trellis.settled();
+      const $ = id => document.getElementById(id), cs = e => getComputedStyle(e), a = $('sel-a'), fails = [];
+      const can = CSS.supports('appearance: base-select') && matchMedia('(hover: hover) and (pointer: fine)').matches;
+      const mode = cs(a).appearance;
+      if (can && mode !== 'base-select') fails.push(`select: the browser has the customizable select and a pointer that hovers, and the box is appearance: ${mode}`);
+      if (!can && mode !== 'none') fails.push(`select: with no customizable select, or on a touch screen, the box is appearance: ${mode}, not the native list's none`);
+      if (cs($('sel-d')).appearance === 'base-select') fails.push('select: a list of many choices took the dropdown\'s look');
+      // The closed box, in either mode.
+      for (const [id, h, pad] of [['sel-a', u * 3, u], ['sel-b', u * 2, u / 2]]) {
+        const e = $(id), b = e.getBoundingClientRect(), c = cs(e), touch = matchMedia('(pointer: coarse)').matches;
+        if (!touch && Math.abs(b.height - h) > .01) fails.push(`select: #${id} is ${b.height}px tall, not ${h}px`);
+        if (Math.abs(parseFloat(c.paddingLeft) + parseFloat(c.borderLeftWidth) - pad) > .5) fails.push(`select: #${id}'s words start ${parseFloat(c.paddingLeft) + parseFloat(c.borderLeftWidth)}px in, not ${pad}px`);
+        if (!/gradient/.test(c.backgroundImage)) fails.push(`select: #${id} lost its chevron`);
+        if (Math.abs(b.width - e.parentElement.getBoundingClientRect().width) > .01) fails.push(`select: #${id} is ${b.width}px wide, not its field's width`);
+      }
+      if (can && cs($('sel-c')).opacity !== '0.7') fails.push(`select: a disabled box has opacity ${cs($('sel-c')).opacity}, not the native box's .7`);
+      return { fails, can };
+    }, opts);
+    fails.push(...before.fails);
+    if (before.can) {
+      await page.locator('#sel-a').click();
+      await page.waitForFunction(() => document.getElementById('sel-a').matches(':open'), null, { timeout: 5000 }).catch(() => fails.push('select: a click did not open the list'));
+      await page.waitForTimeout(300);   // the list's own fade
+      await page.locator('#sel-a option').nth(2).hover();
+      fails.push(...await page.evaluate(() => {
+        const fails = [], u = Trellis.cell(), $ = id => document.getElementById(id), cs = (e, p) => getComputedStyle(e, p), a = $('sel-a'), A = a.getBoundingClientRect(), o = [...a.options], ref = cs($('sel-ref')), row = cs($('sel-ref').firstElementChild), pk = cs(a, '::picker(select)');
+        const alpha = c => { const m = c.match(/\/\s*([\d.]+)\)|rgba\([^)]*,\s*([\d.]+)\)/); return m ? parseFloat(m[1] || m[2]) : /transparent|rgba\(0, 0, 0, 0\)/.test(c) ? 0 : 1; };
+        if (pk.backgroundColor !== ref.backgroundColor) fails.push(`select: the list's ground is ${pk.backgroundColor}, an options card's is ${ref.backgroundColor}`);
+        if (pk.borderStartStartRadius !== ref.borderStartStartRadius) fails.push(`select: the list's corner is ${pk.borderStartStartRadius}, an options card's is ${ref.borderStartStartRadius}`);
+        if (pk.paddingTop !== ref.paddingTop) fails.push(`select: the list pads ${pk.paddingTop}, an options card ${ref.paddingTop}`);
+        const first = o[0].getBoundingClientRect(), chosen = cs(o[1]), hovered = cs(o[2]), off = cs(o[3]), rowBox = $('sel-ref').firstElementChild.getBoundingClientRect();
+        if (Math.abs(first.height - rowBox.height) > .5) fails.push(`select: a choice is ${first.height}px tall, a menu's row ${rowBox.height}px`);
+        if (cs(o[0]).borderStartStartRadius !== row.borderStartStartRadius) fails.push(`select: a choice's corner is ${cs(o[0]).borderStartStartRadius}, a menu row's ${row.borderStartStartRadius}`);
+        if (cs(o[0]).fontSize !== row.fontSize) fails.push(`select: a choice is ${cs(o[0]).fontSize} type, a menu's row ${row.fontSize}`);
+        if (cs(o[0]).paddingLeft !== row.paddingLeft) fails.push(`select: a choice's words start ${cs(o[0]).paddingLeft} in, a menu row's ${row.paddingLeft}`);
+        if (alpha(cs(o[0]).backgroundColor) !== 0) fails.push(`select: a choice at rest has a ground, ${cs(o[0]).backgroundColor}`);
+        if (!(alpha(chosen.backgroundColor) > 0)) fails.push('select: the chosen choice is not lit');
+        if (!(alpha(hovered.backgroundColor) > 0)) fails.push('select: a choice under the pointer is not lit');
+        if (off.color === chosen.color) fails.push('select: a disabled choice is not fainter');
+        if (first.top < A.bottom - .5) fails.push(`select: the list opens ${(A.bottom - first.top).toFixed(1)}px over its box`);
+        if (first.top - A.bottom > u) fails.push(`select: the list opens ${(first.top - A.bottom).toFixed(1)}px under its box, more than a cell`);
+        const widest = Math.max(...o.map(e => e.getBoundingClientRect().width));
+        if (widest > Math.max(A.width, u * 24) + .5) fails.push(`select: a choice is ${widest.toFixed(1)}px wide: the list is wider than its box and than 24 cells`);
+        if (o.some(e => { const b = e.getBoundingClientRect(); return b.left < 0 || b.right > innerWidth; })) fails.push('select: the list runs off the screen');
+        const last = o[4]; if (!(last.scrollWidth > last.clientWidth) || cs(last).textOverflow !== 'ellipsis') fails.push('select: a choice longer than the list is not cut with an ellipsis');
+        return fails;
+      }));
+      await page.locator('#sel-a option').nth(2).click();
+      fails.push(...await page.evaluate(() => { const a = document.getElementById('sel-a'), f = []; if (a.value !== 'Valley Commons') f.push(`select: a click on a choice left the value at ${a.value}`); if (a.matches(':open')) f.push('select: the list stayed open after a choice'); return f; }));
+      await page.locator('#sel-a').focus(); await page.keyboard.press('Enter');
+      const opened = await page.evaluate(() => document.getElementById('sel-a').matches(':open'));
+      await page.keyboard.press('Escape');
+      fails.push(...await page.evaluate(opened => { const a = document.getElementById('sel-a'), f = []; if (opened && a.matches(':open')) f.push('select: Escape did not close the list'); if (a.value !== 'Valley Commons') f.push('select: Escape changed the value'); return f; }, opened));
+    }
+    await page.evaluate(() => document.getElementById('sel-test').remove());
+  }
+  // A tray holds its buttons at its free side (D135): a left tray's at its
+  // right, with that bottom corner the button's plus the padding; a right
+  // tray's at its left, whichever way the page is written; a top tray's at its
+  // end. The side that is flush to the screen stays square, and a bottom tray,
+  // which stands on the screen's edge, rounds no bottom corner.
+  fails.push(...await page.evaluate(async () => {
+    const fails = [], box = e => e.getBoundingClientRect(), px = v => parseFloat(v) || 0;
+    // The page under the dialogs is taken out of layout while they open and close: each one locks the page, and laying the whole specimen out again some thirty times is most of a minute in WebKit.
+    const quiet = document.createElement('style'); quiet.textContent = 'body > :not(dialog) { display: none !important; }'; document.head.appendChild(quiet);
+    const mk = (cls, dir, btn = '', foot = true) => { const d = document.createElement('dialog'); d.className = 'modal ' + cls; d.dir = dir; d.setAttribute('data-trellis-stay', ''); d.innerHTML = `<div class="modal-inner"><div class="modal-header"><h2 class="t-h5">Title</h2></div><div class="modal-body"><p class="t-sm">Body</p></div>${foot ? `<div class="modal-footer"><button class="button ${btn}" type="button"><span class="button-label">Cancel</span></button><button class="button cc-primary ${btn}" type="button"><span class="button-label">Next</span></button></div>` : ''}</div>`; document.body.appendChild(d); return d; };
+    const read = async (name, d, corner) => {
+      d.showModal(); d.querySelector('.modal-inner').style.transition = 'none'; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const i = d.querySelector('.modal-inner'), cs = getComputedStyle(i), I = box(i), r = { tl: px(cs.borderTopLeftRadius), tr: px(cs.borderTopRightRadius), br: px(cs.borderBottomRightRadius), bl: px(cs.borderBottomLeftRadius) }, bs = [...d.querySelectorAll('.modal-footer .button:not([hidden])')];
+      const out = { r, I, bs: bs.map(b => ({ B: box(b), r: Math.min(px(getComputedStyle(b).borderBottomLeftRadius), box(b).height / 2) })) };
+      if (corner) {
+        const b = corner === 'br' ? out.bs.reduce((a, c) => a.B.right > c.B.right ? a : c) : out.bs.reduce((a, c) => a.B.left < c.B.left ? a : c), side = corner === 'br' ? I.right - b.B.right : b.B.left - I.left, under = I.bottom - b.B.bottom;
+        if (Math.abs(r[corner] - (b.r + side)) > .5 || Math.abs(r[corner] - (b.r + under)) > .5) fails.push(`modal corner: ${name}: its ${corner} corner is ${r[corner]}px, and the button there has a ${b.r}px corner ${side.toFixed(1)}px from the side and ${under.toFixed(1)}px from the bottom`);
+      }
+      d.close(); d.remove(); return out;
+    };
+    for (const [name, cls, dir, corner, flush] of [['a left tray', 'cc-tray', 'ltr', 'br', ['tl', 'bl']], ['a left tray, right to left', 'cc-tray', 'rtl', 'br', ['tl', 'bl']], ['a right tray', 'cc-tray cc-right', 'ltr', 'bl', ['tr', 'br']], ['a right tray, right to left', 'cc-tray cc-right', 'rtl', 'bl', ['tr', 'br']], ['a top tray', 'cc-tray cc-top', 'ltr', 'br', ['tl', 'tr']], ['a top tray, right to left', 'cc-tray cc-top', 'rtl', 'bl', ['tl', 'tr']], ['a bottom tray', 'cc-tray cc-bottom', 'ltr', null, ['bl', 'br']]]) {
+      const t = await read(name, mk(cls, dir), corner);
+      for (const f of flush) if (t.r[f]) fails.push(`tray corner: ${name}: its ${f} corner, on the screen's edge, is ${t.r[f]}px`);
+      if (corner && /left|right tray/.test(name)) { const far = corner === 'br' ? Math.min(...t.bs.map(b => b.B.left)) - t.I.left : t.I.right - Math.max(...t.bs.map(b => b.B.right)); if (far < px(getComputedStyle(document.documentElement).fontSize)) fails.push(`tray corner: ${name}: its buttons are not at its free side`); }
+    }
+    quiet.remove();
+    return fails;
+  }));
+  // A scroller in a card, where scrollbars are classic (D133). Playwright hides
+  // scrollbars, so this opens a Chromium of its own that shows them (wide only:
+  // a touch screen's are overlays). settle.js marks the root; the scroller's
+  // bar is as wide as the browser's thin one, so nothing moves; and scrolled to
+  // its end, nothing of the bar (a thumb, or Windows's arrow button) is in the
+  // card's bottom corner: the corner at the bar's side is the mirror of the
+  // other one. With no mark on the root the scroller keeps the standard bar.
+  if (engine !== 'webkit' && !touch) {
+    const shown = await pw.chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
+    try {
+      const sp = await shown.newPage({ viewport: { width: 900, height: 700 }, deviceScaleFactor: 1 });
+      await sp.goto(url.replace(/[?#].*$/, '') + '?theme=dark', { waitUntil: 'networkidle', timeout: 120000 });
+      await ready(sp);
+      const facts = await sp.evaluate(async () => {
+        const host = document.createElement('div'), rows = Array.from({ length: 14 }, (_, i) => `<p class="t-sm">Member ${i + 1}</p>`).join('');
+        host.id = 'cs-test'; host.style.cssText = 'position:absolute;top:0;left:0;width:420px;background:var(--bg);z-index:2147483647;padding:24px';
+        host.innerHTML = `<article class="card stack"><h3 class="t-h5">Members</h3><div class="card-scroll stack" tabindex="0" role="group" aria-label="Members" style="max-height:120px">${rows}</div></article>`;
+        document.body.appendChild(host); await Trellis.settled();
+        const s = host.querySelector('.card-scroll'), root = document.documentElement, mark = root.getAttribute('data-trellis-scrollbars');
+        s.scrollTop = s.scrollHeight;
+        const own = { bar: s.offsetWidth - s.clientWidth, width: getComputedStyle(s).scrollbarWidth };
+        root.removeAttribute('data-trellis-scrollbars');
+        const std = { bar: s.offsetWidth - s.clientWidth, width: getComputedStyle(s).scrollbarWidth };
+        if (mark) root.setAttribute('data-trellis-scrollbars', mark);
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        return { mark, own, std };
+      });
+      if (facts.std.bar > 0 && facts.mark !== 'classic') fails.push(`card scroller: scrollbars take ${facts.std.bar}px and the root is not marked classic`);
+      if (facts.mark === 'classic') {
+        if (facts.std.width !== 'thin') fails.push(`card scroller: with no mark on the root its bar is ${facts.std.width}, not the standard thin one`);
+        if (facts.own.width !== 'auto') fails.push(`card scroller: where scrollbars are classic its scrollbar-width is ${facts.own.width}, so its own bar is not drawn`);
+        if (Math.abs(facts.own.bar - facts.std.bar) > 2) fails.push(`card scroller: its own bar is ${facts.own.bar}px wide and the browser's thin one ${facts.std.bar}px, so its content moved`);
+        const png = (await sp.locator('#cs-test .card').screenshot()).toString('base64');
+        const off = await sp.evaluate(async b64 => {
+          const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+          const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+          const D = g.getImageData(0, 0, c.width, c.height).data, R = parseFloat(getComputedStyle(document.querySelector('#cs-test .card')).borderEndEndRadius);
+          let worst = 0, n = 0;
+          for (let y = c.height - Math.round(R); y < c.height; y++) for (let x = 0; x < 14; x++) {
+            const a = (y * c.width + x) * 4, b = (y * c.width + (c.width - 1 - x)) * 4, d = Math.max(Math.abs(D[a] - D[b]), Math.abs(D[a + 1] - D[b + 1]), Math.abs(D[a + 2] - D[b + 2]));
+            if (d > 30) n++; worst = Math.max(worst, d);   // the card's own line is a pixel further out on this side, and differs by under 20; a thumb or an arrow by about 48
+          }
+          return { n, worst };
+        }, png);
+        if (off.n > 0) fails.push(`card scroller: scrolled to its end, ${off.n} pixels of the card's corner at the bar's side differ from the other corner (by up to ${off.worst} of 255): the bar is in the corner`);
+      }
+    } finally { await Promise.race([shown.close(), new Promise(r => setTimeout(r, 5000))]); }
   }
   await Promise.race([browser.close(), new Promise(r => setTimeout(r, 5000))]); // WebKit on Windows can hang on close
   console.log(`${engine} ${size}${touch ? ' touch' : ''}: layout ${fails.length ? fails.length + ' FAILED' : 'ok'}`);

@@ -433,7 +433,7 @@
     --font-serif: Georgia, serif;
     --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
     --font-emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;   /* color emoji first, so a reaction draws in color at its size */
-    --fw-body: 400; --fw-heading: 500; --fw-label: 500; --fw-label-text: 400; --fw-strong: 600;   /* --fw-label: a control's; --fw-label-text: the label and eyebrow roles' */
+    --fw-body: 400; --fw-heading: 500; --fw-label: 500; --fw-label-text: 400; --fw-strong: 600;   /* --fw-label: a control's; --fw-label-text: the label and eyebrow roles' (--fw-eyebrow, unset, gives the eyebrow its own) */
     --label-tracking: .08em;
     --label-case: uppercase;
 
@@ -450,6 +450,12 @@
     --shape-control: var(--r-round);
     --shape-input: var(--r-h);   /* a small corner: a pill suits a button's short label, but an input holds a sentence */
     --shape-float: var(--r-1);
+    /* A square face's corner, as a share of its size (D136): a group's and a
+       space's, a quarter each unless a product tells the two apart. Half is a
+       circle. What holds a face (a button, a tag, a card's corner, a group of
+       rows) reads the same share. */
+    --shape-avatar-group: .25;
+    --shape-avatar-space: .25;
     /* Speech (D122): a bubble's own corner, its padding, and the faint grounds
        of others' messages and your own, as shares of the text and the accent
        over the surface. --chat-bubble-bg, --chat-own-bg, --chat-own-ink and
@@ -465,6 +471,17 @@
        default; a product may tighten the sides and keep the vertical rhythm. */
     --density-control-h: var(--size-control-lg);
     --density-control-fs: var(--fs-control);
+    /* The icon in a button, by the button's size (D131): the default button's,
+       and one each for .cc-sm, .cc-md and .cc-lg. All are --size-icon, 14px,
+       unless a product gives a larger control a larger icon: --size-icon-md
+       (18) and --size-icon-lg (24) are the next whole sizes. --icon-glyph is
+       the size of an icon marked .cc-glyph, which is a mark more than a
+       picture (a close, a plus, a caret, a check) and stays small. */
+    --density-control-icon: var(--size-icon);
+    --icon-control-sm: var(--size-icon);
+    --icon-control-md: var(--size-icon);
+    --icon-control-lg: var(--size-icon);
+    --icon-glyph: var(--size-icon);
     /* A compact product sets these once, and every menu and segmented control
        follows; a context still sets the primitive's own variable for a one-off.
        Two cells for a control: --density-seg-h at 1½ cells and --density-seg-pad
@@ -663,13 +680,14 @@
      A heading is never smaller than body text (D89): each of its two ends is
      floored at body's. A wide ratio runs out of room under H1 before it runs
      out of headings; the ones it would put under body take body's size, and
-     keep the heading's family, weight, line and space. */
+     keep the heading's family, weight, line and space. A product may lower
+     h6's floor by text steps (--h6-drop, D129). */
   .t-h1, :where(.prose h1) { --t-min: max(var(--type-body-min), var(--type-h1-min)); --t-max: max(var(--body-max), var(--h1-max)); --t-lh: var(--lh-h1); --t-mb: var(--mb-h1); }
   .t-h2, :where(.prose h2) { --t-min: max(var(--type-body-min), var(--type-h1-min) / var(--rh-min)); --t-max: max(var(--body-max), var(--h1-max) / var(--rh-max)); --t-lh: calc(var(--lh-h1) + var(--lh-h-step)); --t-mb: calc(var(--mb-h1) + var(--mb-h-step)); }
   .t-h3, :where(.prose h3) { --t-min: max(var(--type-body-min), var(--type-h1-min) / pow(var(--rh-min), 2)); --t-max: max(var(--body-max), var(--h1-max) / pow(var(--rh-max), 2)); --t-lh: calc(var(--lh-h1) + var(--lh-h-step) * 2); --t-mb: calc(var(--mb-h1) + var(--mb-h-step) * 2); }
   .t-h4, :where(.prose h4) { --t-min: max(var(--type-body-min), var(--type-h1-min) / pow(var(--rh-min), 3)); --t-max: max(var(--body-max), var(--h1-max) / pow(var(--rh-max), 3)); --t-lh: calc(var(--lh-h1) + var(--lh-h-step) * 3); --t-mb: calc(var(--mb-h1) + var(--mb-h-step) * 3); }
   .t-h5, :where(.prose h5) { --t-min: max(var(--type-body-min), var(--type-h1-min) / pow(var(--rh-min), 4)); --t-max: max(var(--body-max), var(--h1-max) / pow(var(--rh-max), 4)); --t-lh: calc(var(--lh-h1) + var(--lh-h-step) * 4); --t-mb: calc(var(--mb-h1) + var(--mb-h-step) * 4); }
-  .t-h6, :where(.prose h6) { --t-min: max(var(--type-body-min), var(--type-h1-min) / pow(var(--rh-min), 5)); --t-max: max(var(--body-max), var(--h1-max) / pow(var(--rh-max), 5)); --t-lh: calc(var(--lh-h1) + var(--lh-h-step) * 5); --t-mb: calc(var(--mb-h1) + var(--mb-h-step) * 5); }
+  .t-h6, :where(.prose h6) { --t-min: max(var(--type-body-min) / pow(var(--type-rp-min), var(--h6-drop, 0)), var(--type-h1-min) / pow(var(--rh-min), 5)); --t-max: max(var(--body-max) / pow(var(--type-rp-max), var(--h6-drop, 0)), var(--h1-max) / pow(var(--rh-max), 5)); --t-lh: calc(var(--lh-h1) + var(--lh-h-step) * 5); --t-mb: calc(var(--mb-h1) + var(--mb-h-step) * 5); }
   .t-xl { --t-min: calc(var(--type-body-min) * pow(var(--type-rp-min), 2)); --t-max: calc(var(--body-max) * pow(var(--type-rp-max), 2)); --t-lh: calc(var(--lh-body) - var(--lh-p-step) * 2); }
   .t-lg, :where(.prose blockquote), :where(.prose) blockquote :is(p, li) { --t-min: calc(var(--type-body-min) * var(--type-rp-min)); --t-max: calc(var(--body-max) * var(--type-rp-max)); --t-lh: calc(var(--lh-body) - var(--lh-p-step)); }
   .t-body, :where(.prose :is(p, li, dt, dd, summary), .prose div:not([class], :has(> :is(p, div, ul, ol, dl, h1, h2, h3, h4, h5, h6, blockquote, pre, table, figure, hr, details, img, video, iframe)))) { --t-min: var(--type-body-min); --t-max: var(--body-max); --t-lh: var(--lh-body); }
@@ -692,6 +710,13 @@
   }
   :where(.t-h1, .t-h2, .t-h3, .prose :is(h1, h2, h3)) { --t-line: round(nearest, calc(1em * var(--t-lh)), var(--u)); }
   :where(.t-h1, .t-h2, .t-h3, .t-h4, .t-h5, .t-h6, .prose :is(h1, h2, h3, h4, h5, h6)) { font-family: var(--font-heading, var(--font-sans)); font-weight: var(--fw-heading); text-wrap: balance; letter-spacing: var(--heading-tracking, -.01em); }
+  /* The last two headings may be told apart where the ratio has run into body
+     text and they come out one size (D129): each has a weight and an ink of
+     its own, unset so they follow the headings' and the text round them, and
+     h6's floor may sit --h6-drop text steps under body (0: body's size; 1:
+     .t-sm's), never under its own step of the ratio. */
+  :where(.t-h5, .prose h5) { font-weight: var(--fw-h5, var(--fw-heading)); color: var(--h5-ink, currentColor); }
+  :where(.t-h6, .prose h6) { font-weight: var(--fw-h6, var(--fw-heading)); color: var(--h6-ink, currentColor); }
   /* A heading carries its own space after it, proportional to its size and
      rounded up to whole cells. In a stack, the space below it is whichever is
      larger, that space or the stack's gap; the two aren't added. */
@@ -716,9 +741,11 @@
   :is(.rail, .board, .tabs):focus-visible { outline-offset: calc(var(--line) * -2); }
   :where(.t-xl, .t-lg, .t-body, .t-sm, .t-xs, .prose :is(p, li, dt, dd, summary, blockquote, figcaption, caption), .prose blockquote > :is(footer, cite), .prose div:not([class], :has(> :is(p, div, ul, ol, dl, h1, h2, h3, h4, h5, h6, blockquote, pre, table, figure, hr, details, img, video, iframe)))) { text-wrap: pretty; }
   .t-label, .t-eyebrow, :where(.prose th) { font-weight: var(--fw-label-text); letter-spacing: var(--label-tracking); text-transform: var(--label-case); }
-  /* The eyebrow takes the label's case and spacing unless a product gives it its own (D102):
-     field labels in sentence case, a section's eyebrow in spaced capitals. */
-  .t-eyebrow { letter-spacing: var(--eyebrow-tracking, var(--label-tracking)); text-transform: var(--eyebrow-case, var(--label-case)); }
+  /* The eyebrow takes the label's case, spacing and weight unless a product gives it its own (D102,
+     D130): field labels in sentence case, a section's eyebrow in spaced capitals; a label in a
+     regular weight, an eyebrow in a strong one. Its ink is the text's round it unless --eyebrow-ink names a role. */
+  .t-eyebrow { letter-spacing: var(--eyebrow-tracking, var(--label-tracking)); text-transform: var(--eyebrow-case, var(--label-case)); font-weight: var(--fw-eyebrow, var(--fw-label-text)); }
+  :where(.t-eyebrow) { color: var(--eyebrow-ink, currentColor); }
   /* Marks inside running text never stretch its line. */
   :where(.t-h1, .t-h2, .t-h3, .t-h4, .t-h5, .t-h6, .t-xl, .t-lg, .t-body, .t-sm, .t-xs, .t-label, .t-eyebrow, p, .prose :is(li, dt, dd, summary, blockquote, figcaption, caption, th, td, h1, h2, h3, h4, h5, h6, div)) :where(code, .t-mono, b, strong, em, i, a, sub, sup, kbd, mark, small, cite, abbr, q, s, del, ins, u, var, samp, dfn, time) { line-height: 0; }
   .t-serif { font-family: var(--font-serif); font-weight: var(--fw-serif, 400); }
@@ -870,6 +897,11 @@
   }
 
   /* COMPOSITIONS */
+  /* A surface starts its own gap (D128): a section's body is three cells
+     between its blocks, and a card in it is not three cells between its lines.
+     No specificity, so a class that sets a gap on the card itself (.prose,
+     .u-gap-2, a context of the app's) still does. */
+  :where(.card, .float) { --stack-gap: initial; }
   .stack   { display: flex; flex-direction: column; gap: var(--stack-gap, var(--sp-1)); }
   .cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cluster-gap, var(--sp-h)); }
   /* Pair: two lines that belong together, a name over its context, a title over
@@ -1296,6 +1328,33 @@
     border-radius: inherit;
     pointer-events: none;
   }
+  /* Rows that share a surface hold their faces (D137): held geometry, as a
+     button holds a face (D123). A row's face stands the row's padding from the
+     group's top and from its start, so where the first row opens with one the
+     group's start corner there is the face's corner plus that padding, each
+     way, and the two curves share a center; the same at the bottom for the
+     last row. A circle's corner is half its size, a square's the product's
+     share of it. The group can't read a face's variables, so it knows the
+     sizes a face comes in. Rows that open with anything else keep the card's
+     corner. */
+  .list.cc-group {
+    --group-face: 2; --group-face-share: .5;
+    --group-face-end: 2; --group-face-end-share: .5;
+  }
+  .list.cc-group:has(> .list-item:first-child > .avatar:first-child) { border-start-start-radius: calc(var(--u) * var(--group-face) * var(--group-face-share) + var(--list-outset)) calc(var(--u) * var(--group-face) * var(--group-face-share) + var(--list-pad-y)); }
+  .list.cc-group:has(> .list-item:last-child > .avatar:first-child) { border-end-start-radius: calc(var(--u) * var(--group-face-end) * var(--group-face-end-share) + var(--list-outset)) calc(var(--u) * var(--group-face-end) * var(--group-face-end-share) + var(--list-pad-y)); }
+  .list.cc-group:has(> .list-item:first-child > .avatar.cc-xs:first-child) { --group-face: 1; }
+  .list.cc-group:has(> .list-item:first-child > .avatar.cc-md:first-child) { --group-face: 3; }
+  .list.cc-group:has(> .list-item:first-child > .avatar.cc-lg:first-child) { --group-face: 4; }
+  .list.cc-group:has(> .list-item:first-child > .avatar.cc-xl:first-child) { --group-face: 6; }
+  .list.cc-group:has(> .list-item:first-child > .avatar.cc-group:first-child) { --group-face-share: var(--shape-avatar-group); }
+  .list.cc-group:has(> .list-item:first-child > .avatar.cc-space:first-child) { --group-face-share: var(--shape-avatar-space); }
+  .list.cc-group:has(> .list-item:last-child > .avatar.cc-xs:first-child) { --group-face-end: 1; }
+  .list.cc-group:has(> .list-item:last-child > .avatar.cc-md:first-child) { --group-face-end: 3; }
+  .list.cc-group:has(> .list-item:last-child > .avatar.cc-lg:first-child) { --group-face-end: 4; }
+  .list.cc-group:has(> .list-item:last-child > .avatar.cc-xl:first-child) { --group-face-end: 6; }
+  .list.cc-group:has(> .list-item:last-child > .avatar.cc-group:first-child) { --group-face-end-share: var(--shape-avatar-group); }
+  .list.cc-group:has(> .list-item:last-child > .avatar.cc-space:first-child) { --group-face-end-share: var(--shape-avatar-space); }
   .list.cc-group > .list-item { overflow-x: clip; }
   .list.cc-group > .list-item:first-child { border-start-start-radius: inherit; border-start-end-radius: inherit; }
   .list.cc-group > .list-item:last-child { border-end-start-radius: inherit; border-end-end-radius: inherit; }
@@ -1535,7 +1594,12 @@
     --card-pad: initial;
     --card-pad-inline: var(--card-pad, var(--density-card-pad-inline, var(--density-card-pad)));
     --card-pad-block: var(--card-pad, var(--density-card-pad-block, var(--density-card-pad)));
-    --card-radius: var(--shape-card);
+    /* Its corner is the product's, and never larger than a padding a variant
+       or a context gives it (D128): a lane's card pads a cell, so its corner is
+       a cell at most. Only from a cell of padding up: a card padded less than
+       that holds something that bleeds, and keeps the product's corner. With
+       --card-pad unset the product's own corner and padding stand as chosen. */
+    --card-radius: min(var(--shape-card), max(var(--card-pad, var(--shape-card)), (var(--u) - var(--card-pad, var(--shape-card))) * 999));
     /* Padding clears the corner (D113): what a card lays out is its inset, its
        padding and whole cells more where content would meet the corner's curve.
        Content p in on both sides is inside a corner of radius r from .293r
@@ -1621,6 +1685,15 @@
   :is(.card .card, .card .card *):where(.cols, .grid, .split, .rail):has(> .card):not(:has(> :not(.card))) { margin-inline: calc(var(--card-nest-out2) * -1); }
   /* A nested card that opens or closes its parent steps out at that end too,
      so the same cell parts the two edges all the way round. */
+  /* Rows that open or close a card step out at that end too (D138). A list's
+     rows already step out a cell at the sides, so their words stand on the
+     card's padding; at the card's top a row's own padding came on top of the
+     card's, three cells over a face that was two from the side. The list
+     gives the row's padding back there, as far as the card has it to spare,
+     so the same space is over the first row's words as beside them, and
+     under the last row's. A grouped list is a surface of its own and stays. */
+  .card > .list:not(.cc-group):first-child { margin-block-start: calc(min(var(--list-pad-y), var(--card-inset-block)) * -1); }
+  .card > .list:not(.cc-group):last-child { margin-block-end: calc(min(var(--list-pad-y), var(--card-inset-block)) * -1); }
   .card > .card:first-child { margin-block-start: calc(var(--card-nest-out) * -1); }
   .card > .card:last-child { margin-block-end: calc(var(--card-nest-out) * -1); }
   .card .card > .card:first-child { margin-block-start: calc(var(--card-nest-out2) * -1); }
@@ -1645,6 +1718,26 @@
   .card-scroll:last-child {
     margin-block-end: calc(var(--card-inset-block) * -1); padding-block-end: var(--card-inset-block);
     border-end-start-radius: var(--card-r-es); border-end-end-radius: var(--card-r-ee);
+  }
+  /* Where scrollbars are classic (settle.js marks the root), a card's scroller
+     draws its own (D133). A classic scrollbar is not cut by its box's corner,
+     and on Windows it ends in an arrow button, which stood in the card's round
+     corner and past its edge; scrollbar-width and scrollbar-color can take
+     neither the buttons away nor the track in. So here, and only where the
+     browser has the older pseudo-elements, the scroller sets those two back
+     to auto, which is what lets the pseudo-elements apply, and draws a thumb
+     with no buttons on a track that stops a corner short of each end of the
+     card it reaches. The thumb is the same one: --scrollbar-thumb, with a
+     line of clear track each side of it. Overlay scrollbars are left alone. */
+  @supports selector(::-webkit-scrollbar) {
+    :root[data-trellis-scrollbars="classic"] .card-scroll { scrollbar-width: auto; scrollbar-color: auto; --card-scroll-corner: min(var(--card-radius), calc(var(--u) * 8)); }
+    :root[data-trellis-scrollbars="classic"] .card-scroll::-webkit-scrollbar { width: calc(var(--scrollbar-size) + var(--line) * 4); height: calc(var(--scrollbar-size) + var(--line) * 4); }
+    :root[data-trellis-scrollbars="classic"] .card-scroll::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+    :root[data-trellis-scrollbars="classic"] .card-scroll::-webkit-scrollbar-thumb { border: calc(var(--line) * 2) solid transparent; border-radius: var(--r-round); background: var(--scrollbar-thumb) padding-box; }
+    :root[data-trellis-scrollbars="classic"] .card-scroll::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover) padding-box; }
+    :root[data-trellis-scrollbars="classic"] .card-scroll:first-child::-webkit-scrollbar-track { margin-top: var(--card-scroll-corner); }
+    :root[data-trellis-scrollbars="classic"] .card-scroll:last-child::-webkit-scrollbar-track { margin-bottom: var(--card-scroll-corner); }
+    :root[data-trellis-scrollbars="classic"] .card-scroll:is(.cc-scroll-none, [data-trellis-reveal]:not([data-trellis-scrolling], :hover))::-webkit-scrollbar-thumb { background: transparent; }
   }
   .board-lane > .card { --card-pad: var(--board-card-pad); }
 
@@ -1754,6 +1847,7 @@
   .button {
     --btn-h: var(--density-control-h);
     --btn-fs: var(--density-control-fs);
+    --btn-icon: var(--density-control-icon);   /* the icon it holds, alone or beside its label (D131) */
     --btn-radius: var(--shape-control);
     --btn-bg: transparent;
     --btn-ink: var(--text);
@@ -1770,7 +1864,8 @@
     display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-h);
     max-width: 100%;
     height: var(--btn-draw);
-    padding-inline: calc(round(down, var(--btn-draw) / 2, var(--sp-h)) - var(--line));   /* half its height, in half cells: 30px gets 12 */
+    --btn-pad: calc(round(down, var(--btn-draw) / 2, var(--sp-h)) - var(--line));   /* half its height, in half cells: 30px gets 12 */
+    padding-inline: var(--btn-pad);
     border: var(--line) solid var(--btn-border);
     border-radius: var(--btn-radius);
     background: color-mix(in oklab, var(--state-tone) calc(var(--state-on) + var(--state-act)), var(--btn-bg));
@@ -1814,20 +1909,23 @@
   }
   /* Selected, its edge is two lines: the mark that a plain button's darker edge is. */
   .button.cc-outline[aria-pressed="true"]:not(:disabled, [aria-disabled="true"]) { --btn-border: var(--btn-ink); box-shadow: inset 0 0 0 var(--line) var(--btn-border); }
-  .button.cc-sm { --btn-h: var(--size-control-sm); --btn-fs: var(--fs-control-sm); }
-  .button.cc-md { --btn-h: var(--size-control-md); --btn-fs: var(--fs-control-md); }
-  .button.cc-lg { --btn-h: var(--size-control-xl); --btn-fs: var(--fs-control-lg); }
+  .button.cc-sm { --btn-h: var(--size-control-sm); --btn-fs: var(--fs-control-sm); --btn-icon: var(--icon-control-sm); }
+  .button.cc-md { --btn-h: var(--size-control-md); --btn-fs: var(--fs-control-md); --btn-icon: var(--icon-control-md); }
+  .button.cc-lg { --btn-h: var(--size-control-xl); --btn-fs: var(--fs-control-lg); --btn-icon: var(--icon-control-lg); }
   .button[aria-pressed="true"] { --btn-border: var(--text-tertiary); }
   .button:is(:disabled, [aria-disabled="true"]) { --btn-bg: var(--bg-sunken); --btn-border: var(--border-subtle); --btn-ink: var(--text-faint); }
   .icon-button { padding-inline: 0; width: var(--btn-draw); }
-  .cc-dense .button { --btn-h: var(--size-control-md); --btn-fs: var(--fs-control-md); }
+  :where(.icon-button) > :where(.icon) { --icon-size: var(--btn-icon); }
+  .cc-dense .button { --btn-h: var(--size-control-md); --btn-fs: var(--fs-control-md); --btn-icon: var(--icon-control-md); }
 
   /* Where the browser can round an intrinsic size, controls take a width of
-     whole half-units, so a row of them keeps every edge on a line. The label
-     stays centered in the extra space. */
+     whole half-units, so a row of them keeps every edge on a line. What they
+     hold stays centered in the extra space, an icon or a dot with its label
+     (D126): the two ends keep the same space. A holder that leads with a face
+     is not rounded: its face is held from the start's edge (D123). */
   @supports (width: calc-size(fit-content, size)) {
-    .button:not(.icon-button):where(:not(:has(> :is(.avatar, .icon, .dot):first-child, > .icon:last-child))),
-    .tag:where(:not(:has(> :is(.avatar, .icon, .dot, .tag-dot):first-child, > .icon:last-child))) {
+    .button:not(.icon-button):where(:not(:has(> .avatar:first-child))),
+    .tag:where(:not(:has(> .avatar:first-child))) {
       width: calc-size(fit-content, round(up, size, var(--sp-h)));
       justify-content: center;
     }
@@ -2163,6 +2261,7 @@
      weight of its own: any color set on the icon, a disabled control and forced
      colors come first. .icon-tone is a duotone's second shape.
      Markup: svg.icon.cc-phosphor[aria-hidden] > use; or img.icon. */
+  .icon.cc-glyph { --icon-size: var(--icon-glyph); }   /* a mark, not a picture: it keeps its size in a control whose icons are larger (D131) */
   .icon.cc-phosphor { fill: currentColor; stroke: none; stroke-width: var(--icon-weight, 16); }
   :where(.icon) { color: var(--icon-color, inherit); }
   :where(:disabled:not(fieldset), [aria-disabled="true"]) :where(.icon) { color: inherit; }
@@ -2307,13 +2406,13 @@
   .avatar.cc-xl  { --av-n: 6; --av-gap: var(--sp-q); --av-ring: var(--sp-q); }
   .avatar.cc-xxl { --av-n: 8; --av-gap: var(--sp-q); --av-ring: var(--sp-q); }
   .avatar.cc-hero { --av-n: 12; --av-gap: var(--sp-q); --av-ring: var(--sp-q); }
-  .avatar.cc-group { --av-radius: calc(var(--av-size) / 4); --av-color: var(--kind-group); }
+  .avatar.cc-group { --av-share: var(--shape-avatar-group); --av-radius: calc(var(--av-size) * var(--av-share)); --av-color: var(--kind-group); }
   /* Shape is kind: a circle is a person, a rounded square a group, and a
      rounded square in the accent a space (a project with people of its own: a
      collaboration, a workspace). In dense rows (an inbox, a thread) the ring is
      noise: .cc-plain draws neither the gap nor the ring. After the sizes, so it
      wins over the larger ones' ring. */
-  .avatar.cc-space { --av-radius: calc(var(--av-size) / 4); --av-color: var(--accent); }
+  .avatar.cc-space { --av-share: var(--shape-avatar-space); --av-radius: calc(var(--av-size) * var(--av-share)); --av-color: var(--accent); }
   .avatar.cc-plain { --av-gap: 0px; --av-ring: 0px; }
   .avatar-dot {
     position: absolute;
@@ -2636,7 +2735,8 @@
     /* Words at a rounded end sit one corner in, in half cells, never under
        half a cell (D123, as a tag's do): half a cell in a menu of words, a
        cell where the rows are round. */
-    padding-inline: max(var(--sp-h), round(down, var(--option-r), var(--sp-h)));
+    --option-pad: max(var(--sp-h), round(down, var(--option-r), var(--sp-h)));
+    padding-inline: var(--option-pad);
     border-radius: var(--option-r);
     font-size: var(--option-fs, var(--density-option-fs));
     text-align: start;
@@ -2684,9 +2784,9 @@
      tag or a menu row sits a quarter cell (--hold-in) from the top, the
      bottom and the start, sized by its holder, and the start corners are its
      corner plus that quarter cell. A glyph (an icon, a status dot) has no
-     body: it is centered on the end's circle, at either end, and changes no
-     corner. A ghost button is a glyph too. A block button (.cc-block) centers
-     what it holds and is left as it was. */
+     body and changes no corner: it takes the padding words take (D126). A
+     ghost button is a glyph too. A block button (.cc-block) centers what it
+     holds and is left as it was. */
   :where(.button, .tag, .options-card-item) {
     --hold-in: var(--sp-q);
     --hold-glyph: var(--size-icon);   /* the icon it leads or ends with */
@@ -2696,9 +2796,9 @@
        height (30px), so the face keeps its size. */
     --hold-spread: clamp(var(--line), calc((var(--hold-h) - var(--size-control-md)) * 999 + var(--line) * 3), calc(var(--line) * 3));
   }
-  .button { --hold-h: var(--btn-draw); --hold-edge: var(--line); --hold-own: var(--btn-radius); }
-  .tag { --hold-h: var(--tag-draw); --hold-edge: var(--line); --hold-own: var(--tag-radius); }
-  .options-card-item { --hold-h: var(--option-h, var(--density-option-h)); --hold-edge: 0px; --hold-own: var(--option-r); }
+  .button { --hold-h: var(--btn-draw); --hold-edge: var(--line); --hold-own: var(--btn-radius); --hold-words: var(--btn-pad); --hold-glyph: var(--btn-icon); }
+  .tag { --hold-h: var(--tag-draw); --hold-edge: var(--line); --hold-own: var(--tag-radius); --hold-words: calc(var(--tag-pad) - var(--line)); }
+  .options-card-item { --hold-h: var(--option-h, var(--density-option-h)); --hold-edge: 0px; --hold-own: var(--option-r); --hold-words: var(--option-pad); }
   :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item):has(> .avatar.cc-plain:first-child) { --hold-spread: 0px; }
   /* A face, or a group's square. */
   :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item):has(> .avatar:first-child) {
@@ -2714,8 +2814,10 @@
     border-end-end-radius: min(var(--hold-own), calc(var(--hold-h) / 2));
   }
   :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item):has(> .avatar:is(.cc-group, .cc-space):first-child) {
-    --hold-r: calc((var(--hold-ext) - var(--hold-spread) * 2) / 4 + var(--hold-spread) + var(--hold-in));
+    --hold-share: var(--shape-avatar-group);
+    --hold-r: calc((var(--hold-ext) - var(--hold-spread) * 2) * var(--hold-share) + var(--hold-spread) + var(--hold-in));
   }
+  :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item):has(> .avatar.cc-space:first-child) { --hold-share: var(--shape-avatar-space); }
   :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item) > .avatar:first-child {
     --av-size: calc(var(--hold-h) - var(--hold-in) * 2 - var(--hold-spread) * 2);
     --av-ring: min(var(--hold-spread), max(var(--line), calc(var(--hold-spread) - var(--line))));
@@ -2725,10 +2827,14 @@
     --av-initials: .5;
     line-height: 1; letter-spacing: 0;
   }
-  /* A glyph at the start, and at the end. */
-  :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item):has(> .icon:first-child) { padding-inline-start: calc((var(--hold-h) - var(--hold-glyph)) / 2 - var(--hold-edge)); }
-  :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item):has(> :is(.dot, .tag-dot):first-child) { padding-inline-start: calc((var(--hold-h) - var(--hold-dot)) / 2 - var(--hold-edge)); }
-  :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item):has(> .icon:last-child:not(:first-child)) { padding-inline-end: calc((var(--hold-h) - var(--hold-glyph)) / 2 - var(--hold-edge)); }
+  /* A glyph at the start, and at the end (D126). It is never nearer the edge
+     than words would be: the holder's own padding (--hold-words), or the center
+     of the end's circle where that is further in (a menu row of words, whose
+     padding is half a cell). So a button or a tag has the same space before an
+     icon as after its label. */
+  :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item):has(> .icon:first-child) { padding-inline-start: max(var(--hold-words), calc((var(--hold-h) - var(--hold-glyph)) / 2 - var(--hold-edge))); }
+  :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item):has(> :is(.dot, .tag-dot):first-child) { padding-inline-start: max(var(--hold-words), calc((var(--hold-h) - var(--hold-dot)) / 2 - var(--hold-edge))); }
+  :is(.button:not(.icon-button, .cc-block), .tag, .options-card-item):has(> .icon:last-child:not(:first-child)) { padding-inline-end: max(var(--hold-words), calc((var(--hold-h) - var(--hold-glyph)) / 2 - var(--hold-edge))); }
   :where(.button:not(.icon-button, .cc-block), .tag, .options-card-item) > .icon:where(:first-child, :last-child) { --icon-size: var(--hold-glyph); }
   :where(.button:not(.icon-button, .cc-block), .tag, .options-card-item) > .dot:first-child { --dot-size: var(--hold-dot); }
   :where(.tag) > .tag-dot:first-child { width: var(--hold-dot); height: var(--hold-dot); }
@@ -2779,8 +2885,10 @@
   .card:has(> :is(.button, .tag):is(.cc-hold-ss, .cc-hold-es) > .avatar:first-child, > :not(.card, [hidden]) > :is(.button, .tag):is(.cc-hold-ss, .cc-hold-es) > .avatar:first-child) { --card-held-lead-r: calc(var(--card-held-h) / 2); }
   .card:has(> :is(.button, .tag):is(.cc-hold-ss, .cc-hold-es) > .avatar:is(.cc-group, .cc-space):first-child, > :not(.card, [hidden]) > :is(.button, .tag):is(.cc-hold-ss, .cc-hold-es) > .avatar:is(.cc-group, .cc-space):first-child) {
     --card-held-spread: clamp(var(--line), calc((var(--card-held-h) - var(--size-control-md)) * 999 + var(--line) * 3), calc(var(--line) * 3));
-    --card-held-lead-r: calc((var(--card-held-h) - var(--hold-in) * 2 - var(--card-held-spread) * 2) / 4 + var(--card-held-spread) + var(--hold-in));
+    --card-held-share: var(--shape-avatar-group);
+    --card-held-lead-r: calc((var(--card-held-h) - var(--hold-in) * 2 - var(--card-held-spread) * 2) * var(--card-held-share) + var(--card-held-spread) + var(--hold-in));
   }
+  .card:has(> :is(.button, .tag):is(.cc-hold-ss, .cc-hold-es) > .avatar.cc-space:first-child, > :not(.card, [hidden]) > :is(.button, .tag):is(.cc-hold-ss, .cc-hold-es) > .avatar.cc-space:first-child) { --card-held-share: var(--shape-avatar-space); }
   .card:has(> .cc-hold-ss:not([hidden]), > :first-child:not(.card, [hidden]) > .cc-hold-ss:not([hidden])) { --card-r-ss: var(--card-held-lead); }
   .card:has(> .cc-hold-se:not([hidden]), > :first-child:not(.card, [hidden]) > .cc-hold-se:not([hidden])) { --card-r-se: var(--card-held); }
   .card:has(> .cc-hold-es:not([hidden]), > :last-child:not(.card, [hidden]) > .cc-hold-es:not([hidden])) { --card-r-es: var(--card-held-lead); }
@@ -2792,11 +2900,18 @@
      in a stack keeps what follows on a line; a real border given back in its
      padding; a label that hangs above it.
      The label and the hint start where the input's text does (--field-inset).
-     States change variables. Markup: .field > label.field-label + .input +
-     p.field-hint. */
+     An input's text is never nearer its edge than its corner is round (D127):
+     its sides pad --input-pad, or its corner where that is more, and a pill's
+     corner is half its height. A field can't read its input's variables, so it
+     works the same sum out from the product's corner and the sizes an input
+     comes in. States change variables. Markup: .field > label.field-label +
+     .input + p.field-hint. */
   .field {
     --stack-gap: var(--sp-1);
-    --field-inset: var(--sp-1);
+    --field-pad: var(--sp-1);
+    --field-h: var(--density-control-h);
+    --field-hit: 0px;
+    --field-inset: max(var(--field-pad), min(var(--shape-input), calc(max(var(--field-h), var(--field-hit)) / 2)));
     display: flex; flex-direction: column;
     gap: var(--stack-gap);
     min-width: 0;
@@ -2804,7 +2919,8 @@
   .field-label { color: var(--text-secondary); }
   .field-hint { color: var(--text-tertiary); }
   .field-label, .field-hint { padding-inline-start: var(--field-inset); }
-  .cc-dense .field, .field:has(> .input.cc-sm) { --field-inset: var(--sp-h); }
+  .cc-dense .field, .field:has(> .input.cc-sm) { --field-pad: var(--sp-h); --field-h: var(--size-control-sm); }
+  .field:has(> .input.cc-lg) { --field-h: var(--size-control-xl); }
   .field:has(:is(.input, .input-control)[aria-invalid="true"]) .field-hint { color: var(--alert); }
   .input {
     --input-h: var(--density-control-h);
@@ -2816,15 +2932,17 @@
     --input-pad: var(--sp-1);
     --input-hit: 0px;
     --input-draw: calc(max(var(--input-h), var(--input-hit)) + max(0px, round(up, calc(1em - max(var(--input-h), var(--input-hit))), var(--u))));   /* grows by whole cells with its type, as a button does */
+    --input-corner: min(var(--input-radius), calc(var(--input-draw) / 2));   /* the corner it really has: a pill's is half its height, and a textarea's is no rounder than one line's */
+    --input-in: max(var(--input-pad), var(--input-corner));   /* its sides: its padding, or its corner where that is more (D127) */
     display: block;
     width: 100%;
     height: var(--input-draw);
     /* It draws at the product's control height, so it matches a button beside it,
        and occupies whole cells, so what follows stays on a line. */
     margin-block-end: calc(round(up, var(--input-draw), var(--u)) - var(--input-draw));
-    padding: 0 calc(var(--input-pad) - var(--line));
+    padding: 0 calc(var(--input-in) - var(--line));
     border: var(--line) solid var(--input-border);
-    border-radius: var(--input-radius);
+    border-radius: var(--input-corner);
     background-color: var(--input-bg);
     color: var(--input-ink);
     font-size: var(--input-fs);
@@ -2855,17 +2973,91 @@
     appearance: none; -webkit-appearance: none;
     --chevron: calc(var(--sp-q) + var(--line) * 2);
     --chevron-color: currentColor;
-    padding-inline-end: var(--sp-3);
+    --chevron-in: max(var(--sp-1), var(--input-in, 0px));   /* a cell from the end, or the corner where that is more; a bare control in a box of slots has no corner of its own */
+    padding-inline-end: calc(var(--chevron-in) + var(--sp-2));
     /* A choice longer than the box is cut at the box: WebKit lets a select's
        text overflow it, and on a phone at large text the page scrolled sideways. */
     overflow: clip; text-overflow: ellipsis; white-space: nowrap;
     background-image: linear-gradient(45deg, transparent 50%, var(--chevron-color) 50%), linear-gradient(135deg, var(--chevron-color) 50%, transparent 50%);
-    background-position: right calc(var(--sp-1) + var(--chevron)) center, right var(--sp-1) center;
+    background-position: right calc(var(--chevron-in) + var(--chevron)) center, right var(--chevron-in) center;
     background-size: var(--chevron) var(--chevron);
     background-repeat: no-repeat;
     cursor: pointer;
   }
-  [dir="rtl"] select:is(.input, .input-control) { background-position: left var(--sp-1) center, left calc(var(--sp-1) + var(--chevron)) center; }
+  [dir="rtl"] select:is(.input, .input-control) { background-position: left var(--chevron-in) center, left calc(var(--chevron-in) + var(--chevron)) center; }
+  /* The open list (D134). A select's closed box is drawn above; its list was
+     the browser's own, white rows and a blue bar on any theme. Where the
+     browser has the customizable select (appearance: base-select, on the select
+     and on its picker), the list is a float: the options card's ground, edge,
+     corner and lift, its rows a menu's rows, the chosen one marked with the
+     accent's check at its end. Only for a pointer that hovers: on a touch
+     screen the system's own picker is the better one. Everywhere else the
+     native list stays, and the closed box is the same in both. The box keeps
+     its own chevron, so the browser's picker icon is not drawn. */
+  @supports (appearance: base-select) {
+    @media (hover: hover) and (pointer: fine) {
+      select:is(.input, .input-control):not([multiple], [size]) {
+        appearance: base-select;
+        display: block;
+        min-block-size: 0; min-inline-size: 0;
+        font-family: inherit; letter-spacing: normal;
+        line-height: calc(var(--input-draw) - var(--line) * 2);   /* its words on the box's middle, as the native box has them: one line as tall as the box inside its edge */
+      }
+      select:is(.input, .input-control):not([multiple], [size]):disabled { opacity: .7; }   /* the browser's own, which this mode drops */
+      select:is(.input, .input-control):not([multiple], [size])::picker-icon { display: none; }
+      select:is(.input, .input-control):not([multiple], [size])::picker(select) {
+        appearance: base-select;
+        --select-pad: var(--density-options-pad);
+        --select-r: var(--shape-float);
+        box-sizing: border-box;
+        margin-block: var(--sp-q);
+        max-block-size: calc(var(--u) * 24);
+        max-inline-size: max(anchor-size(self-inline), calc(var(--u) * 24));   /* as wide as its box, or its longest choice up to 24 cells; a longer one is cut */
+        padding: var(--select-pad);
+        border: 0;
+        outline: var(--line) solid var(--border);
+        outline-offset: calc(var(--line) * -1);
+        border-radius: var(--select-r);
+        background: var(--bg-raised);
+        color: var(--text);
+        box-shadow: var(--lift);
+        font-size: var(--density-option-fs);
+        /* It fades in as a float does. At rest it is fully drawn, and only its
+           first frame is not, so an engine that reads the picker and not its
+           open state still shows the list. It closes at once. The open state
+           is asked of the select (:open), never of the picker: a pseudo-class
+           after ::picker() is one a bundler's parser refuses (Lightning CSS,
+           so Next.js: the whole stylesheet failed to build). */
+        transition: opacity var(--dur-in) var(--ease-out), scale var(--dur-in) var(--ease-out);
+      }
+      @starting-style { select:is(.input, .input-control):not([multiple], [size]):open::picker(select) { opacity: 0; scale: .98; } }
+      select:is(.input, .input-control):not([multiple], [size]) :is(option, optgroup, hr) { --select-pad: var(--density-options-pad); --select-option-r: max(var(--r-q), calc(var(--shape-float) - var(--select-pad))); }
+      select:is(.input, .input-control):not([multiple], [size]) option {
+        display: block;
+        min-block-size: var(--density-option-h);
+        line-height: var(--density-option-h);
+        overflow-x: clip; text-overflow: ellipsis;
+        padding-block: 0;
+        padding-inline: max(var(--sp-h), round(down, var(--select-option-r), var(--sp-h)));
+        border-radius: var(--select-option-r);
+        background: color-mix(in oklab, var(--text) calc(var(--state-on) + var(--state-act)), transparent);
+        color: var(--text);
+        font-weight: var(--fw-body);
+        white-space: nowrap;
+        cursor: pointer;
+        outline: none;
+      }
+      select:is(.input, .input-control):not([multiple], [size]) option:is(:hover, :focus-visible) { --state-act: var(--state-hover); }
+      select:is(.input, .input-control):not([multiple], [size]) option:active { --state-act: var(--state-press); }
+      select:is(.input, .input-control):not([multiple], [size]) option:checked { --state-on: var(--state-selected); font-weight: var(--fw-body); }
+      select:is(.input, .input-control):not([multiple], [size]) option:disabled { color: var(--text-faint); cursor: not-allowed; --state-act: 0%; }
+      select:is(.input, .input-control):not([multiple], [size]) option::checkmark { float: inline-end; margin-inline-start: var(--sp-1); color: var(--accent); }
+      /* A group's name is the group's own text: a menu heading's ink and size. Its choices take theirs back. */
+      select:is(.input, .input-control):not([multiple], [size]) optgroup { padding: 0; color: var(--text-tertiary); font-size: var(--fs-control-sm); font-weight: inherit; line-height: var(--density-option-h); text-indent: var(--sp-h); }
+      select:is(.input, .input-control):not([multiple], [size]) optgroup > option { font-size: var(--density-option-fs); text-indent: 0; }
+      select:is(.input, .input-control):not([multiple], [size]) hr { height: var(--line); margin: calc((var(--sp-h) - var(--line)) / 2) 0; border: 0; background: var(--border-subtle); }
+    }
+  }
   /* A field with something in its box (D116): a unit, an icon, a button that
      shows a password or clears a search. The box is a div.input.cc-slots,
      which draws what an input draws (its height, its edge, its ground, its
@@ -2887,7 +3079,7 @@
   .input.cc-slots {
     --input-unit: 6em;   /* a unit's longest, and how far the control runs under one */
     --input-slot-ink: var(--text-secondary);
-    --input-inset: calc(var(--input-pad) - var(--line));
+    --input-inset: calc(var(--input-in) - var(--line));
     --input-slot: calc(max(var(--input-h), var(--input-hit)) - var(--sp-h));
     display: flex; align-items: center; gap: var(--sp-h);
     overflow: clip; isolation: isolate;
@@ -2898,12 +3090,13 @@
   .input-unit { max-inline-size: min(50%, var(--input-unit, 6em)); overflow-x: clip; white-space: nowrap; text-overflow: ellipsis; }
   .input.cc-slots > .button {
     --btn-h: var(--input-slot); --btn-fs: var(--fs-control-sm);
-    --btn-radius: max(var(--r-q), calc(var(--input-radius) - var(--sp-q)));
+    --btn-icon: min(var(--icon-control-md), max(var(--size-icon), calc(var(--input-slot) - var(--sp-h))));   /* a middle button's icon, where the slot has room for it */
+    --btn-radius: max(var(--r-q), calc(var(--input-corner) - var(--sp-q)));
     max-block-size: 100%;
     outline-offset: calc(var(--line) * -2);   /* the box clips, so its ring is inside it */
   }
-  .input.cc-slots > .button:first-child { margin-inline-start: calc(var(--sp-q) - var(--input-pad)); }
-  .input.cc-slots > .button:last-child { margin-inline-end: calc(var(--sp-q) - var(--input-pad)); }
+  .input.cc-slots > .button:first-child { margin-inline-start: calc(var(--sp-q) - var(--input-in)); }
+  .input.cc-slots > .button:last-child { margin-inline-end: calc(var(--sp-q) - var(--input-in)); }
   .input-control {
     --control-start: var(--input-inset);
     --control-end: var(--input-inset);
@@ -2977,7 +3170,10 @@
        whole cells at any cell. */
     --composer-pad-block: calc((round(up, calc(var(--composer-control) + var(--composer-pad)), var(--u)) - var(--composer-control)) / 2);
     padding: var(--composer-pad-block) var(--composer-pad);
-    border-radius: var(--composer-radius);
+    /* Its corner is no rounder than one line's box, however many lines it has
+       grown to, and words that start the box clear it (D127). */
+    --composer-corner: min(var(--composer-radius), calc(round(up, calc(var(--composer-control) + var(--composer-pad)), var(--u)) / 2));
+    border-radius: var(--composer-corner);
     background: var(--bg-raised);
     box-shadow: inset 0 0 0 var(--line) var(--composer-edge);   /* an inset shadow, which takes no layout space; a border would snap to device pixels */
     cursor: text;
@@ -2986,8 +3182,8 @@
   @media (hover: hover) { .composer:hover { --composer-edge: var(--border-strong); } }
   .composer:has(> .composer-input:focus-visible) { outline: calc(var(--line) * 2) solid var(--focus); outline-offset: var(--line); }
   .composer > .button {
-    --btn-h: var(--composer-control); --btn-fs: var(--fs-control-md);
-    --btn-radius: max(var(--r-q), calc(var(--composer-radius) - var(--composer-pad)));
+    --btn-h: var(--composer-control); --btn-fs: var(--fs-control-md); --btn-icon: var(--icon-control-md);
+    --btn-radius: max(var(--r-q), calc(var(--composer-corner) - var(--composer-pad)));
     flex: none; cursor: pointer;
   }
   .composer-input {
@@ -3004,6 +3200,7 @@
     resize: none; overflow-y: auto;
     field-sizing: content;
   }
+  .composer > .composer-input:first-child { padding-inline-start: max(var(--sp-q), calc(var(--composer-corner) - var(--composer-pad))); }
   .composer-input:focus-visible { outline: none; }
   .composer-input::placeholder { color: var(--text-tertiary); opacity: 1; }
   @supports not (field-sizing: content) { .composer-input { height: var(--composer-h, auto); } }
@@ -3011,7 +3208,7 @@
   .composer:has(> .composer-input:not(:placeholder-shown)) > .composer-send { --btn-bg: var(--composer-send-ready); --btn-ink: var(--composer-send-ink); }
   /* Its hint starts at the text: past the leading control, when there is one.
      It names keys, and a touch keyboard has none of them: there it is gone. */
-  .field:has(> .composer) { --field-inset: calc(var(--sp-q) * 2); }
+  .field:has(> .composer) { --field-inset: max(calc(var(--sp-q) * 2), min(var(--shape-input), calc(round(up, calc(var(--size-control-md) + var(--sp-q)), var(--u)) / 2))); }
   .field:has(> .composer > .button:first-child) { --field-inset: calc(var(--sp-q) * 3 + var(--size-control-md)); }
   .field:has(> .composer) > .field-hint { overflow-x: clip; white-space: nowrap; text-overflow: ellipsis; }
   @media (pointer: coarse) { .field:has(> .composer) > .field-hint { display: none; } }
@@ -3020,6 +3217,7 @@
      type is under 16px. */
   @media (pointer: coarse) {
     .input { --input-hit: round(up, var(--hit-min), var(--u)); font-size: max(1rem, var(--input-fs)); }
+    .field { --field-hit: round(up, var(--hit-min), var(--u)); }
   }
 
   /* Tabs: whole cells tall, on a baseline that is a plane after its coordinate.
@@ -3051,6 +3249,8 @@
   }
   .tab { --state-ink: var(--text); --state-fill: var(--tab-bg, transparent); background: color-mix(in oklab, var(--state-tone) var(--state-act), var(--state-fill)); }
   @media (hover: hover) { .tab:hover { color: var(--text); } }
+  /* A tab that can't be chosen is quieted as a disabled button's label is, under the pointer too. */
+  .tab:is(:disabled, [aria-disabled="true"]) { color: var(--text-faint); }
   /* A tab that is a link (a view, a filter, a page) is the current one by aria-current, and
      carries no underline: its mark says it is a control (D101). A segmented
      control written as radios (role="radio") is selected by aria-checked. */
@@ -3396,6 +3596,8 @@
      .member-tile-body + .cluster. */
   .member-tile { --tile-dir: column; --tile-align: flex-start; display: flex; flex-direction: var(--tile-dir); align-items: var(--tile-align); gap: var(--sp-2); }
   .member-tile.cc-row { --tile-dir: row; }
+  /* In a row the words center on the face where they are shorter than it, as a list row's do (D121); taller, they hang from its top as before. */
+  .member-tile.cc-row > .member-tile-body { justify-content: center; }
   .member-tile > .cluster { max-width: 100%; }   /* never wider than its tile, so a long tag in it truncates (rule 11) */
   .member-tile-body { --stack-gap: var(--sp-1); display: flex; flex-direction: column; gap: var(--stack-gap); flex: 1 1 auto; min-width: 0; align-self: stretch; }
   .cc-dense .member-tile { gap: var(--sp-1); }
@@ -3620,6 +3822,35 @@
   .modal.cc-tray.cc-top { --modal-margin: 0 0 auto; --modal-r-tl: 0px; --modal-r-tr: 0px; --modal-from: translateY(-100%); }
   .modal.cc-tray.cc-bottom { --modal-margin: auto 0 0; --modal-r-bl: 0px; --modal-r-br: 0px; --modal-from: translateY(100%); }
   .modal.cc-tray .modal-body { flex: 1 1 auto; overflow-y: auto; }
+  /* A modal's corner holds its button (D135): held geometry (D123) without
+     being asked. A footer's buttons stand the modal's padding from its bottom
+     and its side, so the corner beside them is their corner plus that
+     padding, and the two curves share a center. Which corner: a centered
+     modal's and a top tray's at the footer's end; a side tray's at its free
+     side, where its buttons go, since its other side is flush to the screen
+     (a right tray's buttons are at its left). A bottom tray, and a centered
+     modal on a narrow screen, which is one, stand on the screen's edge: no
+     corner there to round. The modal can't read its button's variables, so it
+     knows the sizes a button comes in; --modal-held-h or --modal-held-r says
+     anything else. Only for a button that is shown. */
+  .modal {
+    --modal-held-h: var(--density-control-h);
+    --modal-held-r: min(var(--shape-control), calc(var(--modal-held-h) / 2));
+    --modal-held: calc(var(--modal-held-r) + var(--modal-pad));
+  }
+  .modal:has(.modal-footer > .button.cc-sm:not([hidden])) { --modal-held-h: var(--size-control-sm); }
+  .modal:has(.modal-footer > .button.cc-md:not([hidden])) { --modal-held-h: var(--size-control-md); }
+  .modal:has(.modal-footer > .button.cc-lg:not([hidden])) { --modal-held-h: var(--size-control-xl); }
+  .modal.cc-tray:not(.cc-right, .cc-top, .cc-bottom) .modal-footer { justify-content: right; }
+  .modal.cc-tray.cc-right .modal-footer { justify-content: left; }
+  .modal.cc-tray:not(.cc-right, .cc-top, .cc-bottom):has(.modal-footer > .button:not([hidden])) { --modal-r-br: var(--modal-held); }
+  .modal.cc-tray.cc-right:has(.modal-footer > .button:not([hidden])) { --modal-r-bl: var(--modal-held); }
+  .modal.cc-tray.cc-top:has(.modal-footer > .button:not([hidden])):dir(ltr) { --modal-r-br: var(--modal-held); }
+  .modal.cc-tray.cc-top:has(.modal-footer > .button:not([hidden])):dir(rtl) { --modal-r-bl: var(--modal-held); }
+  @media (width >= 48rem) {
+    .modal:not(.cc-tray, .cc-sheet):has(.modal-footer > .button:not([hidden])):dir(ltr) { --modal-r-br: var(--modal-held); }
+    .modal:not(.cc-tray, .cc-sheet):has(.modal-footer > .button:not([hidden])):dir(rtl) { --modal-r-bl: var(--modal-held); }
+  }
   /* The grabber: a pill on a bottom tray's top edge, a cell tall, where a drag
      begins (the detents preset). Elsewhere it is not drawn. */
   .modal-grabber { display: none; flex: none; height: var(--sp-1); align-items: center; justify-content: center; }
