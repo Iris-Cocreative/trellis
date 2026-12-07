@@ -726,21 +726,25 @@ const chromium = require('./chromium');
     host.remove();
     return fails;
   }));
-  // The last headings can be told apart (D129): h5 and h6 each take a weight
-  // and an ink of their own; unset, each is what it was. h6's lowered floor is
-  // measured against math.js in tests/math.js.
+  // The last headings and the eyebrow can be told apart (D129, D130): h5 and h6
+  // each take a weight and an ink of their own, and the eyebrow a weight and an
+  // ink apart from the label's; unset, each is what it was. h6's lowered floor
+  // is measured against math.js in tests/math.js.
   fails.push(...await page.evaluate(async () => {
     const fails = [], host = document.createElement('div');
     host.className = 'stack'; host.style.cssText = 'position:absolute;top:0;left:0;width:480px;color:rgb(10, 20, 30)';
     const set = '<p class="t-h4">a</p><p class="t-h5">a</p><p class="t-h6">a</p><p class="t-label">a</p><p class="t-eyebrow">a</p><div class="prose"><h5>a</h5><h6>a</h6></div>';
-    host.innerHTML = `<div class="stack" id="rk-plain">${set}</div><div class="stack" id="rk-set" style="--fw-h5: 700; --fw-h6: 300; --h5-ink: rgb(1, 2, 3); --h6-ink: rgb(4, 5, 6);">${set}</div>`;
+    host.innerHTML = `<div class="stack" id="rk-plain">${set}</div><div class="stack" id="rk-set" style="--fw-h5: 700; --fw-h6: 300; --h5-ink: rgb(1, 2, 3); --h6-ink: rgb(4, 5, 6); --fw-eyebrow: 800; --eyebrow-ink: rgb(7, 8, 9)">${set}</div>`;
     document.body.appendChild(host);
     const of = (id, sel) => getComputedStyle(document.querySelector(`#${id} ${sel}`)), is = (what, got, want) => { if (String(got) !== String(want)) fails.push(`roles: ${what} is ${got}, not ${want}`); };
     const heading = of('rk-plain', '.t-h4').fontWeight, label = of('rk-plain', '.t-label').fontWeight, ink = 'rgb(10, 20, 30)';
     for (const sel of ['.t-h5', '.t-h6', '.prose h5', '.prose h6']) { is(`${sel}'s weight, unset,`, of('rk-plain', sel).fontWeight, heading); is(`${sel}'s ink, unset,`, of('rk-plain', sel).color, ink); }
+    is('the eyebrow\'s weight, unset,', of('rk-plain', '.t-eyebrow').fontWeight, label); is('the eyebrow\'s ink, unset,', of('rk-plain', '.t-eyebrow').color, ink);
     for (const sel of ['.t-h5', '.prose h5']) { is(`${sel}'s weight`, of('rk-set', sel).fontWeight, 700); is(`${sel}'s ink`, of('rk-set', sel).color, 'rgb(1, 2, 3)'); }
     for (const sel of ['.t-h6', '.prose h6']) { is(`${sel}'s weight`, of('rk-set', sel).fontWeight, 300); is(`${sel}'s ink`, of('rk-set', sel).color, 'rgb(4, 5, 6)'); }
+    is('the eyebrow\'s weight', of('rk-set', '.t-eyebrow').fontWeight, 800); is('the eyebrow\'s ink', of('rk-set', '.t-eyebrow').color, 'rgb(7, 8, 9)');
     is('h4\'s weight beside them', of('rk-set', '.t-h4').fontWeight, heading); is('h4\'s ink beside them', of('rk-set', '.t-h4').color, ink);
+    is('the label\'s weight beside a set eyebrow', of('rk-set', '.t-label').fontWeight, label); is('the label\'s ink beside a set eyebrow', of('rk-set', '.t-label').color, ink);
     host.remove();
     return fails;
   }));

@@ -140,3 +140,4 @@ A new choice gets the next number. A decision is not done until it is applied: t
 | [D127](D127.md) | An input's words clear its corner | 2026-12-06 | accepted |
 | [D128](D128.md) | A card padded by its context: its corner and its gap | 2026-12-06 | accepted |
 | [D129](D129.md) | The last two headings can be told apart | 2026-12-06 | accepted |
+| [D130](D130.md) | The eyebrow has a weight and an ink of its own | 2026-12-06 | accepted |

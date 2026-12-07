@@ -37,7 +37,7 @@
     --h5-ink: currentColor;                              /* h5's color: a text role. Follows the text round it */
     --h6-ink: currentColor;                              /* h6's color: a text role (--text-secondary for a fainter one). Follows the text round it */
     --fw-label: 500;                                     /* controls: buttons, tags, tabs */
-    --fw-label-text: 400;                                /* .t-label, .t-eyebrow and a table head */
+    --fw-label-text: 400;                                /* .t-label and a table head, and .t-eyebrow unless --fw-eyebrow is set */
     --fw-strong: 600;                                    /* strong and b in prose */
     --fw-serif: 400;                                     /* .t-serif's weight */
     --heading-tracking: -.01em;                          /* h1 to h6's letter spacing */
@@ -45,6 +45,8 @@
     --label-case: uppercase;                             /* .t-label's and .t-eyebrow's case */
     --eyebrow-tracking: var(--label-tracking);           /* .t-eyebrow's letter spacing. Follows the label's */
     --eyebrow-case: var(--label-case);                   /* .t-eyebrow's case. Follows the label's */
+    --fw-eyebrow: var(--fw-label-text);                  /* .t-eyebrow's weight. Follows the label's */
+    --eyebrow-ink: currentColor;                         /* .t-eyebrow's color: a text role. Follows the text round it */
 
     /* ---- The ratio: seven values, in rem. The five under them follow ------ */
     --c-min: 20;                                         /* the narrow space: 320pt */

@@ -433,7 +433,7 @@
     --font-serif: Georgia, serif;
     --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
     --font-emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;   /* color emoji first, so a reaction draws in color at its size */
-    --fw-body: 400; --fw-heading: 500; --fw-label: 500; --fw-label-text: 400; --fw-strong: 600;   /* --fw-label: a control's; --fw-label-text: the label and eyebrow roles' */
+    --fw-body: 400; --fw-heading: 500; --fw-label: 500; --fw-label-text: 400; --fw-strong: 600;   /* --fw-label: a control's; --fw-label-text: the label and eyebrow roles' (--fw-eyebrow, unset, gives the eyebrow its own) */
     --label-tracking: .08em;
     --label-case: uppercase;
 
@@ -724,9 +724,11 @@
   :is(.rail, .board, .tabs):focus-visible { outline-offset: calc(var(--line) * -2); }
   :where(.t-xl, .t-lg, .t-body, .t-sm, .t-xs, .prose :is(p, li, dt, dd, summary, blockquote, figcaption, caption), .prose blockquote > :is(footer, cite), .prose div:not([class], :has(> :is(p, div, ul, ol, dl, h1, h2, h3, h4, h5, h6, blockquote, pre, table, figure, hr, details, img, video, iframe)))) { text-wrap: pretty; }
   .t-label, .t-eyebrow, :where(.prose th) { font-weight: var(--fw-label-text); letter-spacing: var(--label-tracking); text-transform: var(--label-case); }
-  /* The eyebrow takes the label's case and spacing unless a product gives it its own (D102):
-     field labels in sentence case, a section's eyebrow in spaced capitals. */
-  .t-eyebrow { letter-spacing: var(--eyebrow-tracking, var(--label-tracking)); text-transform: var(--eyebrow-case, var(--label-case)); }
+  /* The eyebrow takes the label's case, spacing and weight unless a product gives it its own (D102,
+     D130): field labels in sentence case, a section's eyebrow in spaced capitals; a label in a
+     regular weight, an eyebrow in a strong one. Its ink is the text's round it unless --eyebrow-ink names a role. */
+  .t-eyebrow { letter-spacing: var(--eyebrow-tracking, var(--label-tracking)); text-transform: var(--eyebrow-case, var(--label-case)); font-weight: var(--fw-eyebrow, var(--fw-label-text)); }
+  :where(.t-eyebrow) { color: var(--eyebrow-ink, currentColor); }
   /* Marks inside running text never stretch its line. */
   :where(.t-h1, .t-h2, .t-h3, .t-h4, .t-h5, .t-h6, .t-xl, .t-lg, .t-body, .t-sm, .t-xs, .t-label, .t-eyebrow, p, .prose :is(li, dt, dd, summary, blockquote, figcaption, caption, th, td, h1, h2, h3, h4, h5, h6, div)) :where(code, .t-mono, b, strong, em, i, a, sub, sup, kbd, mark, small, cite, abbr, q, s, del, ins, u, var, samp, dfn, time) { line-height: 0; }
   .t-serif { font-family: var(--font-serif); font-weight: var(--fw-serif, 400); }
