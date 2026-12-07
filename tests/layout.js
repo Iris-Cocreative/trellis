@@ -2963,6 +2963,76 @@ const chromium = require('./chromium');
     }
     await page.evaluate(() => document.getElementById('ic-color').remove());
   }
+  // A select's open list (D134). Where the browser has the customizable select
+  // and the pointer hovers, the list is drawn as a float: an options card's
+  // ground, corner and padding, its rows a menu's rows, the chosen one lit, a
+  // disabled one faint; it opens under its box, on the screen, no wider than
+  // 24 cells or its box; a click on a row chooses it and Escape closes it. The
+  // closed box is the box it was: its height, its padding, its chevron. On a
+  // touch screen, and where the browser has no such select, the native list
+  // stays and nothing is restyled.
+  {
+    const opts = '<option>Regenerative Futures</option><option selected>Living Systems Lab</option><option>Valley Commons</option><option disabled>Closed circle</option><option>A very long name of a community that will not fit the box it is in at all, however wide</option>';
+    const before = await page.evaluate(async opts => {
+      const host = document.createElement('div'), u = Trellis.cell();
+      host.id = 'sel-test'; host.className = 'stack'; host.style.cssText = 'position:absolute;top:0;left:0;width:' + (u * 26) + 'px;padding:' + (u * 2) + 'px;background:var(--bg);z-index:2147483647';
+      host.innerHTML = `<div class="field"><label class="field-label t-label" for="sel-a">Community</label><select class="input" id="sel-a">${opts}</select></div><div class="field"><label class="field-label t-label" for="sel-b">Small</label><select class="input cc-sm" id="sel-b">${opts}</select></div><div class="field"><label class="field-label t-label" for="sel-c">Off</label><select class="input" id="sel-c" disabled>${opts}</select></div><div class="field"><label class="field-label t-label" for="sel-d">Many</label><select class="input" id="sel-d" multiple>${opts}</select></div><div class="float options-card" id="sel-ref"><button class="options-card-item" type="button"><span class="options-card-label">Row</span></button></div>`;
+      document.body.appendChild(host); await Trellis.settled();
+      const $ = id => document.getElementById(id), cs = e => getComputedStyle(e), a = $('sel-a'), fails = [];
+      const can = CSS.supports('appearance: base-select') && matchMedia('(hover: hover) and (pointer: fine)').matches;
+      const mode = cs(a).appearance;
+      if (can && mode !== 'base-select') fails.push(`select: the browser has the customizable select and a pointer that hovers, and the box is appearance: ${mode}`);
+      if (!can && mode !== 'none') fails.push(`select: with no customizable select, or on a touch screen, the box is appearance: ${mode}, not the native list's none`);
+      if (cs($('sel-d')).appearance === 'base-select') fails.push('select: a list of many choices took the dropdown\'s look');
+      // The closed box, in either mode.
+      for (const [id, h, pad] of [['sel-a', u * 3, u], ['sel-b', u * 2, u / 2]]) {
+        const e = $(id), b = e.getBoundingClientRect(), c = cs(e), touch = matchMedia('(pointer: coarse)').matches;
+        if (!touch && Math.abs(b.height - h) > .01) fails.push(`select: #${id} is ${b.height}px tall, not ${h}px`);
+        if (Math.abs(parseFloat(c.paddingLeft) + parseFloat(c.borderLeftWidth) - pad) > .5) fails.push(`select: #${id}'s words start ${parseFloat(c.paddingLeft) + parseFloat(c.borderLeftWidth)}px in, not ${pad}px`);
+        if (!/gradient/.test(c.backgroundImage)) fails.push(`select: #${id} lost its chevron`);
+        if (Math.abs(b.width - e.parentElement.getBoundingClientRect().width) > .01) fails.push(`select: #${id} is ${b.width}px wide, not its field's width`);
+      }
+      if (can && cs($('sel-c')).opacity !== '0.7') fails.push(`select: a disabled box has opacity ${cs($('sel-c')).opacity}, not the native box's .7`);
+      return { fails, can };
+    }, opts);
+    fails.push(...before.fails);
+    if (before.can) {
+      await page.locator('#sel-a').click();
+      await page.waitForFunction(() => document.getElementById('sel-a').matches(':open'), null, { timeout: 5000 }).catch(() => fails.push('select: a click did not open the list'));
+      await page.waitForTimeout(300);   // the list's own fade
+      await page.locator('#sel-a option').nth(2).hover();
+      fails.push(...await page.evaluate(() => {
+        const fails = [], u = Trellis.cell(), $ = id => document.getElementById(id), cs = (e, p) => getComputedStyle(e, p), a = $('sel-a'), A = a.getBoundingClientRect(), o = [...a.options], ref = cs($('sel-ref')), row = cs($('sel-ref').firstElementChild), pk = cs(a, '::picker(select)');
+        const alpha = c => { const m = c.match(/\/\s*([\d.]+)\)|rgba\([^)]*,\s*([\d.]+)\)/); return m ? parseFloat(m[1] || m[2]) : /transparent|rgba\(0, 0, 0, 0\)/.test(c) ? 0 : 1; };
+        if (pk.backgroundColor !== ref.backgroundColor) fails.push(`select: the list's ground is ${pk.backgroundColor}, an options card's is ${ref.backgroundColor}`);
+        if (pk.borderStartStartRadius !== ref.borderStartStartRadius) fails.push(`select: the list's corner is ${pk.borderStartStartRadius}, an options card's is ${ref.borderStartStartRadius}`);
+        if (pk.paddingTop !== ref.paddingTop) fails.push(`select: the list pads ${pk.paddingTop}, an options card ${ref.paddingTop}`);
+        const first = o[0].getBoundingClientRect(), chosen = cs(o[1]), hovered = cs(o[2]), off = cs(o[3]), rowBox = $('sel-ref').firstElementChild.getBoundingClientRect();
+        if (Math.abs(first.height - rowBox.height) > .5) fails.push(`select: a choice is ${first.height}px tall, a menu's row ${rowBox.height}px`);
+        if (cs(o[0]).borderStartStartRadius !== row.borderStartStartRadius) fails.push(`select: a choice's corner is ${cs(o[0]).borderStartStartRadius}, a menu row's ${row.borderStartStartRadius}`);
+        if (cs(o[0]).fontSize !== row.fontSize) fails.push(`select: a choice is ${cs(o[0]).fontSize} type, a menu's row ${row.fontSize}`);
+        if (cs(o[0]).paddingLeft !== row.paddingLeft) fails.push(`select: a choice's words start ${cs(o[0]).paddingLeft} in, a menu row's ${row.paddingLeft}`);
+        if (alpha(cs(o[0]).backgroundColor) !== 0) fails.push(`select: a choice at rest has a ground, ${cs(o[0]).backgroundColor}`);
+        if (!(alpha(chosen.backgroundColor) > 0)) fails.push('select: the chosen choice is not lit');
+        if (!(alpha(hovered.backgroundColor) > 0)) fails.push('select: a choice under the pointer is not lit');
+        if (off.color === chosen.color) fails.push('select: a disabled choice is not fainter');
+        if (first.top < A.bottom - .5) fails.push(`select: the list opens ${(A.bottom - first.top).toFixed(1)}px over its box`);
+        if (first.top - A.bottom > u) fails.push(`select: the list opens ${(first.top - A.bottom).toFixed(1)}px under its box, more than a cell`);
+        const widest = Math.max(...o.map(e => e.getBoundingClientRect().width));
+        if (widest > Math.max(A.width, u * 24) + .5) fails.push(`select: a choice is ${widest.toFixed(1)}px wide: the list is wider than its box and than 24 cells`);
+        if (o.some(e => { const b = e.getBoundingClientRect(); return b.left < 0 || b.right > innerWidth; })) fails.push('select: the list runs off the screen');
+        const last = o[4]; if (!(last.scrollWidth > last.clientWidth) || cs(last).textOverflow !== 'ellipsis') fails.push('select: a choice longer than the list is not cut with an ellipsis');
+        return fails;
+      }));
+      await page.locator('#sel-a option').nth(2).click();
+      fails.push(...await page.evaluate(() => { const a = document.getElementById('sel-a'), f = []; if (a.value !== 'Valley Commons') f.push(`select: a click on a choice left the value at ${a.value}`); if (a.matches(':open')) f.push('select: the list stayed open after a choice'); return f; }));
+      await page.locator('#sel-a').focus(); await page.keyboard.press('Enter');
+      const opened = await page.evaluate(() => document.getElementById('sel-a').matches(':open'));
+      await page.keyboard.press('Escape');
+      fails.push(...await page.evaluate(opened => { const a = document.getElementById('sel-a'), f = []; if (opened && a.matches(':open')) f.push('select: Escape did not close the list'); if (a.value !== 'Valley Commons') f.push('select: Escape changed the value'); return f; }, opened));
+    }
+    await page.evaluate(() => document.getElementById('sel-test').remove());
+  }
   // A scroller in a card, where scrollbars are classic (D133). Playwright hides
   // scrollbars, so this opens a Chromium of its own that shows them (wide only:
   // a touch screen's are overlays). settle.js marks the root; the scroller's
