@@ -3788,6 +3788,12 @@
   .modal:has(.modal-footer > .button.cc-sm:not([hidden])) { --modal-held-h: var(--size-control-sm); }
   .modal:has(.modal-footer > .button.cc-md:not([hidden])) { --modal-held-h: var(--size-control-md); }
   .modal:has(.modal-footer > .button.cc-lg:not([hidden])) { --modal-held-h: var(--size-control-xl); }
+  .modal.cc-tray:not(.cc-right, .cc-top, .cc-bottom) .modal-footer { justify-content: right; }
+  .modal.cc-tray.cc-right .modal-footer { justify-content: left; }
+  .modal.cc-tray:not(.cc-right, .cc-top, .cc-bottom):has(.modal-footer > .button:not([hidden])) { --modal-r-br: var(--modal-held); }
+  .modal.cc-tray.cc-right:has(.modal-footer > .button:not([hidden])) { --modal-r-bl: var(--modal-held); }
+  .modal.cc-tray.cc-top:has(.modal-footer > .button:not([hidden])):dir(ltr) { --modal-r-br: var(--modal-held); }
+  .modal.cc-tray.cc-top:has(.modal-footer > .button:not([hidden])):dir(rtl) { --modal-r-bl: var(--modal-held); }
   @media (width >= 48rem) {
     .modal:not(.cc-tray, .cc-sheet):has(.modal-footer > .button:not([hidden])):dir(ltr) { --modal-r-br: var(--modal-held); }
     .modal:not(.cc-tray, .cc-sheet):has(.modal-footer > .button:not([hidden])):dir(rtl) { --modal-r-bl: var(--modal-held); }

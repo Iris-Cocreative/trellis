@@ -3065,6 +3065,31 @@ const chromium = require('./chromium');
     }
     await page.evaluate(() => document.getElementById('sel-test').remove());
   }
+  // A tray holds its buttons at its free side (D135): a left tray's at its
+  // right, with that bottom corner the button's plus the padding; a right
+  // tray's at its left, whichever way the page is written; a top tray's at its
+  // end. The side that is flush to the screen stays square, and a bottom tray,
+  // which stands on the screen's edge, rounds no bottom corner.
+  fails.push(...await page.evaluate(async () => {
+    const fails = [], box = e => e.getBoundingClientRect(), px = v => parseFloat(v) || 0;
+    const mk = (cls, dir, btn = '', foot = true) => { const d = document.createElement('dialog'); d.className = 'modal ' + cls; d.dir = dir; d.setAttribute('data-trellis-stay', ''); d.innerHTML = `<div class="modal-inner"><div class="modal-header"><h2 class="t-h5">Title</h2></div><div class="modal-body"><p class="t-sm">Body</p></div>${foot ? `<div class="modal-footer"><button class="button ${btn}" type="button"><span class="button-label">Cancel</span></button><button class="button cc-primary ${btn}" type="button"><span class="button-label">Next</span></button></div>` : ''}</div>`; document.body.appendChild(d); return d; };
+    const read = async (name, d, corner) => {
+      d.showModal(); d.querySelector('.modal-inner').style.transition = 'none'; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const i = d.querySelector('.modal-inner'), cs = getComputedStyle(i), I = box(i), r = { tl: px(cs.borderTopLeftRadius), tr: px(cs.borderTopRightRadius), br: px(cs.borderBottomRightRadius), bl: px(cs.borderBottomLeftRadius) }, bs = [...d.querySelectorAll('.modal-footer .button:not([hidden])')];
+      const out = { r, I, bs: bs.map(b => ({ B: box(b), r: Math.min(px(getComputedStyle(b).borderBottomLeftRadius), box(b).height / 2) })) };
+      if (corner) {
+        const b = corner === 'br' ? out.bs.reduce((a, c) => a.B.right > c.B.right ? a : c) : out.bs.reduce((a, c) => a.B.left < c.B.left ? a : c), side = corner === 'br' ? I.right - b.B.right : b.B.left - I.left, under = I.bottom - b.B.bottom;
+        if (Math.abs(r[corner] - (b.r + side)) > .5 || Math.abs(r[corner] - (b.r + under)) > .5) fails.push(`modal corner: ${name}: its ${corner} corner is ${r[corner]}px, and the button there has a ${b.r}px corner ${side.toFixed(1)}px from the side and ${under.toFixed(1)}px from the bottom`);
+      }
+      d.close(); d.remove(); return out;
+    };
+    for (const [name, cls, dir, corner, flush] of [['a left tray', 'cc-tray', 'ltr', 'br', ['tl', 'bl']], ['a left tray, right to left', 'cc-tray', 'rtl', 'br', ['tl', 'bl']], ['a right tray', 'cc-tray cc-right', 'ltr', 'bl', ['tr', 'br']], ['a right tray, right to left', 'cc-tray cc-right', 'rtl', 'bl', ['tr', 'br']], ['a top tray', 'cc-tray cc-top', 'ltr', 'br', ['tl', 'tr']], ['a top tray, right to left', 'cc-tray cc-top', 'rtl', 'bl', ['tl', 'tr']], ['a bottom tray', 'cc-tray cc-bottom', 'ltr', null, ['bl', 'br']]]) {
+      const t = await read(name, mk(cls, dir), corner);
+      for (const f of flush) if (t.r[f]) fails.push(`tray corner: ${name}: its ${f} corner, on the screen's edge, is ${t.r[f]}px`);
+      if (corner && /left|right tray/.test(name)) { const far = corner === 'br' ? Math.min(...t.bs.map(b => b.B.left)) - t.I.left : t.I.right - Math.max(...t.bs.map(b => b.B.right)); if (far < px(getComputedStyle(document.documentElement).fontSize)) fails.push(`tray corner: ${name}: its buttons are not at its free side`); }
+    }
+    return fails;
+  }));
   // A scroller in a card, where scrollbars are classic (D133). Playwright hides
   // scrollbars, so this opens a Chromium of its own that shows them (wide only:
   // a touch screen's are overlays). settle.js marks the root; the scroller's
