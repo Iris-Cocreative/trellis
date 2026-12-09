@@ -136,3 +136,4 @@ A new choice gets the next number. A decision is not done until it is applied: t
 | [D123](D123.md) | Held geometry: a corner follows what it holds | 2026-12-04 | accepted |
 | [D124](D124.md) | Text rounds to whole cells only where it stacks | 2026-12-04 | accepted |
 | [D125](D125.md) | How light text is, is a knob | 2026-12-05 | accepted |
+| [D140](D140.md) | An svg is not held to its column's width | 2026-12-07 | accepted |
