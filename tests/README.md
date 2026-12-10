@@ -128,7 +128,9 @@ Budgets in `perf.js`, scaled ×4 in CI because a shared runner is slower: first 
 
 At 50 cards each root change is about a quarter of these: the cost follows the number of elements. A change inside one card is cheap everywhere. In WebKit a root variable given a value it has not had before costs over two seconds, where a value it has had (the theme and the unit alternate between two) costs a tenth of that; why is not yet known.
 
-Its budgets are what it measures today with a margin (Chromium: theme 550ms, unit 300ms, a variable 150ms; WebKit: 180ms, 270ms, 2,800ms; one card 8ms in both), scaled by `PERF_SCALE` as `perf.js`'s are. They are there so the cost cannot grow unseen, and each fix lowers them. The goal it prints and does not yet fail on: a root change under 25ms, and felt in under 200ms slowed four times.
+**Since D141** (type follows the screen), same PC, same day: Chromium theme 128–140ms, unit 29–31ms, a variable 22–25ms; slowed four times 1,253–1,344ms, 227–312ms, 118–168ms. WebKit does not move (theme 92–122ms, unit 128–189ms, a variable 1,165–1,323ms): its cost is the variables parts set on themselves.
+
+Its budgets are what it measures today with a margin (Chromium: theme 400ms, unit 80ms, a variable 60ms; WebKit: 180ms, 270ms, 2,800ms; one card 8ms in both), scaled by `PERF_SCALE` as `perf.js`'s are. They are there so the cost cannot grow unseen, and each fix lowers them. The goal it prints and does not yet fail on: a root change under 25ms, and felt in under 200ms slowed four times.
 
 ### Where that cost comes from
 
