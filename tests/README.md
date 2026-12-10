@@ -12,6 +12,7 @@ They run in CI on every push and pull request (`.github/workflows/test.yml`), in
 | `tailwind.js` | The same against Tailwind v4 itself (`experiments/tailwind/`, built by its `build.js` into a committed `dist/`), in seven orders, each compared with Trellis alone: with the `@layer` statement, Trellis first or Tailwind first or bundled for production, every Trellis box sits where it does without Tailwind, a margin utility beats the reset, a type role beats preflight, Trellis's names shared with Tailwind's theme keep Trellis's values, and `.list-item` and `.outline` stay Trellis's (the app's `@source not inline` line); without the statement or that line, the order breaks what the README says. Reports what the statement can't fix: the app's unlayered tokens, a layout in Tailwind's rem lengths, Trellis's `.grid` on a Tailwind `grid`. `LAYER=name=<address>` adds a product layer. |
 | `math.js` | `math.js` at the root says in arithmetic what `core.css` says in CSS. This checks that they agree across eight screens and all three layers: the fit's count, cell and gutter; the whole cell, frame and gutter on a wide screen; every type role's size from the live knobs; standing and hanging; and the specimen's ratio playground, whose sample boxes carry knobs of their own: every role at its wide end and at its narrow end, and the half step as the root of the ratio; from the browser alone, that no heading is smaller than body text (D89); and that the seeds the browser derives from an accent, the seven stages among them, are the ones `math.js` derives, for core's accent and four others (D90); a scope's roles, a pale stage's fill and ink among them, in both themes (D96, D107), the five roles of a product's own colors (D117), a night lifted over and under core's, and a text set stronger and softer than core's, by day and at night (D125). 2,303 checks. |
 | `perf.js` | The runtime under load: see below. |
+| `root.js` | What the whole page pays when something changes on the root (the theme, the unit, any variable): see below. |
 | `matrix.js` | Runs all of the browser tests across the list below. |
 | `package.js` | What an installed consumer gets. It runs `npm pack`, installs the tarball and a pinned esbuild into a clean project in a temporary folder, and from there: the tarball carries every export, both commands and the skill, and nothing of the repository's own; `settle.js`, `float.js` and `presets.js`, imported by their package paths, survive a minified, tree-shaken bundle and set their `window.Trellis` APIs in each engine (a control bundle with the old `sideEffects` list must lose two of them); `trellis-check` counts a raw length and a raw color and exits 1 over its budget; `trellis-product` accepts the template and a layer with a scope, and rejects a layer that sets a property, an unknown knob and an unreadable accent; every installed path, import and command the packaged docs name resolves. Needs npm and the network. Not in the matrix: CI runs it as its own step. |
 | `ready.js` | What they all wait on: the document, then the runtime, then `Trellis.settled()`. `networkidle` doesn't mean parsed. |
@@ -87,6 +88,7 @@ LAYER=mine=http://127.0.0.1:9000/styles/product.css node tests/matrix.js http://
 | Both | `layers.js` · `tailwind.js` · `layout.js` at 1440×900 and 393×852 touch · `math.js` |
 | `align.js` on the Tailwind spike | Chromium 1440×900 light, the statement · WebKit 393×852 touch dark, the production bundle |
 | WebKit | `perf.js`, last and alone |
+| Both | `root.js`, after it and alone |
 
 ## What a pass looked like
 
@@ -111,6 +113,21 @@ LAYER=mine=http://127.0.0.1:9000/styles/product.css node tests/matrix.js http://
 | Blocks off their lines, after each of those | 0 of 5,000 | 0 of 5,000 |
 
 Budgets in `perf.js`, scaled ×4 in CI because a shared runner is slower: first settle 1,500ms, one changed row 150ms and one 50ms frame, 1,000 added rows 1,000ms. Timings are budgets; being on the lines is not, and never scales.
+
+### A change on the root
+
+`root.js`: a page built for the purpose, 200 cards in a grid, each a heading, a line and two buttons (1,609 elements), with system fonts. It changes the theme, the unit (`--u-scale`) and a variable that nothing reads, on the root, and times the restyle and layout each one forces; in brackets, the time until the next frame is drawn and settled, which is what a reader feels after a click. One card's text changing is beside them, and the same page with no stylesheet is the floor. In Chromium it runs again with the processor slowed four times, as a mid-range phone. Median of 7, on the development PC, 2026-12-10, `main` at D140:
+
+| | Chromium | Chromium, slowed four times | WebKit | No stylesheet (Chromium, WebKit) |
+|---|---|---|---|---|
+| The theme | 375–427ms (419–497ms) | 3,585–3,995ms (3,883–4,200ms) | 122–145ms (217–276ms) | |
+| The unit | 191ms (233ms) | 1,822ms (1,935ms) | 170–221ms (399–509ms) | a font size: 9.5ms, 16–18ms |
+| A variable nothing reads | 99ms | 1,322ms | 2,207–2,363ms | 2.6ms, 9ms |
+| One card's text | 4.3ms (50ms) | 36ms (67ms) | 2ms (47ms) | 0.4ms, 1ms |
+
+At 50 cards each root change is about a quarter of these: the cost follows the number of elements. A change inside one card is cheap everywhere. In WebKit a root variable given a value it has not had before costs over two seconds, where a value it has had (the theme and the unit alternate between two) costs a tenth of that; why is not yet known.
+
+Its budgets are what it measures today with a margin (Chromium: theme 550ms, unit 300ms, a variable 150ms; WebKit: 180ms, 270ms, 2,800ms; one card 8ms in both), scaled by `PERF_SCALE` as `perf.js`'s are. They are there so the cost cannot grow unseen, and each fix lowers them. The goal it prints and does not yet fail on: a root change under 25ms, and felt in under 200ms slowed four times.
 
 ### Measuring on a busy machine
 

@@ -73,7 +73,10 @@ if (engines !== 'chromium') {
 }
 // perf.js times the runtime, so it runs last and alone: beside three other
 // browsers it measured the suite as much as the code.
+// root.js times a change on the root in each engine, and is as easily disturbed.
 const solo = engines !== 'chromium' ? [['perf.js', url, 'webkit']] : [];
+if (engines !== 'webkit') solo.push(['root.js', url, 'chromium']);
+if (engines !== 'chromium') solo.push(['root.js', url, 'webkit']);
 const total = jobs.length + solo.length;
 
 let next = 0, failed = 0, done = 0, running = 0;
