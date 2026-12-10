@@ -17,7 +17,7 @@ const pw = require(process.env.PLAYWRIGHT || 'playwright');
 const SCALE = Number(process.env.PERF_SCALE || 1);
 // Forced restyle and layout, in ms, median of RUNS, at 200 cards on the development PC.
 const BUDGET = {
-  chromium: { theme: 550, unit: 300, inert: 150, card: 8 },
+  chromium: { theme: 400, unit: 80, inert: 60, card: 8 },
   webkit: { theme: 180, unit: 270, inert: 2800, card: 8 },
 };
 const GOAL = { root: 25, frame: 200 };

@@ -688,7 +688,7 @@
     --t-slope: calc((var(--t-max) - var(--t-min)) / (var(--c-max) - var(--c-min)));
     --t-fs: clamp(
       calc(var(--t-min) * 1rem),
-      calc((var(--t-min) - var(--t-slope) * var(--c-min)) * 1rem + var(--t-slope) * 100cqi),
+      calc((var(--t-min) - var(--t-slope) * var(--c-min)) * 1rem + var(--t-slope) * var(--type-space, 100vw)),
       calc(var(--t-max) * 1rem));
     --t-line: calc(1em * var(--t-lh));
     font-size: var(--t-fs);
@@ -939,7 +939,10 @@
   .rail > * { scroll-snap-align: start; }
   .row { display: flex; flex-wrap: wrap; gap: var(--row-gap, var(--sp-2)); }
   .col { flex: 1 1 0; min-width: 0; }
-  .context { container-type: inline-size; }
+  /* A context is a space type answers to (D141): inside it a role is sized by
+     the nearest container, not by the screen. Everywhere else type follows the
+     screen, which costs a page far less when anything on the root changes. */
+  .context { container-type: inline-size; --type-space: 100cqi; }
 
   /* PROSE: the CMS layer. Content arrives from editors and markdown as bare
      tags with no classes; .prose maps each tag to its role and settles every

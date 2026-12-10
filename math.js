@@ -183,7 +183,8 @@
   }
 
   // A role's size in a space of a given width: a straight line between its two
-  // ends, held at each. The space is the container, not the window.
+  // ends, held at each. The space is the screen, or inside a .context the
+  // nearest container (D141).
   function typeSize(role, space, o, seed) {
     var t = (seed || SEED).type, k = (o && o.textScale) || 1, e = typeEnds(role, seed);
     var slope = (e[1] - e[0]) / (t.spaceWide - t.spaceNarrow);

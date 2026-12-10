@@ -71,7 +71,8 @@ const CASES = [
         { h1: pt('h1-max'), body: pt('body-max'), label: pt('label-max'), ratio: [K('rh-min'), K('rh-max')], spaceNarrow: pt('c-min'), spaceWide: pt('c-max') },
         { h1: pt('h1-min'), body: pt('body-min'), label: pt('label-min'), step: [K('rp-min'), K('rp-max')] }), { lineH1: K('lh-h1'), lineHeadingStep: K('lh-h-step'), lineBody: K('lh-body'),
         lineParagraphStep: K('lh-p-step'), lineLabel: K('lh-label'), afterH1: K('mb-h1'), afterHeadingStep: K('mb-h-step') }) };
-      const space = el => { let c = el.parentElement; while (c && getComputedStyle(c).containerType === 'normal') c = c.parentElement; const s = getComputedStyle(c); return c.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight); };
+      // A role's space is the screen, or inside a .context the nearest container (D141).
+      const space = el => { if (!el.closest('.context')) return window.innerWidth; let c = el.parentElement; while (c && getComputedStyle(c).containerType === 'normal') c = c.parentElement; const s = getComputedStyle(c); return c.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight); };
       // A heading is never smaller than body text (D89), read from the browser alone.
       const floored = (where, sizes) => Object.keys(sizes).filter(M.isHeading).forEach(role =>
         expect(sizes[role] >= sizes.body - .06, `floor: ${role} is ${sizes[role]}px ${where}, under body's ${sizes.body}px`));

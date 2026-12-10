@@ -675,6 +675,7 @@
   var SUP = ['', '', '²', '³', '⁴', '⁵'];
   function f(v, d) { return String(+v.toFixed(d == null ? 3 : d)); }
   function containerWidth(el) {
+    if (!el.closest('.context')) return window.innerWidth;   // type follows the screen unless a context asks (D141)
     var c = el.parentElement;
     while (c && getComputedStyle(c).containerType === 'normal') c = c.parentElement;
     if (!c) return window.innerWidth;
