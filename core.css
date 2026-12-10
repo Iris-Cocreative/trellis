@@ -456,6 +456,10 @@
        rows) reads the same share. */
     --shape-avatar-group: .25;
     --shape-avatar-space: .25;
+    /* Where a photo is held in a face (D140): the point of the picture that
+       stays in the box when cover cuts it. The middle unless a product's
+       pictures keep their subject elsewhere: 50% 0 holds each by its top. */
+    --avatar-focus: 50% 50%;
     /* Speech (D122): a bubble's own corner, its padding, and the faint grounds
        of others' messages and your own, as shares of the text and the accent
        over the surface. --chat-bubble-bg, --chat-own-bg, --chat-own-ink and
@@ -2383,13 +2387,14 @@
     --av-radius: 50%;
     --av-hue: 30;
     --av-initials: .38;   /* its initials' size, as a share of the face */
+    --av-focus: var(--avatar-focus);   /* where its photo is held (D140) */
     position: relative;
     display: inline-grid; place-items: center; flex: none;
     width: var(--av-size); height: var(--av-size);
     border-radius: var(--av-radius);
     background-color: color-mix(in oklab, var(--av-color) 26%, var(--surface));
-    background-size: cover; background-position: center;
-    object-fit: cover;
+    background-size: cover; background-position: var(--av-focus);
+    object-fit: cover; object-position: var(--av-focus);
     box-shadow:
       0 0 0 var(--av-gap) var(--surface),
       0 0 0 calc(var(--av-gap) + var(--av-ring)) var(--av-color),
@@ -2414,6 +2419,8 @@
      wins over the larger ones' ring. */
   .avatar.cc-space { --av-share: var(--shape-avatar-space); --av-radius: calc(var(--av-size) * var(--av-share)); --av-color: var(--accent); }
   .avatar.cc-plain { --av-gap: 0px; --av-ring: 0px; }
+  /* A face inside the avatar (with a presence dot) is held at the same point. */
+  .avatar > .media { --media-focus: var(--av-focus); }
   .avatar-dot {
     position: absolute;
     width: var(--sp-h); height: var(--sp-h);

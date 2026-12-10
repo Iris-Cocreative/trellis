@@ -150,3 +150,4 @@ A new choice gets the next number. A decision is not done until it is applied: t
 | [D137](D137.md) | Rows that share a surface hold their faces | 2026-12-06 | accepted |
 | [D138](D138.md) | Rows that open or close a card step out at that end | 2026-12-06 | accepted |
 | [D139](D139.md) | A member tile in a row centers its words on its face | 2026-12-06 | accepted |
+| [D140](D140.md) | Where a photo is held in a face is the product's | 2026-12-10 | accepted |
