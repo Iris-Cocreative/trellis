@@ -4,6 +4,9 @@ Semver, staying 0.x until two apps ship on the same version. A 0.x minor may bre
 
 ## Unreleased
 
+**Added**
+- **Where a photo is held in a face is a knob (D140).** `--avatar-focus`, the middle unless set: the point of the picture that cover keeps, for every `.avatar`. `50% 0` holds each by its top, for a product whose pictures are cut from taller cards with the face or the logo in the upper part. `--av-focus` on one avatar, or on a kind in the app's own CSS, sets it there; a `.media` inside an avatar follows. Nothing moves for a product that sets neither.
+
 **Breaking**
 - **Rows that open or close a card step out at that end (D138).** A `.list` that is a `.card`'s first part stood its first row's padding under the card's: a face three cells from the top and two from the side. It gives that padding back now, at the top as a card's first part and at the bottom as its last, so such a card is a cell shorter at that end. A grouped list and a list between other parts are as they were.
 - **A member tile in a row centers its words on its face (D139).** In `.member-tile.cc-row` the words hung from the top of the face however short they were; shorter than the face, they are centered on it now, as a list row's are. Taller words and a column tile are as they were.

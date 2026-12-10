@@ -823,6 +823,24 @@ const chromium = require('./chromium');
     host.remove();
     return fails;
   }));
+  // Where a photo is held in a face is a knob (D140): the middle unset; the
+  // product's point with --avatar-focus; one face's own with --av-focus.
+  fails.push(...await page.evaluate(async () => {
+    const fails = [], root = document.documentElement, host = document.createElement('div');
+    host.className = 'cluster'; host.style.cssText = 'position:absolute;top:0;left:0';
+    host.innerHTML = '<img class="avatar cc-lg" id="af-a" alt=""><img class="avatar cc-lg cc-space" id="af-b" alt="">';
+    document.body.appendChild(host);
+    const at = id => getComputedStyle(document.getElementById(id)).objectPosition;
+    const is = (when, id, want) => { if (at(id) !== want) fails.push(`avatar focus: ${when}, a photo is held at ${at(id)}, not ${want}`); };
+    is('unset', 'af-a', '50% 50%'); is('unset, a space', 'af-b', '50% 50%');
+    root.style.setProperty('--avatar-focus', '50% 0%');
+    is('with the knob at the top', 'af-a', '50% 0%'); is('with the knob at the top, a space', 'af-b', '50% 0%');
+    document.getElementById('af-b').style.setProperty('--av-focus', '50% 25%');
+    is('with one face\'s own', 'af-b', '50% 25%'); is('beside one face\'s own', 'af-a', '50% 0%');
+    root.style.removeProperty('--avatar-focus');
+    host.remove();
+    return fails;
+  }));
   // A square face's corner is a share of its size the product sets, for a
   // group and for a space apart (D136): a quarter each unset; set, the face,
   // the tag that holds it and the group of rows that holds it all follow.

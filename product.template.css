@@ -117,6 +117,7 @@
     --shape-float: var(--r-1);                           /* popovers and options cards */
     --shape-avatar-group: .25;                           /* a group's square face: its corner as a share of its size (.5 is a circle) */
     --shape-avatar-space: .25;                           /* a space's square face: its corner as a share of its size */
+    --avatar-focus: 50% 50%;                             /* where a photo is held in a face: the point cover keeps (50% 0 holds it by its top) */
     --density-card-pad: var(--sp-2);                     /* a card's padding, both ways */
     --density-card-pad-inline: var(--density-card-pad);  /* its sides, if they differ. Follows the padding */
     --density-card-pad-block: var(--density-card-pad);   /* its top and bottom, if they differ. Follows the padding */
