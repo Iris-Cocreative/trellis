@@ -13,6 +13,7 @@ They run in CI on every push and pull request (`.github/workflows/test.yml`), in
 | `math.js` | `math.js` at the root says in arithmetic what `core.css` says in CSS. This checks that they agree across eight screens and all three layers: the fit's count, cell and gutter; the whole cell, frame and gutter on a wide screen; every type role's size from the live knobs; standing and hanging; and the specimen's ratio playground, whose sample boxes carry knobs of their own: every role at its wide end and at its narrow end, and the half step as the root of the ratio; from the browser alone, that no heading is smaller than body text (D89); and that the seeds the browser derives from an accent, the seven stages among them, are the ones `math.js` derives, for core's accent and four others (D90); a scope's roles, a pale stage's fill and ink among them, in both themes (D96, D107), the five roles of a product's own colors (D117), a night lifted over and under core's, and a text set stronger and softer than core's, by day and at night (D125). 2,303 checks. |
 | `perf.js` | The runtime under load: see below. |
 | `root.js` | What the whole page pays when something changes on the root (the theme, the unit, any variable): see below. |
+| `bisect.js` | Not a test: times `root.js`'s page on variants of `core.css`, to find where the cost comes from. See below. |
 | `matrix.js` | Runs all of the browser tests across the list below. |
 | `package.js` | What an installed consumer gets. It runs `npm pack`, installs the tarball and a pinned esbuild into a clean project in a temporary folder, and from there: the tarball carries every export, both commands and the skill, and nothing of the repository's own; `settle.js`, `float.js` and `presets.js`, imported by their package paths, survive a minified, tree-shaken bundle and set their `window.Trellis` APIs in each engine (a control bundle with the old `sideEffects` list must lose two of them); `trellis-check` counts a raw length and a raw color and exits 1 over its budget; `trellis-product` accepts the template and a layer with a scope, and rejects a layer that sets a property, an unknown knob and an unreadable accent; every installed path, import and command the packaged docs name resolves. Needs npm and the network. Not in the matrix: CI runs it as its own step. |
 | `ready.js` | What they all wait on: the document, then the runtime, then `Trellis.settled()`. `networkidle` doesn't mean parsed. |
@@ -128,6 +129,30 @@ Budgets in `perf.js`, scaled ×4 in CI because a shared runner is slower: first 
 At 50 cards each root change is about a quarter of these: the cost follows the number of elements. A change inside one card is cheap everywhere. In WebKit a root variable given a value it has not had before costs over two seconds, where a value it has had (the theme and the unit alternate between two) costs a tenth of that; why is not yet known.
 
 Its budgets are what it measures today with a margin (Chromium: theme 550ms, unit 300ms, a variable 150ms; WebKit: 180ms, 270ms, 2,800ms; one card 8ms in both), scaled by `PERF_SCALE` as `perf.js`'s are. They are there so the cost cannot grow unseen, and each fix lowers them. The goal it prints and does not yet fail on: a root change under 25ms, and felt in under 200ms slowed four times.
+
+### Where that cost comes from
+
+`bisect.js` is a measuring tool, not a test: it writes variants of `core.css`, each with one part taken out or changed, and times `root.js`'s page on each (`node tests/bisect.js <url> [chromium|webkit] [variant,…]`). A variant draws wrongly; only its time is read. Timings move by a fifth from run to run on a working PC, so read the large differences only. Forced restyle and layout in ms, 200 cards, 2026-12-10, `main` at D140:
+
+| Variant | Chromium: theme, unit, a variable | WebKit: theme, unit, a variable |
+|---|---|---|
+| The whole file | 150–240, 91–112, 55–71 | 83–94, 115–138, 896–1,081 |
+| Tokens and theme only | 3.5, 3.2, 4.6 | |
+| Every `:has()` made to match nothing | 131–166, 87–132, 46–53 | 79, 104, 755 |
+| Type sized by the screen (`100cqi` as `100vw`) | 140–147, 24–28, 20–21 | 85, 123, 879 |
+| No type roles | 113–131, 19–23, 16–17 | 46, 57, 780 |
+| No custom properties set outside `:root` | 16–18, 26, 17–19 | 34–38, 77–83, 71–76 |
+| No custom properties set by a button | 57, 106, 60 | 63, 118, 932 |
+| No `light-dark()` | 55–60, 96–106, 54–55 | 59, 135, 294 |
+| No `round()` | 93–125, 53–56, 49–50 | 81, 524, 781 |
+
+What it says:
+
+- **In Chromium, the unit and any root variable cost what they do because type is sized in container units.** One declaration (`--t-fs`, with `100cqi`) is two thirds to three quarters of it. Reading `100cqi` once on a container's children and inheriting it as a registered length saved nothing: the cost is the unit, not how many elements use it.
+- **In Chromium, the theme costs what it does because parts work their colors out on themselves.** A button's own custom properties are most of it on this page; `light-dark()` is the same cost seen from the other side.
+- **In WebKit, any new value on the root costs about a second because every custom property a part sets on itself is worked out again**, and those holding `light-dark()` are two thirds of that.
+- **`:has()` is a small part.** Dropping every rule that holds a `:has()` looks like the largest saving (unit 11ms), but those rules share their selector lists with the type roles, so it drops the type roles too. With each `:has()` made to match nothing and the rules kept, the saving is under a third.
+- A change inside one card is cheap in every variant.
 
 ### Measuring on a busy machine
 

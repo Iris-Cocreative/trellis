@@ -33,6 +33,8 @@ const RUNS = Math.max(3, Number(process.env.PERF_RUNS || 7));
   const measure = async ({ styled, throttle }) => {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     page.on('pageerror', e => errors.push(String(e)));
+    // ROOT_CSS=<file> stands in for core.css: bisect.js times variants of it this way.
+    if (styled && process.env.ROOT_CSS) await page.route('**/core.css', r => r.fulfill({ contentType: 'text/css', body: require('fs').readFileSync(process.env.ROOT_CSS, 'utf8') }));
     await page.goto(new URL('tests/README.md', url).href);
     await page.setContent(`<!doctype html><html data-theme="light"><head>${styled ? `<link rel="stylesheet" href="${base}core.css">` : ''}</head>
       <body><main class="frame"><div class="grid" id="cards"></div></main></body></html>`, { waitUntil: 'load' });
@@ -84,6 +86,13 @@ const RUNS = Math.max(3, Number(process.env.PERF_RUNS || 7));
     return r;
   };
 
+  // ROOT_JSON=1 times the styled page alone and prints the numbers, for bisect.js.
+  if (process.env.ROOT_JSON) {
+    const r = await measure({ styled: true });
+    await Promise.race([browser.close(), new Promise(r => setTimeout(r, 5000))]);
+    console.log(JSON.stringify({ theme: r.theme.work, unit: r.unit.work, inert: r.inert.work, card: r.card.work, errors }));
+    process.exit(0);
+  }
   let plain, full, phone;
   try {
     plain = await measure({ styled: false });
