@@ -80,13 +80,13 @@
   <header>
     <p class="kicker">Trellis · a proposal, 2026-12-10</p>
     <h1>The shape of Trellis</h1>
-    <p class="lede measure">Work the hard math out once for each project and store the answers. Ship a lean core that reads them. Keep only two things live in the browser: the theme and the size of the cell.</p>
+    <p class="lede measure">We'd work out the type scale and the color roles once per project, with tools, and store the results as plain CSS values. The core in the page reads those values. Only the theme and the cell size change while the page is open.</p>
     <blockquote class="measure">Whatever we can compute once, and store, for a project we should do. The framework shouldn't have the whole Type Scale Generator, it should work with tools like that up front, then a leaner system uses them.<cite>James, 2026-12-10</cite></blockquote>
     <p class="measure quiet">This is a direction to react to, not a finished design. Green marks what stays live in the browser. Everything else happens before the page loads.</p>
   </header>
 
   <section>
-    <h2>Once per project, then a lean core</h2>
+    <h2>How the pieces fit</h2>
     <figure>
       <div class="draw">
         <svg viewBox="0 0 1000 420" role="img" aria-label="A project's choices pass through tools that run once and write a file of plain values. The core in the browser reads that file. Only the theme and the cell size change live.">
@@ -153,9 +153,9 @@
           <text class="q" x="390" y="396">The cell rescales lengths. Neither redoes the math.</text>
         </svg>
       </div>
-      <figcaption>A project's choices go through the tools once and come out as plain values. The page loads those values and the parts it uses. In the browser, only the theme and the cell size ever change.</figcaption>
+      <figcaption>The tools run again only when a project changes one of its choices. A page loads the stored values and only the parts it uses.</figcaption>
     </figure>
-    <p class="measure">Trellis is not a site builder. Clients will not turn knobs that restyle a site on the fly, so the browser has no reason to carry the machinery that derives a palette or a type scale. Today it does carry it, and every element pays for it whenever anything changes on the root.</p>
+    <p class="measure">Clients don't restyle their sites live, so the browser doesn't need the code that derives a palette or a type scale. Right now it carries that code and reruns it on every element whenever a root value changes. On a page of 200 cards, a theme switch takes 150–240 ms in Chromium.</p>
   </section>
 
   <section>
@@ -177,12 +177,12 @@
         </tbody>
       </table>
     </div>
-    <p class="measure quiet">The ratio playground, the palette derivation and the contrast rules keep living on the specimen and in the tools. They are how a project chooses its values, and they are helpful options, not mandates: a project may also write a value by hand.</p>
+    <p class="measure quiet">The ratio playground, palette derivation and contrast rules stay on the specimen and in the tools. A project uses them to pick its values, or writes a value by hand.</p>
   </section>
 
   <section>
-    <h2>Why this is worth doing: what was measured</h2>
-    <p class="measure">A page of 200 cards, timed when something changes on the root. The first row is already done. The others are what the measurements say the same move would buy.</p>
+    <h2>What we measured</h2>
+    <p class="measure">We timed a page of 200 cards after a change on the root. The first word in the Before column says what was changed: the cell unit, the theme, or any root value. The first two rows are shipped. The other two are what the measurements say the same change would save.</p>
     <div class="scroll">
       <table>
         <thead><tr><th>Change</th><th>Browser</th><th>Before</th><th>After</th><th>Status</th></tr></thead>
@@ -224,7 +224,7 @@
           <text class="t" x="706" y="70">The next product</text>
           <text class="s" x="706" y="96">Its values: whatever it needs</text>
           <text class="s" x="706" y="118">Starts with every shared part</text>
-          <text class="q" x="706" y="140">looks like itself</text>
+          <text class="q" x="706" y="140">its own palette and type</text>
 
           <rect class="box" x="20" y="236" width="960" height="92" rx="8"/>
           <text class="t" x="36" y="262">Shared parts: one structure and one behavior each</text>
@@ -243,10 +243,10 @@
           <text class="q" x="845" y="190">and here</text>
         </svg>
       </div>
-      <figcaption>Products stand on the same parts and differ in their values. Something invented for one product can become a shared part and reach the others without being rebuilt, in each one's own look.</figcaption>
+      <figcaption>Products stand on the same parts and differ in their values.</figcaption>
     </figure>
-    <p class="measure">The point is not that products look the same. The point is that an avatar, a calendar or a message is built one way, so an improvement made for one product carries to another running the same framework, however different it looks.</p>
-    <p class="measure">Trellis should take any visual customization. What it asks is that a change be made in a way that keeps the underlying logic intact and becomes a rule the whole product can use:</p>
+    <p class="measure">Holos and Collab OS look nothing alike, but they build an avatar, a calendar or a message the same way. A fix made in Holos reaches Collab OS without a rebuild, and shows up in Collab OS's look.</p>
+    <p class="measure">A product can look however it needs to. The rules are about where a change goes:</p>
     <ul class="measure">
       <li>A different look is a different value in the project's file, worked through the tools.</li>
       <li>A new variation is a named variant with its own variables, not one-off CSS on one screen.</li>
