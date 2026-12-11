@@ -38,6 +38,8 @@ const template = () => new Map(decl(stripComments(normalize(fs.readFileSync(path
 // Floors are WCAG AA: 4.5 for text, 3 for a control's color. The faint ink and
 // the borders are decoration and have none.
 const GROUNDS = ['bg', 'bg-raised', 'bg-raised-2', 'bg-raised-3'];
+// The stages (D107, D142), as many as core has.
+const STAGES = Object.keys(M.SEED.color.derive.stages);
 const FLOORS = [['text', 'bg', 4.5], ['text', 'bg-raised', 4.5], ['text', 'bg-sunken', 4.5],
   ['text-secondary', 'bg', 4.5], ['text-secondary', 'bg-raised', 4.5], ['text-secondary', 'bg-sunken', 4.5],
   ['text-tertiary', 'bg', 4.5], ['text-tertiary', 'bg-raised', 4.5],
@@ -49,7 +51,7 @@ const FLOORS = [['text', 'bg', 4.5], ['text', 'bg-raised', 4.5], ['text', 'bg-su
   ...['ok', 'warn', 'alert'].flatMap((k) => GROUNDS.map((g) => [k, g, 3])),
   // A stage's ink is for words and for a ring's line (D107): text, on the page and every raised
   // level, whatever color the product gave the stage. Its fill has no floor: it may be pale.
-  ...[1, 2, 3, 4, 5, 6, 7].flatMap((n) => GROUNDS.map((g) => [`stage-${n}-ink`, g, 4.5]))];
+  ...STAGES.flatMap((n) => GROUNDS.map((g) => [`stage-${n}-ink`, g, 4.5]))];
 const THEMES = ['light', 'dark'];
 // A product's own color (D117): a name of its own after --seed-own-, and not the name of another's role.
 const OWN = /^--seed-own-(?!.*-(?:ink|solid|tint)$)[a-z][a-z0-9-]*$/;
@@ -188,7 +190,7 @@ function contrast(label, seed, themes = THEMES, shares = stateShares()) {
     const { hover, press, selected } = shares, sh = { button: [hover, press, selected, selected + hover, selected + press], tag: [hover, press] };
     const filled = ![hover, press, selected].every(Number.isFinite) ? [] :[['accent', p['accent-ink'], 'button', 'a primary button'], ...['ok', 'alert'].map((k) => [k, M.ink(p[k], seed), 'button', `a ${k} button`]),
       ...ownOf(seed).map((k) => [k + '-solid', p[k + '-solid-ink'], 'button', `a button in --seed-${k}`]),
-      ...[...SOLIDS, 'text-tertiary', ...[1, 2, 3, 4, 5, 6, 7].map((n) => `stage-${n}`)].map((k) => [k, M.ink(p[k], seed), 'tag', `a solid --${k} tag`])];
+      ...[...SOLIDS, 'text-tertiary', ...STAGES.map((n) => `stage-${n}`)].map((k) => [k, M.ink(p[k], seed), 'tag', `a solid --${k} tag`])];
     for (const [k, ink, kind, what] of filled) for (const s of sh[kind]) {
       const r = M.contrast(ink, M.stateOver(p[k], ink, s, seed));
       if (!(r >= 4.5)) fails.push(`contrast: ${label} ${theme}: the label of ${what} with ${Math.round(s * 100)}% of the state layer is ${r.toFixed(2)}:1, under 4.5`);

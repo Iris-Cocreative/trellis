@@ -51,7 +51,7 @@
       derive: {
         below: 0.54, above: 0.61, kind: 0.85, turn: { person: 144, group: 288, event: 72, course: 216 }, topic: -0.045,
         status: 0.9, statusMin: 0.1, statusMax: 0.17, statuses: { ok: 152, warn: 70, alert: 30 },
-        stage: 0.85, stages: { 1: 45, 2: 90, 3: 135, 4: 180, 5: 225, 6: 270, 7: 315 },
+        stage: 0.85, stages: { 1: 40, 2: 80, 3: 120, 4: 160, 5: 200, 6: 240, 7: 280, 8: 320 },
         tint: 0.004, limit: [[0, 0.399], [30, 0.387], [45, 0.274], [60, 0.225], [90, 0.19], [120, 0.229], [135, 0.289], [150, 0.268], [165, 0.197], [195, 0.159], [225, 0.154], [255, 0.299], [270, 0.399], [360, 0.399]]
       },
       // Stages (D107): what follows from a stage's seed. Its ink is no lighter
@@ -303,16 +303,22 @@
   //             further than a derived seed is lifted, so a pale one stays put
   //   stageInk  the same hue where it reads as text: no lighter than ink[0] by
   //             day, no darker than ink[1] at night
+  // A stage may have a night of its own (D142): stage-n-night, drawn as given,
+  // as the accent's is. Pass it as night; its ink is worked out from it.
   // A seed made before there were stages has none of their numbers: core's stand in.
   function stageOf(seed) { return (seed || SEED).color.stage || SEED.color.stage; }
   function stagesOf(seed) { var d = (seed || SEED).color.derive; return d.stages ? d : SEED.color.derive; }
-  function stage(seedColor, theme, seed) {
+  function stage(seedColor, theme, seed, night) {
     var s = parseColor(seedColor), col = (seed || SEED).color;
+    if (theme === 'dark' && night) return parseColor(night);
     return theme === 'dark' ? shade(s, Math.max(s[0], Math.min(s[0] + col.lift, col.derive.above + col.lift))) : s;
   }
-  function stageInk(seedColor, theme, seed) {
+  // At night the ink is worked out from the stage's own night, if it has one, and from the seed if not.
+  function stageInk(seedColor, theme, seed, night) {
     var s = parseColor(seedColor), ends = stageOf(seed).ink;
-    return theme === 'dark' ? shade(s, Math.max(s[0], ends[1])) : shade(s, Math.min(s[0], ends[0]));
+    if (theme !== 'dark') return shade(s, Math.min(s[0], ends[0]));
+    if (night) s = parseColor(night);
+    return shade(s, Math.max(s[0], ends[1]));
   }
   // A product's own color (D117): a seed a layer names itself (--seed-own-gold).
   // Its fill, its ink and its tint are a stage's. A fill a label stands on is the
@@ -379,8 +385,8 @@
   //            chroma that fits there
   //   statuses their own hues, the accent's lightness, a share of its chroma
   //            held between two ends and under what sRGB holds at that hue
-  //   stages   stage-1 to stage-7, the steps of a process in order: each the
-  //            accent turned an eighth of the wheel further than the last (D107)
+  //   stages   stage-1 to stage-8, the steps of a process in order: each the
+  //            accent turned a ninth of the wheel further than the last (D107, D142)
   function derived(seed) {
     var col = (seed || SEED).color, d = col.derive, a = parseColor(col.seeds.accent), l = clear(a[0], seed), out = {}, k;
     out.neutral = [0.55, d.tint, a[2]];
@@ -449,7 +455,7 @@
     out.focus = out.accent;
     ['person', 'group', 'event', 'course', 'topic'].forEach(function (k) { out['kind-' + k] = hue(s[k], theme, seed); });
     ['ok', 'warn', 'alert'].forEach(function (k) { out[k] = hue(s[k], theme, seed); });
-    Object.keys(stagesOf(seed).stages).forEach(function (k) { out['stage-' + k] = stage(s['stage-' + k], theme, seed); out['stage-' + k + '-ink'] = stageInk(s['stage-' + k], theme, seed); });
+    Object.keys(stagesOf(seed).stages).forEach(function (k) { var n = s['stage-' + k + '-night']; out['stage-' + k] = stage(s['stage-' + k], theme, seed, n); out['stage-' + k + '-ink'] = stageInk(s['stage-' + k], theme, seed, n); });
     Object.keys(s).forEach(function (k) {
       if (k.indexOf('own-') !== 0) return;
       out[k] = stage(s[k], theme, seed);

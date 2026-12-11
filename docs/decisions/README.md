@@ -138,3 +138,4 @@ A new choice gets the next number. A decision is not done until it is applied: t
 | [D125](D125.md) | How light text is, is a knob | 2026-12-05 | accepted |
 | [D140](D140.md) | An svg is not held to its column's width | 2026-12-07 | accepted |
 | [D141](D141.md) | Type follows the screen, and its container only when asked | 2026-12-10 | accepted |
+| [D142](D142.md) | Stages: an eighth slot, and a night of each stage's own | 2026-12-10 | accepted |

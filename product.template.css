@@ -78,13 +78,22 @@
     --seed-ok: var(--derived-ok);                        /* success: its own hue, the accent's strength */
     --seed-warn: var(--derived-warn);                    /* caution: its own hue, the accent's strength */
     --seed-alert: var(--derived-alert);                  /* errors and counts: its own hue, the accent's strength */
-    --seed-stage-1: var(--derived-stage-1);              /* the first step of a process (an idea, a draft). Any color, a pale one too: its ink and its night are worked out. Follows the accent, turned an eighth of the wheel */
-    --seed-stage-2: var(--derived-stage-2);              /* the second step. Follows the accent, an eighth further, as do the rest */
+    --seed-stage-1: var(--derived-stage-1);              /* the first step of a process (an idea, a draft). Any color, a pale one too: its ink and its night are worked out. Follows the accent, turned a ninth of the wheel */
+    --seed-stage-2: var(--derived-stage-2);              /* the second step. Follows the accent, a ninth further, as do the rest */
     --seed-stage-3: var(--derived-stage-3);              /* the third step */
     --seed-stage-4: var(--derived-stage-4);              /* the fourth step */
     --seed-stage-5: var(--derived-stage-5);              /* the fifth step */
     --seed-stage-6: var(--derived-stage-6);              /* the sixth step */
-    --seed-stage-7: var(--derived-stage-7);              /* the seventh and last: what is closed or put away, if the process has that */
+    --seed-stage-7: var(--derived-stage-7);              /* the seventh step */
+    --seed-stage-8: var(--derived-stage-8);              /* the eighth and last. A process with fewer steps uses the first few; the last it uses can be what is closed or put away */
+    --seed-stage-1-night: var(--derived-stage-1-night);  /* the first step at night. Follows its seed, lifted by --color-lift; set a color for a night of its own (e.g. a warm gray by day, a pale peach at night). Its ink is worked out from it */
+    --seed-stage-2-night: var(--derived-stage-2-night);  /* the second step at night, as above */
+    --seed-stage-3-night: var(--derived-stage-3-night);  /* the third step at night */
+    --seed-stage-4-night: var(--derived-stage-4-night);  /* the fourth step at night */
+    --seed-stage-5-night: var(--derived-stage-5-night);  /* the fifth step at night */
+    --seed-stage-6-night: var(--derived-stage-6-night);  /* the sixth step at night */
+    --seed-stage-7-night: var(--derived-stage-7-night);  /* the seventh step at night */
+    --seed-stage-8-night: var(--derived-stage-8-night);  /* the eighth step at night */
     /* Colors of your own (D117), as many as you have, each by your own name after
        "--seed-own-", as in "--seed-own-gold: #c09642". A color, #rrggbb or
        oklch(l c h), of any lightness. An element uses one with class="u-seed" (or

@@ -1201,19 +1201,19 @@ const chromium = require('./chromium');
   }));
   await page.emulateMedia({ forcedColors: 'none' });
 
-  // Stages (D107): seven of them, each a dot in its fill, a ring in its ink and
+  // Stages (D107, D142): eight of them, each a dot in its fill, a ring in its ink and
   // a tag tinted from its fill; a product's own seed reaches all three.
   fails.push(...await page.evaluate(() => {
     const fails = [], host = document.createElement('div'), paint = document.createElement('i');
     host.setAttribute('data-product', 'stage-test');
-    host.innerHTML = [1, 2, 3, 4, 5, 6, 7].map(n => `<span class="dot cc-stage-${n}"></span><span class="dot cc-ring cc-stage-${n}"></span><span class="tag cc-stage-${n}"><span class="tag-label">n</span></span><span class="tag cc-solid cc-stage-${n}"><span class="tag-label">n</span></span>`).join('');
+    host.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map(n => `<span class="dot cc-stage-${n}"></span><span class="dot cc-ring cc-stage-${n}"></span><span class="tag cc-stage-${n}"><span class="tag-label">n</span></span><span class="tag cc-solid cc-stage-${n}"><span class="tag-label">n</span></span>`).join('');
     host.appendChild(paint); document.body.appendChild(host);
     const cs = e => getComputedStyle(e), role = v => { paint.style.color = `var(--${v})`; return cs(paint).color; };
     // One color can be written two ways (oklch from a role, oklab from a mix): compare what each paints.
     const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     const px = c => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); return [...ctx.getImageData(0, 0, 1, 1).data]; };
     const same = (a, b) => px(a).every((v, i) => Math.abs(v - px(b)[i]) <= 1);
-    const read = () => [1, 2, 3, 4, 5, 6, 7].map(n => { const [dot, ring, tag, solid] = [...host.children].slice((n - 1) * 4, n * 4); return { n, dot: cs(dot).backgroundColor, ring: cs(ring).borderTopColor, tag: cs(tag).backgroundColor, solid: cs(solid).backgroundColor, fill: role(`stage-${n}`), ink: role(`stage-${n}-ink`) }; });
+    const read = () => [1, 2, 3, 4, 5, 6, 7, 8].map(n => { const [dot, ring, tag, solid] = [...host.children].slice((n - 1) * 4, n * 4); return { n, dot: cs(dot).backgroundColor, ring: cs(ring).borderTopColor, tag: cs(tag).backgroundColor, solid: cs(solid).backgroundColor, fill: role(`stage-${n}`), ink: role(`stage-${n}-ink`) }; });
     let seen = read();
     seen.forEach(s => {
       if (!same(s.dot, s.fill)) fails.push(`stages: .dot.cc-stage-${s.n} is ${s.dot}, not the stage's fill ${s.fill}`);
@@ -1221,7 +1221,7 @@ const chromium = require('./chromium');
       if (!same(s.solid, s.fill)) fails.push(`stages: a solid tag at stage ${s.n} is ${s.solid}, not the stage's fill ${s.fill}`);
       if (same(s.tag, s.fill) || px(s.tag)[3] === 0 || px(s.tag)[3] === 255) fails.push(`stages: a tag at stage ${s.n} is ${s.tag}: it should be a tint of its fill`);
     });
-    if (new Set(seen.map(s => px(s.fill).join())).size !== 7) fails.push('stages: two stages have the same fill by default');
+    if (new Set(seen.map(s => px(s.fill).join())).size !== 8) fails.push('stages: two stages have the same fill by default');
     // A pale seed of the product's own: the dot takes it as it is, and the ring's line is darker (or, at night, no darker) so it reads.
     const was = seen[1];
     host.style.setProperty('--seed-stage-2', 'oklch(.887 .182 95.3)');
@@ -1230,6 +1230,13 @@ const chromium = require('./chromium');
     if (!same(now.dot, now.fill)) fails.push("stages: a pale stage's dot is not its fill");
     if (day && !(sum(now.ring) < sum(now.dot) - 60)) fails.push(`stages: by day a pale stage's ring (${now.ring}) should be its ink, well darker than its fill (${now.dot})`);
     if (!day && !same(now.ring, now.ink)) fails.push("stages: at night a pale stage's ring is not its ink");
+    // A night of its own (D142): by day nothing moves; at night the dot is that color, and the ring its ink.
+    const first = read()[0], peach = 'oklch(.86 .06 55)';
+    host.style.setProperty('--seed-stage-1-night', peach);
+    const lit = read()[0];
+    if (day && !same(lit.dot, first.dot)) fails.push('stages: --seed-stage-1-night moved the stage by day');
+    if (!day && !same(lit.dot, peach)) fails.push(`stages: at night --seed-stage-1-night is ${peach}, but the dot is ${lit.dot}`);
+    if (!day && !same(lit.ring, lit.ink)) fails.push("stages: at night a stage's ring is not the ink of its own night");
     host.remove();
     return fails;
   }));
@@ -2444,7 +2451,7 @@ const chromium = require('./chromium');
         // stage and the neutral, and a selected one.
         + `<div class="cluster" id="ctl-press">${b('primary', 'cc-primary')}${b('primary-on', 'cc-primary', 'aria-pressed="true"')}${b('alert-on', 'cc-alert', 'aria-pressed="true"')}${b('ok-on', 'cc-ok', 'aria-pressed="true"')}`
         + `${b('seeded', 'u-seed', 'style="--seed: var(--kind-event); --btn-bg: var(--seeded-solid); --btn-ink: var(--seeded-solid-ink); --btn-border: var(--seeded-solid)"')}`
-        + ['', 'cc-person', 'cc-group', 'cc-event', 'cc-course', 'cc-ok', 'cc-warn', 'cc-alert', 'cc-quiet', ...[1, 2, 3, 4, 5, 6, 7].map(n => 'cc-stage-' + n)].map(c => `<button class="tag cc-solid ${c}" type="button" data-k="solid${c ? '-' + c.slice(3) : ''}"><span class="tag-label">A</span></button>`).join('')
+        + ['', 'cc-person', 'cc-group', 'cc-event', 'cc-course', 'cc-ok', 'cc-warn', 'cc-alert', 'cc-quiet', ...[1, 2, 3, 4, 5, 6, 7, 8].map(n => 'cc-stage-' + n)].map(c => `<button class="tag cc-solid ${c}" type="button" data-k="solid${c ? '-' + c.slice(3) : ''}"><span class="tag-label">A</span></button>`).join('')
         + `<button class="tag cc-alert" type="button" aria-pressed="true" data-k="alert-tag-on"><span class="tag-label">A</span></button>`
         // And fills far from the flip, white or nearly, which keep their ink's state and must still show it.
         + `<div class="tabs cc-seg" role="tablist" aria-label="A"><button class="tab" role="tab" type="button" aria-selected="true" data-k="seg-on">A</button><button class="tab" role="tab" type="button" aria-selected="false">B</button></div>`

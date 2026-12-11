@@ -221,7 +221,7 @@ const { FLOORS } = require('../tools/product');
     const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
     const same = (a, b, t) => a.every((v, i) => Math.abs(v - b[i]) <= t);
     const ROLES = ['bg', 'bg-raised', 'bg-raised-2', 'bg-raised-3', 'bg-sunken', 'bg-hover', 'text', 'text-secondary', 'text-tertiary', 'text-faint', 'border', 'border-subtle', 'border-strong',
-      'accent', 'accent-ink', 'focus', 'kind-person', 'kind-group', 'kind-event', 'kind-course', 'kind-topic', 'ok', 'warn', 'alert', ...[1, 2, 3, 4, 5, 6, 7].flatMap(n => [`stage-${n}`, `stage-${n}-ink`, `stage-${n}-tint`])];
+      'accent', 'accent-ink', 'focus', 'kind-person', 'kind-group', 'kind-event', 'kind-course', 'kind-topic', 'ok', 'warn', 'alert', ...[1, 2, 3, 4, 5, 6, 7, 8].flatMap(n => [`stage-${n}`, `stage-${n}-ink`, `stage-${n}-tint`])];
     const read = host => {
       const probe = document.createElement('i'); probe.style.cssText = 'position: absolute; transition: none';
       host.appendChild(probe);

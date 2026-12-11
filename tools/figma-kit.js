@@ -171,5 +171,5 @@ function section(name) {
 }
 const variant = (s, props) => s.children.find((c) => c.name === Object.entries(props).map(([k, v]) => `${k}=${v}`).join(', '));
 const share = { rest: 0, hover: 0.06, press: 0.12, selected: 0.10 };
-const STAGES = [1, 2, 3, 4, 5, 6, 7];
+const STAGES = [1, 2, 3, 4, 5, 6, 7, 8];
 const label = (inst, key, v) => inst.setProperties({ [Object.keys(inst.componentProperties).find((k) => k.startsWith(key))]: v });

@@ -124,7 +124,8 @@ function build(tokens) {
   out.push('    /* Seeds: one color each, in its light-theme form. A product sets the accent. The others follow',
     '       from it, and a product may set any of them in its place (--seed-neutral, --seed-person, …,',
     '       --seed-ground and --seed-ink, the neutral for grounds and for text, and --seed-night, the ground at',
-    '       night; --seed-stage-1 to -' + STAGES.length + ', the steps of a process). None has a default. If a',
+    '       night; --seed-stage-1 to -' + STAGES.length + ', the steps of a process, each with a night of its own,',
+    '       --seed-stage-n-night, if it is another color at night, not a lighter one). None has a default. If a',
     '       product layer sets one, it carries into its scopes; if not, each scope works it out from its own',
     '       accent. Products set seeds here, never roles. */');
   for (const k of keys(col.seed)) line(`seed-${k}`, oklch(col.seed[k].$value));
@@ -173,7 +174,7 @@ function build(tokens) {
   out.push('', '    /* The seeds that follow from the accent. Each takes its lightness, kept clear of the ink flip so',
     '       its ink reads; a kind is the accent turned around the hue wheel, with no more chroma than sRGB',
     '       holds at its hue; a status keeps its own hue; the neutral is a trace of the accent\'s hue; a',
-    '       stage is the accent turned an eighth of the wheel further than the stage before it. */');
+    '       stage is the accent turned a ninth of the wheel further than the stage before it. */');
   line('derived-base', `oklch(from var(--seed-accent) ${clear('l')} c h)`, 'the accent, its lightness kept clear of the flip');
   line('derived-accent-night', 'oklch(from var(--seed-accent) calc(l + var(--color-lift)) c h)', 'the accent at night, unless a product gives it a night of its own (D98)');
   line('derived-neutral', `oklch(from var(--seed-accent) .55 ${short(dv('neutral-chroma'))} h)`);
@@ -224,14 +225,18 @@ function build(tokens) {
   // worked out from the seed's own lightness. Where the lightness moves, the
   // chroma moves with it (math.js: shade), toward black in step with the
   // lightness and toward white in step with what is left of it.
-  head('Stages: the steps of a process, in order. A fill (the seed, lifted in the dark no further than a derived seed is, so a pale one stays), an ink that reads as text in both themes, and a tint: the fill at a share');
+  // A stage may have a night of its own (D142), as the accent has (D98): --seed-stage-n-night,
+  // drawn as given, and its ink is worked out from it. Unset, the night is the seed lifted
+  // and the ink is worked out from the seed, as before, so nothing moves for a product that leaves it.
+  head('Stages: the steps of a process, in order. A fill (the seed, lifted in the dark no further than a derived seed is, so a pale one stays, or the stage\'s own night seed), an ink that reads as text in both themes, and a tint: the fill at a share');
   const SG = col.stage, inkDay = short(SG['ink-light'].$value), inkNight = short(SG['ink-dark'].$value);
   const up = to => `calc(c * min(1, (1 - ${to}) / max(1 - l, .001)))`;
   const lifted = `max(l, min(l + var(--color-lift), ${short(dv('clear-above'))} + var(--color-lift)))`;
   for (const k of STAGES) {
-    const sd = `var(--seed-stage-${k}, var(--derived-stage-${k}))`;
-    line(`stage-${k}`, `light-dark(${sd}, oklch(from ${sd} ${lifted} ${up(lifted)} h))`);
-    line(`stage-${k}-ink`, `light-dark(oklch(from ${sd} min(l, ${inkDay}) calc(c * min(1, ${inkDay} / max(l, .001))) h), oklch(from ${sd} max(l, ${inkNight}) ${up(`max(l, ${inkNight})`)} h))`);
+    const sd = `var(--seed-stage-${k}, var(--derived-stage-${k}))`, night = `var(--seed-stage-${k}-night, var(--derived-stage-${k}-night))`;
+    line(`derived-stage-${k}-night`, `oklch(from ${sd} ${lifted} ${up(lifted)} h)`);
+    line(`stage-${k}`, `light-dark(${sd}, ${night})`);
+    line(`stage-${k}-ink`, `light-dark(oklch(from ${sd} min(l, ${inkDay}) calc(c * min(1, ${inkDay} / max(l, .001))) h), oklch(from var(--seed-stage-${k}-night, ${sd}) max(l, ${inkNight}) ${up(`max(l, ${inkNight})`)} h))`);
     line(`stage-${k}-tint`, `color-mix(in oklab, var(--stage-${k}) ${n(SG.tint.$value * 100)}%, transparent)`);
   }
   head('Gradients: an interpolation space and stops. Add a direction or a shape: linear-gradient(to right var(--gradient-accent))');

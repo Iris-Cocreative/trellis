@@ -309,6 +309,18 @@ for (let h = 0; h < 360; h += 30) for (const l of [.35, .55, .75, .95]) lit(`an 
   check(scoped.some((f) => f.includes('[data-product="x"]') && /your own bubble/.test(f)) && !scoped.some((f) => /^contrast: p (light|dark)/.test(f)), "product.js: a scope's own wash must be held on the scope, and not on the root");
 }
 
+// A stage's own night (D142): a knob the product check accepts, an eighth stage too, and the
+// night's ink is worked out from the night seed, so even a dark one reads at night.
+{
+  const layer = (knobs) => `@layer trellis.product { :root[data-product="p"] { --seed-accent: oklch(.5 .12 30); ${knobs} } }`;
+  check(P.validate(layer('--seed-stage-1: oklch(.62 .012 70); --seed-stage-1-night: oklch(.86 .06 55); --seed-stage-8: oklch(.6 .1 200); --seed-stage-8-night: oklch(.3 .05 200);'), 'p').fails.length === 0, 'product.js: a stage with a night of its own, and an eighth stage, must pass');
+  const p = M.palette('dark', M.scope(M.SEED, { 'stage-1': [0.62, 0.012, 70], 'stage-1-night': [0.86, 0.06, 55] }));
+  check(p['stage-1'].join() === '0.86,0.06,55', `math.js: a stage's own night is drawn as given; it is ${p['stage-1']}`);
+  check(Math.abs(p['stage-1-ink'][2] - 55) < 1e-9 && p['stage-1-ink'][0] >= 0.86, "math.js: a stage's ink at night is worked out from its own night");
+  const day = M.palette('light', M.scope(M.SEED, { 'stage-1': [0.62, 0.012, 70], 'stage-1-night': [0.86, 0.06, 55] }));
+  check(day['stage-1'].join() === '0.62,0.012,70', "math.js: a stage's own night must not move it by day");
+}
+
 // A scope that is always dark says so in its selector, and only then is the day skipped (D114).
 {
   // A night scope's colors: a status, as a line, is under its floor by day and over it at night.
@@ -358,7 +370,7 @@ for (let h = 0; h < 360; h += 30) for (const l of [.35, .55, .75, .95]) lit(`an 
   check(!out, out ? `one seed: the ${out[0]} seed derived from oklch(${out.slice(1, 4).map(x => +x.toFixed(2)).join(' ')}) is outside sRGB: oklch(${out[4].map(x => +x.toFixed(3)).join(' ')})` : '');
   // core.css states the same rule: every seed but the accent is read as itself if set, and as its
   // derived token if not, and has no default, so one a layer leaves follows on every scope (D96).
-  for (const k of ['neutral', 'person', 'group', 'event', 'course', 'topic', 'ok', 'warn', 'alert', ...[1, 2, 3, 4, 5, 6, 7].map(n => 'stage-' + n)])
+  for (const k of ['neutral', 'person', 'group', 'event', 'course', 'topic', 'ok', 'warn', 'alert', ...[1, 2, 3, 4, 5, 6, 7, 8].map(n => 'stage-' + n)])
     check(!coreDefaults.has(`--seed-${k}`) && coreDefaults.has(`--derived-${k}`) && core.includes(`var(--seed-${k}, var(--derived-${k}))`),
       `core.css: --seed-${k} should have no default and be read as var(--seed-${k}, var(--derived-${k}))`);
   check(/:root, \[data-product\] \{[^}]*--accent:/.test(core), 'core.css: the roles must be worked out on :root and on every [data-product] scope');
