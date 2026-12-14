@@ -114,6 +114,9 @@ const VARIANTS = {
   'no container-type': dropDecl(/^container(-type)?\s*:/),
   'no @property': n => !(n.items && n.prelude.startsWith('@property')),
   'no custom properties set outside :root': (n, parents) => !(n.decl !== undefined && prop(n).startsWith('--') && !parents.some(p => isStyle(p) && /^(:root|html)\b/.test(p.prelude) && !/\s/.test(p.prelude.replace(/\[[^\]]*\]/g, '')))),
+  // The same, but the rules on the root and on scopes (the palette, the type values) are kept,
+  // so everything still changes color and size: only what parts set on themselves goes.
+  'no custom properties set by parts (root and scope rules kept)': (n, parents) => !(n.decl !== undefined && prop(n).startsWith('--') && !parents.some(p => isStyle(p) && /^(:root|\[data-product\])/.test(p.prelude.trim()))),
   'no text-wrap (pretty, balance)': dropDecl(/^text-wrap/),
   'type sized by the screen, not the container (cqi as vw)': mapDecl(d => d.replace(/100cqi/g, '100vw')),
   'type at one fixed size (no --t-fs)': mapDecl(d => (/^--t-fs\s*:/.test(d) ? '--t-fs: 1rem' : d)),

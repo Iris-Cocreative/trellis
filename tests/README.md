@@ -175,6 +175,25 @@ The second table, 2026-12-13 and -14, `main` since D141. `drop:<pattern>` in the
 
 The last row is why the first reading went wrong: without its colors a button has nothing to transition. Both fixes that follow are in core since D143: a control transitions its state's share (`--state-act` and `--state-on`), not its color, so a theme switch starts nothing; and the roles the palette rule derives are registered as colors, so each is worked out once. A part that changes `color-scheme` without being a scope now keeps the page's colors; a mood is a scope.
 
+A third table, WebKit only, 2026-12-14, `main` at D143 with the design review merged (D126 to D139, D144). Read the large differences only; a run moves by up to a third:
+
+| Variant | WebKit: theme, unit, a variable |
+|---|---|
+| The whole file | 105–132, 141–143, 427–491 |
+| No custom properties set by parts (the root's and scopes' rules kept, so everything still recolors and resizes) | 33, 84, 152 |
+| No custom properties set by a card | 78, 84, 166 |
+| No custom properties set by a button | 140, 145, 353 |
+| No custom properties set by a type role | 60, 121, 406 |
+| `drop:^--hold-` (what a button, a tag or a menu row holds) | 47, 145, 320 |
+| `drop:^--card-` | 71, 120, 334 |
+| `drop:^--surface` | 105, 102, 344 |
+| Any one smaller group (`--hold-h`, `--hold-in`, `--btn-draw`, `--text` on a card, …) | within the noise |
+| No transitions | 97, 102, 344 |
+| Every `:has()` blind | 90, 124, 443 |
+| No `@property` | 78, 162, 2,329 |
+
+What it says: what is left in WebKit is the custom properties parts set on themselves, all of them together and no one of them. On any change at the root, WebKit works out every element's custom properties again, so the cost follows how many each element declares, across the page. With none set by parts, a theme switch is 33ms and a change of the unit 84ms; that is about as low as this route goes, and the unit stays over the 25ms goal. "No reset layer" and "no `round()`" read as large savings and are not: the first takes out the line that orders the layers, the second the cell itself on the root, so the page is drawn some other way. Taking the registrations out (no `@property`) is five times slower: D143 holds.
+
 ### Measuring on a busy machine
 
 One run is a sample, not a reading. `perf.js` judges the median of `PERF_RUNS` runs (3 by default), each on a fresh page, and prints every run's first settle beside the median. `matrix.js` runs it last and alone: until 2026-11-19 it ran beside three other browser tests, so it partly timed the suite itself.
