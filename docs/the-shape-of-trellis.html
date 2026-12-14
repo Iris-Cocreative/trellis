@@ -189,12 +189,12 @@
         <tbody>
           <tr><td>Type follows the screen, not its container (D141)</td><td>Chromium</td><td class="num">unit ~190 ms</td><td class="num">29–31 ms</td><td>Shipped, measured</td></tr>
           <tr><td>The same, on a phone-speed processor</td><td>Chromium</td><td class="num">1.8–2.5 s</td><td class="num">227–312 ms</td><td>Shipped, measured</td></tr>
-          <tr><td>No color math on the parts themselves</td><td>Chromium</td><td class="num">theme 150–240 ms</td><td class="num">16–18 ms</td><td>Measured by removing it; not built</td></tr>
-          <tr><td>No color math on the parts themselves</td><td>WebKit</td><td class="num">any root value ~1,000 ms</td><td class="num">71–76 ms</td><td>Measured by removing it; not built</td></tr>
+          <tr><td>Controls stop starting a color transition when the theme changes</td><td>Chromium</td><td class="num">theme 100–190 ms</td><td class="num">13–17 ms</td><td>Measured by removing transitions; not built</td></tr>
+          <tr><td>The root's colors computed once (registered as colors)</td><td>WebKit</td><td class="num">any root value ~1,000 ms</td><td class="num">216–395 ms</td><td>Measured as an experiment; not built</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="measure quiet">The "not built" rows are an upper bound: they come from deleting the work, and the real change replaces it with stored values. Source: <code>tests/root.js</code> and <code>tests/bisect.js</code> in the repository, with the tables in <code>tests/README.md</code>.</p>
+    <p class="measure quiet">Corrected 2026-12-14. An earlier version of this table said the cost was color math done on each part. That was a misreading: the variant behind it also removed the rule that derives the palette. The two real causes are the rows above. Writing the colors as plain values without registering them did not help WebKit, so "stored values" has to mean values the browser computes once, or two plain sets. Source: <code>tests/root.js</code> and <code>tests/bisect.js</code>, with the tables in <code>tests/README.md</code>.</p>
   </section>
 
   <section>

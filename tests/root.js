@@ -39,6 +39,27 @@ const RUNS = Math.max(3, Number(process.env.PERF_RUNS || 7));
     await page.setContent(`<!doctype html><html data-theme="light"><head>${styled ? `<link rel="stylesheet" href="${base}core.css">` : ''}</head>
       <body><main class="frame"><div class="grid" id="cards"></div></main></body></html>`, { waitUntil: 'load' });
     if (styled) await page.addScriptTag({ url: base + 'settle.js' });
+    // ROOT_STORE=1 puts a plain value where each color the root works out from the seeds
+    // stands: light-dark(day, night), the two read from the browser. It is what a tool run
+    // once for a project would write, tried here to see what it would save (bisect.js).
+    if (styled && process.env.ROOT_STORE) await page.evaluate(() => {
+      const find = list => { for (const r of list) { if (r.selectorText && r.selectorText.replace(/\s+/g, ' ') === ':root, [data-product]') return r; if (r.cssRules) { const f = find(r.cssRules); if (f) return f; } } };
+      let rule; for (const s of document.styleSheets) { try { rule = rule || find(s.cssRules); } catch (e) {} }
+      const probe = document.createElement('i'); document.documentElement.appendChild(probe);
+      const read = (name, scheme, mark) => { probe.style.cssText = `color-scheme: ${scheme}; color: ${mark}; color: var(${name})`; return getComputedStyle(probe).color; };
+      const out = [];
+      for (const name of rule.style) {
+        if (!name.startsWith('--')) continue;
+        // A value that is not a color leaves the mark's color standing, whichever mark it is.
+        if (read(name, 'light', 'rgb(1, 2, 3)') === 'rgb(1, 2, 3)' && read(name, 'light', 'rgb(3, 2, 1)') === 'rgb(3, 2, 1)') continue;
+        out.push(`${name}: light-dark(${read(name, 'light', 'red')}, ${read(name, 'dark', 'red')});`);
+      }
+      probe.remove();
+      const style = document.createElement('style');
+      style.textContent = `@layer trellis.theme { :root, [data-product] { ${out.join(' ')} } }`;
+      document.head.appendChild(style);
+      window.__stored = out.length;
+    });
     if (throttle) {
       const cdp = await page.context().newCDPSession(page);
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: throttle });

@@ -5,6 +5,7 @@
 // Usage: node bisect.js <url> [chromium|webkit] [variant,variant…]
 //        with no list, every variant in VARIANTS below.
 //        has-each makes each different :has() blind alone (slow: one run each).
+//        drop:<pattern> takes out the custom properties whose names match, outside the root.
 // Needs Playwright (PLAYWRIGHT=module path), as root.js does. PERF_RUNS sets the
 // runs behind each median (5 here by default).
 const fs = require('fs'), os = require('os'), path = require('path');
@@ -119,11 +120,16 @@ const VARIANTS = {
   'no cq units anywhere': mapDecl(d => d.replace(/([\d.]+)cq[iwhb]/g, '$1vw')),
   'no line-height: 0 on marks in text': dropDecl(/^line-height\s*:\s*0$/),
   // Experiments: the same drawing, worked out another way.
+  'experiment: the root\'s colors stored as plain values, as a tool run once would write them': 'store',
+  'experiment: stored, and no transitions': 'store-no-transitions',
+  'experiment: the root\'s colors registered, so each is computed once where it is set': 'register-roles',
+  'experiment: the same, and no transitions': 'register-roles-no-transitions',
   'experiment: 100cqi read once by a container\'s children, inherited as a length': 'cq-once',
   'no custom properties set by a type role': (n, parents) => !(n.decl !== undefined && prop(n).startsWith('--') && parents.some(p => isStyle(p) && /\.t-|\.prose/.test(p.prelude))),
   'no custom properties set by a button': (n, parents) => !(n.decl !== undefined && prop(n).startsWith('--') && parents.some(p => isStyle(p) && /\.button|\.icon-button/.test(p.prelude))),
   'no custom properties set by a card': (n, parents) => !(n.decl !== undefined && prop(n).startsWith('--') && parents.some(p => isStyle(p) && /\.card/.test(p.prelude))),
   'no custom properties set by * or a bare element': (n, parents) => !(n.decl !== undefined && prop(n).startsWith('--') && parents.some(p => isStyle(p) && !/^(:root|html)\b/.test(p.prelude) && !/[.\[]/.test(p.prelude.replace(/\[data-(theme|product)[^\]]*\]/g, '')))),
+  'no transitions': dropDecl(/^transition/),
   'no light-dark()': dropDecl(/light-dark\(/),
 };
 
@@ -135,6 +141,28 @@ if (!url) { console.error('usage: node bisect.js <url> [chromium|webkit] [varian
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'trellis-bisect-'));
   const time = (name, keep) => {
     const file = path.join(dir, 'v.css');
+    // Every color the root's own rule works out from the seeds, registered as a color:
+    // the browser then computes it once, where it is set, and what is inside inherits the
+    // color and not the formula. (Unregistered, a custom property is its words: every
+    // element that reads one works the formula out again.)
+    const registered = () => {
+      const names = [];
+      walk(tree, (n, parents) => { if (n.decl !== undefined && prop(n).startsWith('--') && parents.some(p => isStyle(p) && /^:root\s*,\s*\[data-product\]$/.test(p.prelude)) && /^--[\w-]+\s*:\s*(light-dark|oklch|color-mix|var\(--seed)/.test(n.decl) && !names.includes(prop(n))) names.push(prop(n)); return true; });
+      return names.map(k => `@property ${k} { syntax: "<color>"; inherits: true; initial-value: transparent; }`).join('\n') + '\n';
+    };
+    // The root's colors as plain stored values: root.js reads each from the browser and
+    // writes light-dark(day, night) over the formula (ROOT_STORE).
+    if (keep === 'store' || keep === 'store-no-transitions') {
+      fs.writeFileSync(file, keep === 'store' ? css : print(walk(tree, dropDecl(/^transition/))));
+      const r = spawnSync(process.execPath, [path.join(__dirname, 'root.js'), url, engine], { env: { ...process.env, ROOT_CSS: file, ROOT_STORE: '1', ROOT_JSON: '1', PERF_RUNS: process.env.PERF_RUNS || '5' }, encoding: 'utf8' });
+      try { return { name, ...JSON.parse(r.stdout.trim().split('\n').pop()) }; } catch (e) { return { name, failed: (r.stdout + r.stderr).trim().slice(0, 200) }; }
+    }
+    if (keep === 'register-roles' || keep === 'register-roles-no-transitions') {
+      const body = keep === 'register-roles' ? css : print(walk(tree, dropDecl(/^transition/)));
+      fs.writeFileSync(path.join(dir, 'v.css'), registered() + body);
+      const r = spawnSync(process.execPath, [path.join(__dirname, 'root.js'), url, engine], { env: { ...process.env, ROOT_CSS: path.join(dir, 'v.css'), ROOT_JSON: '1', PERF_RUNS: process.env.PERF_RUNS || '5' }, encoding: 'utf8' });
+      try { return { name, ...JSON.parse(r.stdout.trim().split('\n').pop()) }; } catch (e) { return { name, failed: (r.stdout + r.stderr).trim().slice(0, 200) }; }
+    }
     const text = keep === 'cq-once'
       ? '@property --t-cq { syntax: "<length>"; inherits: true; initial-value: 0px; }\n' + css.replace('var(--t-slope) * 100cqi)', 'var(--t-slope) * var(--t-cq))')
         + '\n@layer trellis.base { :root { --t-cq: 100vw; } :where(.context, .prose, .card, .options-card, .modal-inner, .shell) > * { --t-cq: 100cqi; } }'
@@ -158,6 +186,14 @@ if (!url) { console.error('usage: node bisect.js <url> [chromium|webkit] [varian
   } else {
     const names = only ? only.split(',') : Object.keys(VARIANTS).filter(k => k !== 'full');
     for (const name of names) {
+      // drop:<pattern> takes out every custom property whose name the pattern matches,
+      // wherever it is set outside the root: drop:^--hold- , drop:^--btn-(bg|ink)
+      if (name.startsWith('drop:')) {
+        const re = new RegExp(name.slice(5));
+        const atRoot = parents => parents.some(p => isStyle(p) && /^(:root|html)\b/.test(p.prelude) && !/\s/.test(p.prelude.replace(/\[[^\]]*\]/g, '')));
+        console.log(row(time(name, (n, parents) => !(n.decl !== undefined && prop(n).startsWith('--') && re.test(prop(n)) && !atRoot(parents))), full));
+        continue;
+      }
       const key = Object.keys(VARIANTS).find(k => k === name || k.startsWith(name));
       if (!key) { console.log(`no variant named ${name}`); continue; }
       console.log(row(time(key, VARIANTS[key]), full));

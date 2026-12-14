@@ -151,10 +151,25 @@ Its budgets are what it measures today with a margin (Chromium: theme 400ms, uni
 What it says:
 
 - **In Chromium, the unit and any root variable cost what they do because type is sized in container units.** One declaration (`--t-fs`, with `100cqi`) is two thirds to three quarters of it. Reading `100cqi` once on a container's children and inheriting it as a registered length saved nothing: the cost is the unit, not how many elements use it.
-- **In Chromium, the theme costs what it does because parts work their colors out on themselves.** A button's own custom properties are most of it on this page; `light-dark()` is the same cost seen from the other side.
-- **In WebKit, any new value on the root costs about a second because every custom property a part sets on itself is worked out again**, and those holding `light-dark()` are two thirds of that.
+- **Corrected 2026-12-14: the next two findings replace what stood here.** This page said that parts work their colors out on themselves. That was a misreading of two rows above: "No custom properties set outside `:root`" also takes out the rule that derives the palette (its selector is `:root, [data-product]`), so with it nothing changes color at all. The second table below is what was measured to find the real causes.
+- **In Chromium, a theme switch costs what it does because every control starts a color transition.** With no `transition` declarations it is 13 to 17ms where it was 100 to 190. It is not the color math: with the root's colors stored as plain values and the transitions kept, it does not move.
+- **In WebKit, any new value on the root costs about a second because the root's colors are unregistered custom properties.** Each is a formula kept as words, and every element that reads one works it out again. Registered as colors (`@property` with `<color>`), so each is computed once where it is set, the second falls to 216 to 395ms. Stored as plain `light-dark(day, night)` values and left unregistered, it does not move: the saving is in the registering, not in a shorter formula.
 - **`:has()` is a small part.** Dropping every rule that holds a `:has()` looks like the largest saving (unit 11ms), but those rules share their selector lists with the type roles, so it drops the type roles too. With each `:has()` made to match nothing and the rules kept, the saving is under a third.
 - A change inside one card is cheap in every variant.
+
+The second table, 2026-12-13 and -14, `main` since D141. `drop:<pattern>` in the tool takes out custom properties by name; the three experiments keep the drawing and change how it is worked out:
+
+| Variant | Chromium: theme, unit, a variable | WebKit: theme, unit, a variable |
+|---|---|---|
+| The whole file | 103–192, 16–30, 12–23 | 46–122, 74–136, 777–1,073 |
+| No transitions | 13–16, 20–28, 16–21 | 28–56, 69–131, 934–1,093 |
+| Experiment: the root's colors registered as colors | 81–141, 17–30, 12–22 | 62–123, 75–134, 216–395 |
+| The same, and no transitions | 16, 23, 19 | 43, 69, 201 |
+| Experiment: the root's colors stored as plain `light-dark()` values | 216, 31, 24 | 60, 105, 1,353 |
+| The same, and no transitions | 17, 28, 20 | 55, 134, 1,182 |
+| A button's color properties taken out (`drop:^--btn-(bg\|ink\|border\|color\|tint\|on-media)`) | 17, 35, 11 | not run |
+
+The last row is why the first reading went wrong: without its colors a button has nothing to transition. Two things follow for core, neither built yet: a control should transition its state's share (`--state-act` and `--state-on` are registered percentages already), not its color, so a theme switch starts nothing; and the roles the root derives should be registered, or written by a tool as two plain sets, so each is worked out once. Registering changes one behavior to weigh first: a part that changes `color-scheme` without deriving the palette again would keep the root's colors.
 
 ### Measuring on a busy machine
 
