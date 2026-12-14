@@ -128,9 +128,11 @@ Budgets in `perf.js`, scaled ×4 in CI because a shared runner is slower: first 
 
 At 50 cards each root change is about a quarter of these: the cost follows the number of elements. A change inside one card is cheap everywhere. In WebKit a root variable given a value it has not had before costs over two seconds, where a value it has had (the theme and the unit alternate between two) costs a tenth of that; why is not yet known.
 
-**Since D141** (type follows the screen), same PC, same day: Chromium theme 128–140ms, unit 29–31ms, a variable 22–25ms; slowed four times 1,253–1,344ms, 227–312ms, 118–168ms. WebKit does not move (theme 92–122ms, unit 128–189ms, a variable 1,165–1,323ms): its cost is the variables parts set on themselves.
+**Since D141** (type follows the screen), same PC, same day: Chromium theme 128–140ms, unit 29–31ms, a variable 22–25ms; slowed four times 1,253–1,344ms, 227–312ms, 118–168ms. WebKit does not move (theme 92–122ms, unit 128–189ms, a variable 1,165–1,323ms): its cost is the variables parts set on themselves (corrected below: it is the root's colors).
 
-Its budgets are what it measures today with a margin (Chromium: theme 400ms, unit 80ms, a variable 60ms; WebKit: 180ms, 270ms, 2,800ms; one card 8ms in both), scaled by `PERF_SCALE` as `perf.js`'s are. They are there so the cost cannot grow unseen, and each fix lowers them. The goal it prints and does not yet fail on: a root change under 25ms, and felt in under 200ms slowed four times.
+**Since D143** (the roles are colors, a control fades its state), 2026-12-14, alternating with the build before it in the same browser: Chromium theme 15ms where it was 101–189, unit 20–23ms, a variable 19–20ms; WebKit theme 78–94ms, unit 98–106ms, a variable 276–433ms where it was 919–1,021. A theme switch on the specimen starts 11 transitions in Chromium where it started 499, all of them the specimen's own art.
+
+Its budgets are what it measures today with a margin (Chromium: theme 80ms, unit 80ms, a variable 60ms; WebKit: 180ms, 270ms, 1,000ms; one card 8ms in both), scaled by `PERF_SCALE` as `perf.js`'s are. They are there so the cost cannot grow unseen, and each fix lowers them. The goal it prints and does not yet fail on: a root change under 25ms, and felt in under 200ms slowed four times.
 
 ### Where that cost comes from
 
@@ -169,7 +171,7 @@ The second table, 2026-12-13 and -14, `main` since D141. `drop:<pattern>` in the
 | The same, and no transitions | 17, 28, 20 | 55, 134, 1,182 |
 | A button's color properties taken out (`drop:^--btn-(bg\|ink\|border\|color\|tint\|on-media)`) | 17, 35, 11 | not run |
 
-The last row is why the first reading went wrong: without its colors a button has nothing to transition. Two things follow for core, neither built yet: a control should transition its state's share (`--state-act` and `--state-on` are registered percentages already), not its color, so a theme switch starts nothing; and the roles the root derives should be registered, or written by a tool as two plain sets, so each is worked out once. Registering changes one behavior to weigh first: a part that changes `color-scheme` without deriving the palette again would keep the root's colors.
+The last row is why the first reading went wrong: without its colors a button has nothing to transition. Both fixes that follow are in core since D143: a control transitions its state's share (`--state-act` and `--state-on`), not its color, so a theme switch starts nothing; and the roles the palette rule derives are registered as colors, so each is worked out once. A part that changes `color-scheme` without being a scope now keeps the page's colors; a mood is a scope.
 
 ### Measuring on a busy machine
 

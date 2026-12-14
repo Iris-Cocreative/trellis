@@ -141,6 +141,7 @@ function build(tokens) {
   line('gradient-turn', n(col.gradient.turn.$value), 'degrees the accent gradient turns its hue');
   out.push('  }', '', '  /* Everything that follows from the seeds, on the root and again on every scope (D96), so a',
     '     scope that sets a seed recolors everything inside it. */', '  :root, [data-product] {');
+  const rolesFrom = out.length;
   // A seed as it is used: the one a layer set, or the one that follows.
   const F = k => (col.seed[k] ? `var(--seed-${k})` : `var(--seed-${k}, var(--derived-${k}))`);
   // The seeds that follow from the accent (D90), as math.js's derived() has them.
@@ -243,6 +244,15 @@ function build(tokens) {
   line('gradient-accent', 'in var(--gradient-space), var(--accent), oklch(from var(--accent) l c calc(h + var(--gradient-turn)))');
   line('gradient-surface', 'in var(--gradient-space), var(--bg-raised), var(--bg-sunken)');
   out.push('  }');
+  // Every role above is registered as a color (D143). The browser then works each one out
+  // once, where it is set (the root and every scope), and what is inside inherits the
+  // color, not the formula. Unregistered, a custom property is its words, and every
+  // element that read one worked the formula out again: in WebKit any change on the root
+  // cost about a second on a page of 1,600 elements (tests/root.js). The gradients are
+  // stops, not a color, and stay words.
+  const roles = out.slice(rolesFrom).map(l => (/^ {4}--([\w-]+):/.exec(l) || [])[1]).filter(k => k && !k.startsWith('gradient-'));
+  const registered = ['/* The roles, registered as colors (D143): each is worked out once where it is set, and inherited as a color. */']
+    .concat(roles.map(k => `@property --${k} { syntax: "<color>"; inherits: true; initial-value: transparent; }`));
   // A product's own colors (D117). A property's name can't be made from another,
   // so core can't give --seed-own-gold roles of its own name on the root. It gives
   // them where the color is used instead: any element that names a seed as its
@@ -271,7 +281,7 @@ function build(tokens) {
   }
   out.push('      --gradient-accent: in oklab, var(--accent), var(--accent);', '      --gradient-surface: in oklab, var(--bg-raised), var(--bg-sunken);', '    }',
     '    .u-seed, .tag.cc-seed, .dot.cc-seed { --seeded: var(--seed, var(--accent)); --seeded-ink: var(--text); --seeded-solid: var(--text); --seeded-solid-ink: var(--bg); }', '  }', '}');
-  return out.join('\n');
+  return registered.concat(out).join('\n');
 }
 
 function run(check) {

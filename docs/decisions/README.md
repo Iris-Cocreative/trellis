@@ -139,3 +139,4 @@ A new choice gets the next number. A decision is not done until it is applied: t
 | [D140](D140.md) | An svg is not held to its column's width | 2026-12-07 | accepted |
 | [D141](D141.md) | Type follows the screen, and its container only when asked | 2026-12-10 | accepted |
 | [D142](D142.md) | Stages: an eighth slot, and a night of each stage's own | 2026-12-10 | accepted |
+| [D143](D143.md) | The roles are colors, and a control fades its state, not its color | 2026-12-14 | accepted |

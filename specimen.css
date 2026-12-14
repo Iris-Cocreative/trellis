@@ -732,8 +732,9 @@
   }
   .schemes { --cols: 2; }
   @container page (width < 720px) { .schemes { --cols: 1; } }
-  .scheme.cc-light { color-scheme: light; color: var(--text); }
-  .scheme.cc-dark { color-scheme: dark; color: var(--text); }
+  /* Each scheme card is a scope with a mood ([data-product][data-theme], D96): its roles are worked out
+     again in its own theme. color-scheme alone would not do it: the roles are colors, worked out on the
+     root (D143). */
   .scheme .t-label { color: var(--text-tertiary); }
   /* The band in the other scheme: the scope paints it (core), from one edge of
      the frame to the other. */

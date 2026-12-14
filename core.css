@@ -79,7 +79,11 @@
 @property --card-own-inline { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --card-own-block { syntax: '<length>'; inherits: false; initial-value: 0px; }
 /* A control's state, as the share of its ink mixed into its fill. Registered
-   so a state belongs to one box: a hovered row doesn't hover the button in it. */
+   so a state belongs to one box: a hovered row doesn't hover the button in it.
+   A control fades its state, these shares, and never a color (D143): a theme
+   switch changes every color at once, and a color transition would start on
+   every control on the page. What changes color between states (a checked
+   box, a field's edge, a pressed outline) changes at once. */
 /* The presets' moving values: registered, so they animate (presets below). */
 @property --fade-start { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --fade-end { syntax: '<length>'; inherits: false; initial-value: 0px; }
@@ -130,6 +134,82 @@
    and web-only plumbing: the cell's rounding, lines, the frame, the fit.
    -------------------------------------------------------------------------- */
 /* tokens:start · generated from tokens.json by tools/build-tokens.js · do not edit by hand */
+/* The roles, registered as colors (D143): each is worked out once where it is set, and inherited as a color. */
+@property --derived-base { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-accent-night { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-neutral { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-person { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-group { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-event { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-course { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-topic { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-ok { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-warn { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-alert { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-1 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-2 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-3 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-4 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-5 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-6 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-7 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-8 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --bg { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --bg-raised { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --bg-raised-2 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --bg-raised-3 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --bg-sunken { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --bg-hover { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --text { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --text-secondary { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --text-tertiary { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --text-faint { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --border { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --border-subtle { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --border-strong { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --accent-ink { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --focus { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --kind-person { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --kind-group { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --kind-event { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --kind-course { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --kind-topic { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --ok { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --warn { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --alert { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-1-night { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-1 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-1-ink { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-1-tint { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-2-night { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-2 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-2-ink { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-2-tint { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-3-night { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-3 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-3-ink { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-3-tint { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-4-night { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-4 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-4-ink { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-4-tint { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-5-night { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-5 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-5-ink { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-5-tint { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-6-night { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-6 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-6-ink { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-6-tint { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-7-night { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-7 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-7-ink { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-7-tint { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-8-night { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-8 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-8-ink { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-8-tint { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @layer trellis.tokens {
   :root {
     /* The cell's target: 10pt up to a 500pt screen, rising to 12pt at 1000pt.
@@ -1133,7 +1213,7 @@
     cursor: pointer; font-weight: var(--fw-label);
     background: color-mix(in oklab, var(--text) var(--state-act), transparent);
     box-shadow: 0 0 0 var(--sp-h) color-mix(in oklab, var(--text) var(--state-act), transparent);
-    transition: background-color var(--dur-out) var(--ease-in), box-shadow var(--dur-out) var(--ease-in);
+    transition: --state-act var(--dur-out) var(--ease-in);
   }
   .prose :where(summary)::-webkit-details-marker { display: none; }
   .prose :where(summary):focus-visible { outline-offset: var(--sp-h); }
@@ -1803,7 +1883,7 @@
     letter-spacing: var(--btn-track);
     text-indent: var(--btn-track);   /* letter spacing follows the last letter too: the label starts as far in, so it stays centered */
     text-transform: var(--button-case);
-    transition: background var(--dur-out) var(--ease-in), border-color var(--dur-out) var(--ease-in);
+    transition: --state-act var(--dur-out) var(--ease-in), --state-on var(--dur-out) var(--ease-in);
   }
   .button.cc-primary { --btn-color: var(--accent); --btn-bg: var(--accent); --btn-border: var(--accent); --btn-ink: var(--accent-ink); }
   /* Kinds (D115): what a button does, in the status's color, under the names a
@@ -1910,7 +1990,7 @@
       radial-gradient(circle closest-side, var(--switch-thumb) calc(var(--switch-knob) / 2 - var(--line) / 2), transparent calc(var(--switch-knob) / 2 + var(--line) / 2))
         var(--switch-x) 50% / var(--switch-h) var(--switch-h) no-repeat,
       color-mix(in oklab, var(--text) var(--state-act), var(--switch-fill));
-    transition: background-position var(--dur-in) var(--ease-spring), background-color var(--dur-out) var(--ease-in);
+    transition: background-position var(--dur-in) var(--ease-spring), --state-act var(--dur-out) var(--ease-in);
   }
   .switch:is([aria-checked="true"], :has(> input:checked)) { --switch-x: 100%; --switch-fill: var(--switch-on); --switch-thumb: var(--choice-ink); }
   .switch[aria-checked="mixed"] { --switch-x: 50%; }
@@ -1981,7 +2061,7 @@
     background: color-mix(in oklab, var(--text) var(--state-act), var(--choice-fill));
     color: var(--choice-ink);
     cursor: inherit;
-    transition: background-color var(--dur-out) var(--ease-in), border-color var(--dur-out) var(--ease-in);
+    transition: --state-act var(--dur-out) var(--ease-in);
   }
   .choice > input:is([type="checkbox"], [type="radio"])::before {
     content: "";
@@ -2096,7 +2176,6 @@
     border-start-start-radius: var(--card-r-ss, 0px); border-start-end-radius: var(--card-r-se, 0px); border-end-start-radius: var(--card-r-es, 0px); border-end-end-radius: var(--card-r-ee, 0px);
     background: var(--card-choice-ground);
     box-shadow: var(--card-choice-shadow);
-    transition: background-color var(--dur-out) var(--ease-in);
   }
   .card-choice:where(:has(> input:is(:checked, [type="checkbox"]:indeterminate))) { --card-choice-line: calc(var(--line) * 2); --card-choice-draw: var(--card-choice-edge); }
   .card-choice:where(:has(> input:checked:not([type="checkbox"]:indeterminate))) { --card-choice-ground: var(--card-choice-fill); --card-choice-shadow: var(--card-choice-glow); }
@@ -2851,7 +2930,6 @@
     background-color: var(--input-bg);
     color: var(--input-ink);
     font-size: var(--input-fs);
-    transition: border-color var(--dur-out) var(--ease-in), background-color var(--dur-out) var(--ease-in);
   }
   .input::placeholder { color: var(--text-tertiary); opacity: 1; }
   @media (hover: hover) { .input:hover:not(:disabled, [aria-invalid="true"]) { --input-border: var(--border-strong); } }   /* an invalid edge stays the alert */
@@ -3004,7 +3082,6 @@
     background: var(--bg-raised);
     box-shadow: inset 0 0 0 var(--line) var(--composer-edge);   /* an inset shadow, which takes no layout space; a border would snap to device pixels */
     cursor: text;
-    transition: box-shadow var(--dur-out) var(--ease-in);
   }
   @media (hover: hover) { .composer:hover { --composer-edge: var(--border-strong); } }
   .composer:has(> .composer-input:focus-visible) { outline: calc(var(--line) * 2) solid var(--focus); outline-offset: var(--line); }
@@ -3788,7 +3865,7 @@
   .u-state {
     cursor: pointer;
     background-color: color-mix(in oklab, var(--state-tone) calc(var(--state-on) + var(--state-act)), var(--state-fill, transparent));
-    transition: background-color var(--dur-out) var(--ease-in);
+    transition: --state-act var(--dur-out) var(--ease-in), --state-on var(--dur-out) var(--ease-in);
   }
   /* Half and quarter gaps are for clusters only. Between stacked blocks, space
      is whole cells (rule 6), so these don't reach a stack. */
