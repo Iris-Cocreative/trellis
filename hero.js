@@ -127,9 +127,15 @@
 
   // ---- The thread -------------------------------------------------------------
   // Two cells part the cards, so a cell line runs down the middle of every
-  // channel between them, and another a cell outside the row. The thread keeps
-  // to those lines: up one channel, over a card, down the next, under the next
-  // card, turning each corner on a radius of two cells. It draws, then fades.
+  // channel between them, and another a cell outside them. The thread keeps
+  // to those lines, turning each corner on a radius of two cells. It always
+  // sets off from the bottom left corner going up and ends in the top right
+  // corner arriving up, so it reads the same turned end over end:
+  //   one row: up a channel, over a card, down the next, under the next card;
+  //   a grid: the same, over and under each column of cards;
+  //   one column: up the left of a card, across the channel above it, up the
+  //   right of the next, and back, a zigzag up the stack.
+  // It draws, then fades.
   var thread = document.getElementById('seed-thread'), pts = [], len = 0;
   function buildThread() {
     var u = G.u, R = 2 * u, cr = thread.getBoundingClientRect();
@@ -138,13 +144,13 @@
       return { l: r.left - cr.left, t: r.top - cr.top, r: r.right - cr.left, b: r.bottom - cr.top };
     });
     pts = []; len = 0;
-    // The thread needs a cell either side of the cards: three cells of canvas.
-    if (!cards.length || cards[0].l < 2 * u - 1) return;
-    var rows = [];
-    cards.forEach(function (c) {
-      var row = rows.filter(function (r) { return Math.abs(r[0].t - c.t) < 2; })[0];
-      if (row) row.push(c); else rows.push([c]);
-    });
+    // The thread runs a cell outside the cards where the gutter has the room,
+    // and halfway to the canvas's edge where it has less (cards set out into
+    // the gutter leave it a cell).
+    if (!cards.length) return;
+    var room = Math.min.apply(null, cards.map(function (c) { return c.l; }));
+    if (room < 8) return;
+    var out = Math.min(u, room / 2);
     function push(x, y, gap) {
       var last = pts[pts.length - 1];
       if (last && !gap) len += Math.hypot(x - last.x, y - last.y);
@@ -158,28 +164,52 @@
       var n = Math.max(6, Math.ceil(Math.abs(a1 - a0) * R / 3));
       for (var i = 1; i <= n; i++) { var a = a0 + (a1 - a0) * i / n; push(cx + Math.cos(a) * R, cy + Math.sin(a) * R); }
     }
-    rows.forEach(function (row) {
-      row.sort(function (a, b) { return a.l - b.l; });
-      var T = Math.min.apply(null, row.map(function (c) { return c.t; })) - u;
-      var B = Math.max.apply(null, row.map(function (c) { return c.b; })) + u;
-      var xs = [row[0].l - u];
-      for (var i = 1; i < row.length; i++) xs.push((row[i - 1].r + row[i].l) / 2);
-      xs.push(row[row.length - 1].r + u);
-      push(xs[0], B, true);
-      var up = true;
-      for (var j = 0; j < row.length; j++) {
-        var x0 = xs[j], x1 = xs[j + 1];
-        if (up) {                                     // up the channel, over the card, into the next channel
-          line(x0, T + R); arc(x0 + R, T + R, Math.PI, Math.PI * 1.5);
-          line(x1 - R, T); arc(x1 - R, T + R, Math.PI * 1.5, TAU);
-        } else {                                      // down the channel, under the card
-          line(x0, B - R); arc(x0 + R, B - R, Math.PI, Math.PI * .5);
-          line(x1 - R, B); arc(x1 - R, B - R, Math.PI * .5, 0);
-        }
-        up = !up;
-      }
-      line(xs[row.length], up ? T : B);
+    // Columns: cards that share a left edge, as one box from the top card to the bottom.
+    var cols = [];
+    cards.forEach(function (c) {
+      var col = cols.filter(function (k) { return Math.abs(k.l - c.l) < 2; })[0];
+      if (col) { col.t = Math.min(col.t, c.t); col.b = Math.max(col.b, c.b); col.r = Math.max(col.r, c.r); col.n++; }
+      else cols.push({ l: c.l, r: c.r, t: c.t, b: c.b, n: 1 });
     });
+    cols.sort(function (a, b) { return a.l - b.l; });
+
+    if (cols.length === 1) {                          // one column: zigzag up the stack
+      var stack = cards.slice().sort(function (a, b) { return b.t - a.t; });   // bottom card first
+      var xL = cols[0].l - out, xR = cols[0].r + out;
+      var ys = [stack[0].b + u];
+      for (var k = 1; k < stack.length; k++) ys.push((stack[k - 1].t + stack[k].b) / 2);
+      ys.push(stack[stack.length - 1].t - u);
+      push(xL, ys[0], true);
+      for (k = 0; k < stack.length; k++) {
+        var left = k % 2 === 0, x = left ? xL : xR, g = ys[k + 1];
+        if (k === stack.length - 1) { line(x, g); break; }
+        line(x, g + R);
+        if (left) { arc(xL + R, g + R, Math.PI, Math.PI * 1.5); line(xR - R, g); arc(xR - R, g - R, Math.PI * .5, 0); }
+        else { arc(xR - R, g + R, TAU, Math.PI * 1.5); line(xL + R, g); arc(xL + R, g - R, Math.PI * .5, Math.PI); }
+      }
+      return;
+    }
+
+    // One row of cards, or columns of them: over one, under the next.
+    var T = Math.min.apply(null, cols.map(function (c) { return c.t; })) - u;
+    var B = Math.max.apply(null, cols.map(function (c) { return c.b; })) + u;
+    var xs = [cols[0].l - out];
+    for (var i = 1; i < cols.length; i++) xs.push((cols[i - 1].r + cols[i].l) / 2);
+    xs.push(cols[cols.length - 1].r + out);
+    push(xs[0], B, true);
+    var up = true;
+    for (var j = 0; j < cols.length; j++) {
+      var x0 = xs[j], x1 = xs[j + 1];
+      if (up) {                                       // up the channel, over the card, into the next channel
+        line(x0, T + R); arc(x0 + R, T + R, Math.PI, Math.PI * 1.5);
+        line(x1 - R, T); arc(x1 - R, T + R, Math.PI * 1.5, TAU);
+      } else {                                        // down the channel, under the card
+        line(x0, B - R); arc(x0 + R, B - R, Math.PI, Math.PI * .5);
+        line(x1 - R, B); arc(x1 - R, B - R, Math.PI * .5, 0);
+      }
+      up = !up;
+    }
+    line(xs[cols.length], up ? T : B);                 // an even count ends up the last channel, in the top right corner
   }
   function drawThread(t) {
     if (!thread) return;

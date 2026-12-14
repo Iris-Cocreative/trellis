@@ -19,7 +19,9 @@
      · band 12 (cells, the width vines keep to at an edge) · count (vines)
      · reach .9 (of the height) · density 1 (branching) · curl 1 (sway)
      · leaves 1 · blooms 1 · speed 8 (cells a second) · lattice 'full' |
-     'rails' | 'none' · colors { stem, leaf, bloom, lattice, rail, bg }: token names */
+     'rails' | 'none' · colors { stem, leaf, bloom, lattice, rail, bg }: token names
+     · narrow { below (cells wide), ...any option above }: what changes where
+     the canvas is narrower than that, e.g. fewer, simpler vines on a phone */
 (function () {
   'use strict';
   if (typeof window === 'undefined' || window.TrellisVines) return;
@@ -41,8 +43,15 @@
     if (o.edge === 'right') mLo = Math.max(0, mHi - Math.round(o.band / 2));
     if (o.edge === 'left') mHi = Math.min(mHi, Math.round(o.band / 2));
     var edged = o.edge === 'left' || o.edge === 'right', used = {};
-    if (!edged) { mLo = 1; mHi -= 1; }                                    // keep stems off a free canvas's sides
-    var count = o.count || Math.max(edged ? 2 : 1, Math.round((mHi - mLo) / 9));
+    // Keep stems off every side the canvas ends on: two lattice columns (four
+    // cells) hold a leaf, a tendril and a bloom, so nothing is cut by the edge.
+    // Only the side an edged canvas bleeds off may take a stem to its line.
+    if (o.edge !== 'left') mLo = Math.max(mLo, 2);
+    if (o.edge !== 'right') mHi -= 2;
+    if (mHi < mLo) return { stems: stems, decor: decor, rails: rails, v: v, tEnd: 0 };
+    // A narrow canvas holds fewer vines: one to every three lattice columns at most.
+    var fits = Math.max(1, Math.round((mHi - mLo) / 3));
+    var count = Math.min(o.count || Math.round((mHi - mLo) / 9), fits) || 1;
     var free = function (m, n) { return m >= mLo && m <= mHi && !used[m + ',' + n]; };
 
     function grow(m, n, dir, maxSteps, gen, birth, w0, ceil) {
@@ -176,7 +185,9 @@
       var bw = Math.round(W * dpr), bh = Math.round(H * dpr);
       if (canvas.width !== bw) canvas.width = bw;
       if (canvas.height !== bh) canvas.height = bh;
-      plot = W > 0 && H > 0 && u > 0 ? plan(W, H, u, o) : null;
+      var at = o;                              // a narrow canvas takes the narrow options over the rest
+      if (o.narrow && W < (o.narrow.below || 0) * u) at = Object.assign({}, o, o.narrow);
+      plot = W > 0 && H > 0 && u > 0 ? plan(W, H, u, at) : null;
       colors(); paintLattice();
     }
     function paintLattice() {                  // the laths, drawn once: 1 line wide, fading from the edge

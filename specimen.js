@@ -966,7 +966,7 @@
 
   // ---- Vines on the trellis (experiments/vines.js) -------------------------
   var vines = document.getElementById('hero-vines');
-  if (vines && window.TrellisVines) TrellisVines.mount(vines, { seed: 7, edge: 'right', band: 30, count: 5 });
+  if (vines && window.TrellisVines) TrellisVines.mount(vines, { seed: 7, edge: 'right', band: 30, count: 5, narrow: { below: 20, count: 3, density: .6, blooms: .8 } });
 
   // ---- The frame draws itself ---------------------------------------------
   // On arrival, the frame's own space is drawn as the cells it is made of:

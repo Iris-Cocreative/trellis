@@ -229,7 +229,9 @@
   .hero { --stack-gap: calc(var(--u) * 5); }
   /* Vines grow up the frame's right edge into the gutter, behind the words,
      in their own layer (rule F3): a canvas sized in cells that nothing flows
-     around. Where the hero is narrow they would crowd the text, so they go. */
+     around. Where the hero is narrow they keep to the corner beside the
+     headline, smaller and fewer (specimen.js sets the narrow vines), and
+     their roots fade out above the text below. */
   .hero { position: relative; isolation: isolate; }
   .hero-vines {
     position: absolute; z-index: -1; pointer-events: none;
@@ -237,7 +239,14 @@
     width: min(calc(var(--u) * 40), round(down, calc(100% + var(--gutter) - var(--u) * 56), var(--u)));
     height: calc(var(--u) * 44);
   }
-  @container page (width < 900px) { .hero-vines { display: none; } }
+  @container page (width < 900px) {
+    .hero-vines {
+      width: min(calc(var(--u) * 24), round(down, calc(100% + var(--gutter) - var(--u) * 16), var(--u)));
+      height: calc(var(--u) * 24);
+      mask-image: linear-gradient(to top, transparent, #000 calc(var(--u) * 6));
+    }
+  }
+  @container page (width < 576px) { .hero-vines { height: calc(var(--u) * 18); } }
   .hero-head { --stack-gap: var(--sp-3); }
   .hero-title { --stack-gap: var(--sp-1); margin: 0; }
   .hero-tagline { font-family: var(--font-serif); font-style: italic; font-weight: var(--fw-serif); color: var(--kind-group); letter-spacing: 0; }
@@ -379,12 +388,15 @@
   .sa-looks .sa-readout { background: none; padding-inline-end: 0; }
 
   /* The thread: a canvas in its own layer around the four cards (rule F3). It
-     reaches three cells past them where the gutter has the room. */
+     reaches three cells past them where the gutter has the room, and never
+     past the gutter. */
   .seeds-wrap { position: relative; }
   .seed-thread {
     position: absolute; z-index: -1; pointer-events: none;
-    inset: calc(var(--u) * -3) calc(min(var(--u) * 3, var(--gutter) - var(--u)) * -1);
-    width: calc(100% + min(var(--u) * 3, var(--gutter) - var(--u)) * 2); height: calc(100% + var(--u) * 6);
+    --reach: min(var(--u) * 3, var(--gutter));
+    inset: calc(var(--u) * -3) calc(var(--reach) * -1);
+    width: calc(100% + var(--reach) * 2); height: calc(100% + var(--u) * 6);
+    max-width: none;                     /* core caps a canvas at 100%: this one reaches past its box */
   }
   .rule-icon { --icon-size: var(--size-icon-lg); --icon-stroke: 1.25; color: var(--kind-group); }
 
