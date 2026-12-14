@@ -23,6 +23,14 @@ jobs:
       - name: Check the contract (no browser)
         run: node tests/contract.js
 
+      # core.css as a bundler parses it: Next.js, Vite and Parcel stop a build on
+      # CSS a browser would only skip. Pinned, so a new parser fails here on purpose.
+      - name: Parse core.css with Lightning CSS (no browser)
+        run: |
+          mkdir -p "$RUNNER_TEMP/lcss"
+          npm install --prefix "$RUNNER_TEMP/lcss" --no-audit --no-fund lightningcss@1.32.0
+          LIGHTNINGCSS="$RUNNER_TEMP/lcss/node_modules/lightningcss" LIGHTNINGCSS_REQUIRED=1 node tests/lightning.js
+
       # The real Tailwind, so tests/tailwind.js bundles today's core.css (D110).
       - name: Build the Tailwind spike
         working-directory: experiments/tailwind

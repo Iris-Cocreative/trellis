@@ -11,6 +11,8 @@ The companion to `SKILL.md` for anything drawn as an icon. The default set is [P
 | Set | With | Where |
 |---|---|---|
 | Size | `--icon-size`: `--size-icon-sm` (1 cell), `--size-icon` (a cell and two lines, unless set), `--size-icon-md` (1½), `--size-icon-lg` (2), or any count of cells | The icon or a context |
+| Size in a button | Nothing: the button's own, `--btn-icon`, which the product layer sets by button size with `--density-control-icon`, `--icon-control-sm`, `--icon-control-md` and `--icon-control-lg` (each `--size-icon` unless set) | The product layer |
+| A mark, not a picture | `.cc-glyph` on a close, a plus, a minus, a caret or a check: it keeps `--icon-glyph` (`--size-icon` unless set) in a button whose icons are larger | The icon |
 | Weight | `--icon-weight`, in 256ths of the icon: 8 thin, 12 light, 16 regular, and anything between | The icon, a context, or the product layer (it is a knob) |
 | Color | Nothing: it is the ink around it. A role by `--icon-color: var(--ok)` | The icon or a context |
 | A duotone's second shape | Nothing: a fifth of that ink. A color by `--icon-tone` | The icon or a context |
