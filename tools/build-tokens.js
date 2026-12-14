@@ -124,7 +124,8 @@ function build(tokens) {
   out.push('    /* Seeds: one color each, in its light-theme form. A product sets the accent. The others follow',
     '       from it, and a product may set any of them in its place (--seed-neutral, --seed-person, …,',
     '       --seed-ground and --seed-ink, the neutral for grounds and for text, and --seed-night, the ground at',
-    '       night; --seed-stage-1 to -' + STAGES.length + ', the steps of a process). None has a default. If a',
+    '       night; --seed-stage-1 to -' + STAGES.length + ', the steps of a process, each with a night of its own,',
+    '       --seed-stage-n-night, if it is another color at night, not a lighter one). None has a default. If a',
     '       product layer sets one, it carries into its scopes; if not, each scope works it out from its own',
     '       accent. Products set seeds here, never roles. */');
   for (const k of keys(col.seed)) line(`seed-${k}`, oklch(col.seed[k].$value));
@@ -140,6 +141,7 @@ function build(tokens) {
   line('gradient-turn', n(col.gradient.turn.$value), 'degrees the accent gradient turns its hue');
   out.push('  }', '', '  /* Everything that follows from the seeds, on the root and again on every scope (D96), so a',
     '     scope that sets a seed recolors everything inside it. */', '  :root, [data-product] {');
+  const rolesFrom = out.length;
   // A seed as it is used: the one a layer set, or the one that follows.
   const F = k => (col.seed[k] ? `var(--seed-${k})` : `var(--seed-${k}, var(--derived-${k}))`);
   // The seeds that follow from the accent (D90), as math.js's derived() has them.
@@ -173,7 +175,7 @@ function build(tokens) {
   out.push('', '    /* The seeds that follow from the accent. Each takes its lightness, kept clear of the ink flip so',
     '       its ink reads; a kind is the accent turned around the hue wheel, with no more chroma than sRGB',
     '       holds at its hue; a status keeps its own hue; the neutral is a trace of the accent\'s hue; a',
-    '       stage is the accent turned an eighth of the wheel further than the stage before it. */');
+    '       stage is the accent turned a ninth of the wheel further than the stage before it. */');
   line('derived-base', `oklch(from var(--seed-accent) ${clear('l')} c h)`, 'the accent, its lightness kept clear of the flip');
   line('derived-accent-night', 'oklch(from var(--seed-accent) calc(l + var(--color-lift)) c h)', 'the accent at night, unless a product gives it a night of its own (D98)');
   line('derived-neutral', `oklch(from var(--seed-accent) .55 ${short(dv('neutral-chroma'))} h)`);
@@ -224,20 +226,33 @@ function build(tokens) {
   // worked out from the seed's own lightness. Where the lightness moves, the
   // chroma moves with it (math.js: shade), toward black in step with the
   // lightness and toward white in step with what is left of it.
-  head('Stages: the steps of a process, in order. A fill (the seed, lifted in the dark no further than a derived seed is, so a pale one stays), an ink that reads as text in both themes, and a tint: the fill at a share');
+  // A stage may have a night of its own (D142), as the accent has (D98): --seed-stage-n-night,
+  // drawn as given, and its ink is worked out from it. Unset, the night is the seed lifted
+  // and the ink is worked out from the seed, as before, so nothing moves for a product that leaves it.
+  head('Stages: the steps of a process, in order. A fill (the seed, lifted in the dark no further than a derived seed is, so a pale one stays, or the stage\'s own night seed), an ink that reads as text in both themes, and a tint: the fill at a share');
   const SG = col.stage, inkDay = short(SG['ink-light'].$value), inkNight = short(SG['ink-dark'].$value);
   const up = to => `calc(c * min(1, (1 - ${to}) / max(1 - l, .001)))`;
   const lifted = `max(l, min(l + var(--color-lift), ${short(dv('clear-above'))} + var(--color-lift)))`;
   for (const k of STAGES) {
-    const sd = `var(--seed-stage-${k}, var(--derived-stage-${k}))`;
-    line(`stage-${k}`, `light-dark(${sd}, oklch(from ${sd} ${lifted} ${up(lifted)} h))`);
-    line(`stage-${k}-ink`, `light-dark(oklch(from ${sd} min(l, ${inkDay}) calc(c * min(1, ${inkDay} / max(l, .001))) h), oklch(from ${sd} max(l, ${inkNight}) ${up(`max(l, ${inkNight})`)} h))`);
+    const sd = `var(--seed-stage-${k}, var(--derived-stage-${k}))`, night = `var(--seed-stage-${k}-night, var(--derived-stage-${k}-night))`;
+    line(`derived-stage-${k}-night`, `oklch(from ${sd} ${lifted} ${up(lifted)} h)`);
+    line(`stage-${k}`, `light-dark(${sd}, ${night})`);
+    line(`stage-${k}-ink`, `light-dark(oklch(from ${sd} min(l, ${inkDay}) calc(c * min(1, ${inkDay} / max(l, .001))) h), oklch(from var(--seed-stage-${k}-night, ${sd}) max(l, ${inkNight}) ${up(`max(l, ${inkNight})`)} h))`);
     line(`stage-${k}-tint`, `color-mix(in oklab, var(--stage-${k}) ${n(SG.tint.$value * 100)}%, transparent)`);
   }
   head('Gradients: an interpolation space and stops. Add a direction or a shape: linear-gradient(to right var(--gradient-accent))');
   line('gradient-accent', 'in var(--gradient-space), var(--accent), oklch(from var(--accent) l c calc(h + var(--gradient-turn)))');
   line('gradient-surface', 'in var(--gradient-space), var(--bg-raised), var(--bg-sunken)');
   out.push('  }');
+  // Every role above is registered as a color (D143). The browser then works each one out
+  // once, where it is set (the root and every scope), and what is inside inherits the
+  // color, not the formula. Unregistered, a custom property is its words, and every
+  // element that read one worked the formula out again: in WebKit any change on the root
+  // cost about a second on a page of 1,600 elements (tests/root.js). The gradients are
+  // stops, not a color, and stay words.
+  const roles = out.slice(rolesFrom).map(l => (/^ {4}--([\w-]+):/.exec(l) || [])[1]).filter(k => k && !k.startsWith('gradient-'));
+  const registered = ['/* The roles, registered as colors (D143): each is worked out once where it is set, and inherited as a color. */']
+    .concat(roles.map(k => `@property --${k} { syntax: "<color>"; inherits: true; initial-value: transparent; }`));
   // A product's own colors (D117). A property's name can't be made from another,
   // so core can't give --seed-own-gold roles of its own name on the root. It gives
   // them where the color is used instead: any element that names a seed as its
@@ -266,7 +281,7 @@ function build(tokens) {
   }
   out.push('      --gradient-accent: in oklab, var(--accent), var(--accent);', '      --gradient-surface: in oklab, var(--bg-raised), var(--bg-sunken);', '    }',
     '    .u-seed, .tag.cc-seed, .dot.cc-seed { --seeded: var(--seed, var(--accent)); --seeded-ink: var(--text); --seeded-solid: var(--text); --seeded-solid-ink: var(--bg); }', '  }', '}');
-  return out.join('\n');
+  return registered.concat(out).join('\n');
 }
 
 function run(check) {

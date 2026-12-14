@@ -79,7 +79,11 @@
 @property --card-own-inline { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --card-own-block { syntax: '<length>'; inherits: false; initial-value: 0px; }
 /* A control's state, as the share of its ink mixed into its fill. Registered
-   so a state belongs to one box: a hovered row doesn't hover the button in it. */
+   so a state belongs to one box: a hovered row doesn't hover the button in it.
+   A control fades its state, these shares, and never a color (D143): a theme
+   switch changes every color at once, and a color transition would start on
+   every control on the page. What changes color between states (a checked
+   box, a field's edge, a pressed outline) changes at once. */
 /* The presets' moving values: registered, so they animate (presets below). */
 @property --fade-start { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --fade-end { syntax: '<length>'; inherits: false; initial-value: 0px; }
@@ -111,7 +115,11 @@
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body, h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd, ul, ol { margin: 0; }
   ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
-  img, svg, video, canvas { display: block; max-width: 100%; }
+  img, svg, video, canvas { display: block; }
+  /* A picture never runs wider than its column. An svg is not held to it (D140): it is a
+     drawing whose size is said on purpose, and a layer of lines or a chart may be meant to
+     be larger than its box. */
+  img, video, canvas { max-width: 100%; }
   button, input, select, textarea { font: inherit; color: inherit; }
   button { background: none; border: 0; padding: 0; cursor: pointer; }
 }
@@ -126,6 +134,82 @@
    and web-only plumbing: the cell's rounding, lines, the frame, the fit.
    -------------------------------------------------------------------------- */
 /* tokens:start · generated from tokens.json by tools/build-tokens.js · do not edit by hand */
+/* The roles, registered as colors (D143): each is worked out once where it is set, and inherited as a color. */
+@property --derived-base { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-accent-night { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-neutral { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-person { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-group { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-event { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-course { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-topic { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-ok { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-warn { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-alert { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-1 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-2 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-3 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-4 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-5 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-6 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-7 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-8 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --bg { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --bg-raised { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --bg-raised-2 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --bg-raised-3 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --bg-sunken { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --bg-hover { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --text { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --text-secondary { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --text-tertiary { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --text-faint { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --border { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --border-subtle { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --border-strong { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --accent-ink { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --focus { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --kind-person { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --kind-group { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --kind-event { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --kind-course { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --kind-topic { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --ok { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --warn { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --alert { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-1-night { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-1 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-1-ink { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-1-tint { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-2-night { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-2 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-2-ink { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-2-tint { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-3-night { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-3 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-3-ink { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-3-tint { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-4-night { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-4 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-4-ink { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-4-tint { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-5-night { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-5 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-5-ink { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-5-tint { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-6-night { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-6 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-6-ink { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-6-tint { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-7-night { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-7 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-7-ink { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-7-tint { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --derived-stage-8-night { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-8 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-8-ink { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-8-tint { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @layer trellis.tokens {
   :root {
     /* The cell's target: 10pt up to a 500pt screen, rising to 12pt at 1000pt.
@@ -221,7 +305,8 @@
     /* Seeds: one color each, in its light-theme form. A product sets the accent. The others follow
        from it, and a product may set any of them in its place (--seed-neutral, --seed-person, …,
        --seed-ground and --seed-ink, the neutral for grounds and for text, and --seed-night, the ground at
-       night; --seed-stage-1 to -7, the steps of a process). None has a default. If a
+       night; --seed-stage-1 to -8, the steps of a process, each with a night of its own,
+       --seed-stage-n-night, if it is another color at night, not a lighter one). None has a default. If a
        product layer sets one, it carries into its scopes; if not, each scope works it out from its own
        accent. Products set seeds here, never roles. */
     --seed-accent: oklch(.553 .166 258.4);
@@ -242,7 +327,7 @@
     /* The seeds that follow from the accent. Each takes its lightness, kept clear of the ink flip so
        its ink reads; a kind is the accent turned around the hue wheel, with no more chroma than sRGB
        holds at its hue; a status keeps its own hue; the neutral is a trace of the accent's hue; a
-       stage is the accent turned an eighth of the wheel further than the stage before it. */
+       stage is the accent turned a ninth of the wheel further than the stage before it. */
     --derived-base: oklch(from var(--seed-accent) calc((1 - clamp(0, (l - var(--ink-flip)) * 1000, 1)) * clamp(.61 - var(--color-lift), l, .54) + clamp(0, (l - var(--ink-flip)) * 1000, 1) * max(l, .61)) c h);   /* the accent, its lightness kept clear of the flip */
     --derived-accent-night: oklch(from var(--seed-accent) calc(l + var(--color-lift)) c h);   /* the accent at night, unless a product gives it a night of its own (D98) */
     --derived-neutral: oklch(from var(--seed-accent) .55 .004 h);
@@ -254,13 +339,14 @@
     --derived-ok: oklch(from var(--derived-base) l min(clamp(.1, c * .9, .17), l * .2585333) 152);
     --derived-warn: oklch(from var(--derived-base) l min(clamp(.1, c * .9, .17), l * .2133333) 70);
     --derived-alert: oklch(from var(--derived-base) l min(clamp(.1, c * .9, .17), l * .387) 30);
-    --derived-stage-1: oklch(from var(--derived-base) l min(c * .85, l * (.274 - .0032667 * clamp(0, h, 15) - .0011667 * clamp(0, h - 15, 30) + .0013 * clamp(0, h - 45, 30) + .004 * clamp(0, h - 75, 15) - .0014 * clamp(0, h - 90, 15) - .0047333 * clamp(0, h - 105, 15) - .0012667 * clamp(0, h - 120, 30) - .0001667 * clamp(0, h - 150, 30) + .0048333 * clamp(0, h - 180, 30) + .0066667 * clamp(0, h - 210, 15) - .0004 * clamp(0, h - 315, 30) - .0075333 * clamp(0, h - 345, 15))) calc(h + 45));
-    --derived-stage-2: oklch(from var(--derived-base) l min(c * .85, l * (.19 + .0013 * clamp(0, h, 30) + .004 * clamp(0, h - 30, 15) - .0014 * clamp(0, h - 45, 15) - .0047333 * clamp(0, h - 60, 15) - .0012667 * clamp(0, h - 75, 30) - .0001667 * clamp(0, h - 105, 30) + .0048333 * clamp(0, h - 135, 30) + .0066667 * clamp(0, h - 165, 15) - .0004 * clamp(0, h - 270, 30) - .0075333 * clamp(0, h - 300, 15) - .0032667 * clamp(0, h - 315, 15) - .0011667 * clamp(0, h - 330, 30))) calc(h + 90));
-    --derived-stage-3: oklch(from var(--derived-base) l min(c * .85, l * (.289 - .0014 * clamp(0, h, 15) - .0047333 * clamp(0, h - 15, 15) - .0012667 * clamp(0, h - 30, 30) - .0001667 * clamp(0, h - 60, 30) + .0048333 * clamp(0, h - 90, 30) + .0066667 * clamp(0, h - 120, 15) - .0004 * clamp(0, h - 225, 30) - .0075333 * clamp(0, h - 255, 15) - .0032667 * clamp(0, h - 270, 15) - .0011667 * clamp(0, h - 285, 30) + .0013 * clamp(0, h - 315, 30) + .004 * clamp(0, h - 345, 15))) calc(h + 135));
-    --derived-stage-4: oklch(from var(--derived-base) l min(c * .85, l * (.178 - .0012667 * clamp(0, h, 15) - .0001667 * clamp(0, h - 15, 30) + .0048333 * clamp(0, h - 45, 30) + .0066667 * clamp(0, h - 75, 15) - .0004 * clamp(0, h - 180, 30) - .0075333 * clamp(0, h - 210, 15) - .0032667 * clamp(0, h - 225, 15) - .0011667 * clamp(0, h - 240, 30) + .0013 * clamp(0, h - 270, 30) + .004 * clamp(0, h - 300, 15) - .0014 * clamp(0, h - 315, 15) - .0047333 * clamp(0, h - 330, 15) - .0012667 * clamp(0, h - 345, 15))) calc(h + 180));
-    --derived-stage-5: oklch(from var(--derived-base) l min(c * .85, l * (.154 + .0048333 * clamp(0, h, 30) + .0066667 * clamp(0, h - 30, 15) - .0004 * clamp(0, h - 135, 30) - .0075333 * clamp(0, h - 165, 15) - .0032667 * clamp(0, h - 180, 15) - .0011667 * clamp(0, h - 195, 30) + .0013 * clamp(0, h - 225, 30) + .004 * clamp(0, h - 255, 15) - .0014 * clamp(0, h - 270, 15) - .0047333 * clamp(0, h - 285, 15) - .0012667 * clamp(0, h - 300, 30) - .0001667 * clamp(0, h - 330, 30))) calc(h + 225));
-    --derived-stage-6: oklch(from var(--derived-base) l min(c * .85, l * (.399 - .0004 * clamp(0, h - 90, 30) - .0075333 * clamp(0, h - 120, 15) - .0032667 * clamp(0, h - 135, 15) - .0011667 * clamp(0, h - 150, 30) + .0013 * clamp(0, h - 180, 30) + .004 * clamp(0, h - 210, 15) - .0014 * clamp(0, h - 225, 15) - .0047333 * clamp(0, h - 240, 15) - .0012667 * clamp(0, h - 255, 30) - .0001667 * clamp(0, h - 285, 30) + .0048333 * clamp(0, h - 315, 30) + .0066667 * clamp(0, h - 345, 15))) calc(h + 270));
-    --derived-stage-7: oklch(from var(--derived-base) l min(c * .85, l * (.399 - .0004 * clamp(0, h - 45, 30) - .0075333 * clamp(0, h - 75, 15) - .0032667 * clamp(0, h - 90, 15) - .0011667 * clamp(0, h - 105, 30) + .0013 * clamp(0, h - 135, 30) + .004 * clamp(0, h - 165, 15) - .0014 * clamp(0, h - 180, 15) - .0047333 * clamp(0, h - 195, 15) - .0012667 * clamp(0, h - 210, 30) - .0001667 * clamp(0, h - 240, 30) + .0048333 * clamp(0, h - 270, 30) + .0066667 * clamp(0, h - 300, 15))) calc(h + 315));
+    --derived-stage-1: oklch(from var(--derived-base) l min(c * .85, l * (.3116667 - .0075333 * clamp(0, h, 5) - .0032667 * clamp(0, h - 5, 15) - .0011667 * clamp(0, h - 20, 30) + .0013 * clamp(0, h - 50, 30) + .004 * clamp(0, h - 80, 15) - .0014 * clamp(0, h - 95, 15) - .0047333 * clamp(0, h - 110, 15) - .0012667 * clamp(0, h - 125, 30) - .0001667 * clamp(0, h - 155, 30) + .0048333 * clamp(0, h - 185, 30) + .0066667 * clamp(0, h - 215, 15) - .0004 * clamp(0, h - 320, 30) - .0075333 * clamp(0, h - 350, 10))) calc(h + 40));
+    --derived-stage-2: oklch(from var(--derived-base) l min(c * .85, l * (.2016667 - .0011667 * clamp(0, h, 10) + .0013 * clamp(0, h - 10, 30) + .004 * clamp(0, h - 40, 15) - .0014 * clamp(0, h - 55, 15) - .0047333 * clamp(0, h - 70, 15) - .0012667 * clamp(0, h - 85, 30) - .0001667 * clamp(0, h - 115, 30) + .0048333 * clamp(0, h - 145, 30) + .0066667 * clamp(0, h - 175, 15) - .0004 * clamp(0, h - 280, 30) - .0075333 * clamp(0, h - 310, 15) - .0032667 * clamp(0, h - 325, 15) - .0011667 * clamp(0, h - 340, 20))) calc(h + 80));
+    --derived-stage-3: oklch(from var(--derived-base) l min(c * .85, l * (.229 + .004 * clamp(0, h, 15) - .0014 * clamp(0, h - 15, 15) - .0047333 * clamp(0, h - 30, 15) - .0012667 * clamp(0, h - 45, 30) - .0001667 * clamp(0, h - 75, 30) + .0048333 * clamp(0, h - 105, 30) + .0066667 * clamp(0, h - 135, 15) - .0004 * clamp(0, h - 240, 30) - .0075333 * clamp(0, h - 270, 15) - .0032667 * clamp(0, h - 285, 15) - .0011667 * clamp(0, h - 300, 30) + .0013 * clamp(0, h - 330, 30))) calc(h + 120));
+    --derived-stage-4: oklch(from var(--derived-base) l min(c * .85, l * (.2206667 - .0047333 * clamp(0, h, 5) - .0012667 * clamp(0, h - 5, 30) - .0001667 * clamp(0, h - 35, 30) + .0048333 * clamp(0, h - 65, 30) + .0066667 * clamp(0, h - 95, 15) - .0004 * clamp(0, h - 200, 30) - .0075333 * clamp(0, h - 230, 15) - .0032667 * clamp(0, h - 245, 15) - .0011667 * clamp(0, h - 260, 30) + .0013 * clamp(0, h - 290, 30) + .004 * clamp(0, h - 320, 15) - .0014 * clamp(0, h - 335, 15) - .0047333 * clamp(0, h - 350, 10))) calc(h + 160));
+    --derived-stage-5: oklch(from var(--derived-base) l min(c * .85, l * (.1581667 - .0001667 * clamp(0, h, 25) + .0048333 * clamp(0, h - 25, 30) + .0066667 * clamp(0, h - 55, 15) - .0004 * clamp(0, h - 160, 30) - .0075333 * clamp(0, h - 190, 15) - .0032667 * clamp(0, h - 205, 15) - .0011667 * clamp(0, h - 220, 30) + .0013 * clamp(0, h - 250, 30) + .004 * clamp(0, h - 280, 15) - .0014 * clamp(0, h - 295, 15) - .0047333 * clamp(0, h - 310, 15) - .0012667 * clamp(0, h - 325, 30) - .0001667 * clamp(0, h - 355, 5))) calc(h + 200));
+    --derived-stage-6: oklch(from var(--derived-base) l min(c * .85, l * (.2265 + .0048333 * clamp(0, h, 15) + .0066667 * clamp(0, h - 15, 15) - .0004 * clamp(0, h - 120, 30) - .0075333 * clamp(0, h - 150, 15) - .0032667 * clamp(0, h - 165, 15) - .0011667 * clamp(0, h - 180, 30) + .0013 * clamp(0, h - 210, 30) + .004 * clamp(0, h - 240, 15) - .0014 * clamp(0, h - 255, 15) - .0047333 * clamp(0, h - 270, 15) - .0012667 * clamp(0, h - 285, 30) - .0001667 * clamp(0, h - 315, 30) + .0048333 * clamp(0, h - 345, 15))) calc(h + 240));
+    --derived-stage-7: oklch(from var(--derived-base) l min(c * .85, l * (.399 - .0004 * clamp(0, h - 80, 30) - .0075333 * clamp(0, h - 110, 15) - .0032667 * clamp(0, h - 125, 15) - .0011667 * clamp(0, h - 140, 30) + .0013 * clamp(0, h - 170, 30) + .004 * clamp(0, h - 200, 15) - .0014 * clamp(0, h - 215, 15) - .0047333 * clamp(0, h - 230, 15) - .0012667 * clamp(0, h - 245, 30) - .0001667 * clamp(0, h - 275, 30) + .0048333 * clamp(0, h - 305, 30) + .0066667 * clamp(0, h - 335, 15))) calc(h + 280));
+    --derived-stage-8: oklch(from var(--derived-base) l min(c * .85, l * (.399 - .0004 * clamp(0, h - 40, 30) - .0075333 * clamp(0, h - 70, 15) - .0032667 * clamp(0, h - 85, 15) - .0011667 * clamp(0, h - 100, 30) + .0013 * clamp(0, h - 130, 30) + .004 * clamp(0, h - 160, 15) - .0014 * clamp(0, h - 175, 15) - .0047333 * clamp(0, h - 190, 15) - .0012667 * clamp(0, h - 205, 30) - .0001667 * clamp(0, h - 235, 30) + .0048333 * clamp(0, h - 265, 30) + .0066667 * clamp(0, h - 295, 15))) calc(h + 320));
 
     /* Neutral roles: a seed's hue and chroma at a lightness for each theme. Grounds and edges take the ground seed (the night seed at night, lifted by --night-lift), text the ink seed; all follow the neutral unless set. Text is as light as --day-ink and --night-ink say. A stronger ink takes each quieter one part of the way with it; a softer ink leaves them where they are (D125) */
     --bg: light-dark(oklch(from var(--seed-ground, var(--seed-neutral, var(--derived-neutral))) calc(.973 - var(--day-depth)) c h), oklch(from var(--seed-night, var(--seed-ground, var(--seed-neutral, var(--derived-neutral)))) calc(.176 + var(--night-lift)) c h));
@@ -290,28 +376,39 @@
     --warn: light-dark(var(--seed-warn, var(--derived-warn)), oklch(from var(--seed-warn, var(--derived-warn)) calc(l + var(--color-lift)) c h));
     --alert: light-dark(var(--seed-alert, var(--derived-alert)), oklch(from var(--seed-alert, var(--derived-alert)) calc(l + var(--color-lift)) c h));
 
-    /* Stages: the steps of a process, in order. A fill (the seed, lifted in the dark no further than a derived seed is, so a pale one stays), an ink that reads as text in both themes, and a tint: the fill at a share */
-    --stage-1: light-dark(var(--seed-stage-1, var(--derived-stage-1)), oklch(from var(--seed-stage-1, var(--derived-stage-1)) max(l, min(l + var(--color-lift), .61 + var(--color-lift))) calc(c * min(1, (1 - max(l, min(l + var(--color-lift), .61 + var(--color-lift)))) / max(1 - l, .001))) h));
-    --stage-1-ink: light-dark(oklch(from var(--seed-stage-1, var(--derived-stage-1)) min(l, .48) calc(c * min(1, .48 / max(l, .001))) h), oklch(from var(--seed-stage-1, var(--derived-stage-1)) max(l, .76) calc(c * min(1, (1 - max(l, .76)) / max(1 - l, .001))) h));
+    /* Stages: the steps of a process, in order. A fill (the seed, lifted in the dark no further than a derived seed is, so a pale one stays, or the stage's own night seed), an ink that reads as text in both themes, and a tint: the fill at a share */
+    --derived-stage-1-night: oklch(from var(--seed-stage-1, var(--derived-stage-1)) max(l, min(l + var(--color-lift), .61 + var(--color-lift))) calc(c * min(1, (1 - max(l, min(l + var(--color-lift), .61 + var(--color-lift)))) / max(1 - l, .001))) h);
+    --stage-1: light-dark(var(--seed-stage-1, var(--derived-stage-1)), var(--seed-stage-1-night, var(--derived-stage-1-night)));
+    --stage-1-ink: light-dark(oklch(from var(--seed-stage-1, var(--derived-stage-1)) min(l, .48) calc(c * min(1, .48 / max(l, .001))) h), oklch(from var(--seed-stage-1-night, var(--seed-stage-1, var(--derived-stage-1))) max(l, .76) calc(c * min(1, (1 - max(l, .76)) / max(1 - l, .001))) h));
     --stage-1-tint: color-mix(in oklab, var(--stage-1) 14%, transparent);
-    --stage-2: light-dark(var(--seed-stage-2, var(--derived-stage-2)), oklch(from var(--seed-stage-2, var(--derived-stage-2)) max(l, min(l + var(--color-lift), .61 + var(--color-lift))) calc(c * min(1, (1 - max(l, min(l + var(--color-lift), .61 + var(--color-lift)))) / max(1 - l, .001))) h));
-    --stage-2-ink: light-dark(oklch(from var(--seed-stage-2, var(--derived-stage-2)) min(l, .48) calc(c * min(1, .48 / max(l, .001))) h), oklch(from var(--seed-stage-2, var(--derived-stage-2)) max(l, .76) calc(c * min(1, (1 - max(l, .76)) / max(1 - l, .001))) h));
+    --derived-stage-2-night: oklch(from var(--seed-stage-2, var(--derived-stage-2)) max(l, min(l + var(--color-lift), .61 + var(--color-lift))) calc(c * min(1, (1 - max(l, min(l + var(--color-lift), .61 + var(--color-lift)))) / max(1 - l, .001))) h);
+    --stage-2: light-dark(var(--seed-stage-2, var(--derived-stage-2)), var(--seed-stage-2-night, var(--derived-stage-2-night)));
+    --stage-2-ink: light-dark(oklch(from var(--seed-stage-2, var(--derived-stage-2)) min(l, .48) calc(c * min(1, .48 / max(l, .001))) h), oklch(from var(--seed-stage-2-night, var(--seed-stage-2, var(--derived-stage-2))) max(l, .76) calc(c * min(1, (1 - max(l, .76)) / max(1 - l, .001))) h));
     --stage-2-tint: color-mix(in oklab, var(--stage-2) 14%, transparent);
-    --stage-3: light-dark(var(--seed-stage-3, var(--derived-stage-3)), oklch(from var(--seed-stage-3, var(--derived-stage-3)) max(l, min(l + var(--color-lift), .61 + var(--color-lift))) calc(c * min(1, (1 - max(l, min(l + var(--color-lift), .61 + var(--color-lift)))) / max(1 - l, .001))) h));
-    --stage-3-ink: light-dark(oklch(from var(--seed-stage-3, var(--derived-stage-3)) min(l, .48) calc(c * min(1, .48 / max(l, .001))) h), oklch(from var(--seed-stage-3, var(--derived-stage-3)) max(l, .76) calc(c * min(1, (1 - max(l, .76)) / max(1 - l, .001))) h));
+    --derived-stage-3-night: oklch(from var(--seed-stage-3, var(--derived-stage-3)) max(l, min(l + var(--color-lift), .61 + var(--color-lift))) calc(c * min(1, (1 - max(l, min(l + var(--color-lift), .61 + var(--color-lift)))) / max(1 - l, .001))) h);
+    --stage-3: light-dark(var(--seed-stage-3, var(--derived-stage-3)), var(--seed-stage-3-night, var(--derived-stage-3-night)));
+    --stage-3-ink: light-dark(oklch(from var(--seed-stage-3, var(--derived-stage-3)) min(l, .48) calc(c * min(1, .48 / max(l, .001))) h), oklch(from var(--seed-stage-3-night, var(--seed-stage-3, var(--derived-stage-3))) max(l, .76) calc(c * min(1, (1 - max(l, .76)) / max(1 - l, .001))) h));
     --stage-3-tint: color-mix(in oklab, var(--stage-3) 14%, transparent);
-    --stage-4: light-dark(var(--seed-stage-4, var(--derived-stage-4)), oklch(from var(--seed-stage-4, var(--derived-stage-4)) max(l, min(l + var(--color-lift), .61 + var(--color-lift))) calc(c * min(1, (1 - max(l, min(l + var(--color-lift), .61 + var(--color-lift)))) / max(1 - l, .001))) h));
-    --stage-4-ink: light-dark(oklch(from var(--seed-stage-4, var(--derived-stage-4)) min(l, .48) calc(c * min(1, .48 / max(l, .001))) h), oklch(from var(--seed-stage-4, var(--derived-stage-4)) max(l, .76) calc(c * min(1, (1 - max(l, .76)) / max(1 - l, .001))) h));
+    --derived-stage-4-night: oklch(from var(--seed-stage-4, var(--derived-stage-4)) max(l, min(l + var(--color-lift), .61 + var(--color-lift))) calc(c * min(1, (1 - max(l, min(l + var(--color-lift), .61 + var(--color-lift)))) / max(1 - l, .001))) h);
+    --stage-4: light-dark(var(--seed-stage-4, var(--derived-stage-4)), var(--seed-stage-4-night, var(--derived-stage-4-night)));
+    --stage-4-ink: light-dark(oklch(from var(--seed-stage-4, var(--derived-stage-4)) min(l, .48) calc(c * min(1, .48 / max(l, .001))) h), oklch(from var(--seed-stage-4-night, var(--seed-stage-4, var(--derived-stage-4))) max(l, .76) calc(c * min(1, (1 - max(l, .76)) / max(1 - l, .001))) h));
     --stage-4-tint: color-mix(in oklab, var(--stage-4) 14%, transparent);
-    --stage-5: light-dark(var(--seed-stage-5, var(--derived-stage-5)), oklch(from var(--seed-stage-5, var(--derived-stage-5)) max(l, min(l + var(--color-lift), .61 + var(--color-lift))) calc(c * min(1, (1 - max(l, min(l + var(--color-lift), .61 + var(--color-lift)))) / max(1 - l, .001))) h));
-    --stage-5-ink: light-dark(oklch(from var(--seed-stage-5, var(--derived-stage-5)) min(l, .48) calc(c * min(1, .48 / max(l, .001))) h), oklch(from var(--seed-stage-5, var(--derived-stage-5)) max(l, .76) calc(c * min(1, (1 - max(l, .76)) / max(1 - l, .001))) h));
+    --derived-stage-5-night: oklch(from var(--seed-stage-5, var(--derived-stage-5)) max(l, min(l + var(--color-lift), .61 + var(--color-lift))) calc(c * min(1, (1 - max(l, min(l + var(--color-lift), .61 + var(--color-lift)))) / max(1 - l, .001))) h);
+    --stage-5: light-dark(var(--seed-stage-5, var(--derived-stage-5)), var(--seed-stage-5-night, var(--derived-stage-5-night)));
+    --stage-5-ink: light-dark(oklch(from var(--seed-stage-5, var(--derived-stage-5)) min(l, .48) calc(c * min(1, .48 / max(l, .001))) h), oklch(from var(--seed-stage-5-night, var(--seed-stage-5, var(--derived-stage-5))) max(l, .76) calc(c * min(1, (1 - max(l, .76)) / max(1 - l, .001))) h));
     --stage-5-tint: color-mix(in oklab, var(--stage-5) 14%, transparent);
-    --stage-6: light-dark(var(--seed-stage-6, var(--derived-stage-6)), oklch(from var(--seed-stage-6, var(--derived-stage-6)) max(l, min(l + var(--color-lift), .61 + var(--color-lift))) calc(c * min(1, (1 - max(l, min(l + var(--color-lift), .61 + var(--color-lift)))) / max(1 - l, .001))) h));
-    --stage-6-ink: light-dark(oklch(from var(--seed-stage-6, var(--derived-stage-6)) min(l, .48) calc(c * min(1, .48 / max(l, .001))) h), oklch(from var(--seed-stage-6, var(--derived-stage-6)) max(l, .76) calc(c * min(1, (1 - max(l, .76)) / max(1 - l, .001))) h));
+    --derived-stage-6-night: oklch(from var(--seed-stage-6, var(--derived-stage-6)) max(l, min(l + var(--color-lift), .61 + var(--color-lift))) calc(c * min(1, (1 - max(l, min(l + var(--color-lift), .61 + var(--color-lift)))) / max(1 - l, .001))) h);
+    --stage-6: light-dark(var(--seed-stage-6, var(--derived-stage-6)), var(--seed-stage-6-night, var(--derived-stage-6-night)));
+    --stage-6-ink: light-dark(oklch(from var(--seed-stage-6, var(--derived-stage-6)) min(l, .48) calc(c * min(1, .48 / max(l, .001))) h), oklch(from var(--seed-stage-6-night, var(--seed-stage-6, var(--derived-stage-6))) max(l, .76) calc(c * min(1, (1 - max(l, .76)) / max(1 - l, .001))) h));
     --stage-6-tint: color-mix(in oklab, var(--stage-6) 14%, transparent);
-    --stage-7: light-dark(var(--seed-stage-7, var(--derived-stage-7)), oklch(from var(--seed-stage-7, var(--derived-stage-7)) max(l, min(l + var(--color-lift), .61 + var(--color-lift))) calc(c * min(1, (1 - max(l, min(l + var(--color-lift), .61 + var(--color-lift)))) / max(1 - l, .001))) h));
-    --stage-7-ink: light-dark(oklch(from var(--seed-stage-7, var(--derived-stage-7)) min(l, .48) calc(c * min(1, .48 / max(l, .001))) h), oklch(from var(--seed-stage-7, var(--derived-stage-7)) max(l, .76) calc(c * min(1, (1 - max(l, .76)) / max(1 - l, .001))) h));
+    --derived-stage-7-night: oklch(from var(--seed-stage-7, var(--derived-stage-7)) max(l, min(l + var(--color-lift), .61 + var(--color-lift))) calc(c * min(1, (1 - max(l, min(l + var(--color-lift), .61 + var(--color-lift)))) / max(1 - l, .001))) h);
+    --stage-7: light-dark(var(--seed-stage-7, var(--derived-stage-7)), var(--seed-stage-7-night, var(--derived-stage-7-night)));
+    --stage-7-ink: light-dark(oklch(from var(--seed-stage-7, var(--derived-stage-7)) min(l, .48) calc(c * min(1, .48 / max(l, .001))) h), oklch(from var(--seed-stage-7-night, var(--seed-stage-7, var(--derived-stage-7))) max(l, .76) calc(c * min(1, (1 - max(l, .76)) / max(1 - l, .001))) h));
     --stage-7-tint: color-mix(in oklab, var(--stage-7) 14%, transparent);
+    --derived-stage-8-night: oklch(from var(--seed-stage-8, var(--derived-stage-8)) max(l, min(l + var(--color-lift), .61 + var(--color-lift))) calc(c * min(1, (1 - max(l, min(l + var(--color-lift), .61 + var(--color-lift)))) / max(1 - l, .001))) h);
+    --stage-8: light-dark(var(--seed-stage-8, var(--derived-stage-8)), var(--seed-stage-8-night, var(--derived-stage-8-night)));
+    --stage-8-ink: light-dark(oklch(from var(--seed-stage-8, var(--derived-stage-8)) min(l, .48) calc(c * min(1, .48 / max(l, .001))) h), oklch(from var(--seed-stage-8-night, var(--seed-stage-8, var(--derived-stage-8))) max(l, .76) calc(c * min(1, (1 - max(l, .76)) / max(1 - l, .001))) h));
+    --stage-8-tint: color-mix(in oklab, var(--stage-8) 14%, transparent);
 
     /* Gradients: an interpolation space and stops. Add a direction or a shape: linear-gradient(to right var(--gradient-accent)) */
     --gradient-accent: in var(--gradient-space), var(--accent), oklch(from var(--accent) l c calc(h + var(--gradient-turn)));
@@ -355,20 +452,22 @@
       --ok: light-dark(#088543, #53ba75);
       --warn: light-dark(#986106, #cf944a);
       --alert: light-dark(#b54436, #f07968);
-      --stage-1: light-dark(#8056b1, #ad94cf);
-      --stage-1-ink: light-dark(#6d4997, #bba6d8);
-      --stage-2: light-dark(#a7477c, #cc8bab);
-      --stage-2-ink: light-dark(#8f3b69, #d59eb9);
-      --stage-3: light-dark(#b14933, #d38d7d);
-      --stage-3-ink: light-dark(#973d2a, #dca193);
-      --stage-4: light-dark(#916508, #b99d70);
-      --stage-4-ink: light-dark(#7b5606, #c5ad88);
-      --stage-5: light-dark(#607a06, #97aa70);
-      --stage-5-ink: light-dark(#516804, #a8b989);
-      --stage-6: light-dark(#138263, #78af9a);
-      --stage-6-ink: light-dark(#0f6e54, #90bdab);
-      --stage-7: light-dark(#227b8c, #7babb6);
-      --stage-7-ink: light-dark(#1c6877, #92b9c2);
+      --stage-1: light-dark(#7a59b5, #a896d2);
+      --stage-1-ink: light-dark(#684b9a, #b7a7da);
+      --stage-2: light-dark(#a1498a, #c78cb5);
+      --stage-2-ink: light-dark(#893d75, #d19fc1);
+      --stage-3: light-dark(#b2454e, #d38b8c);
+      --stage-3-ink: light-dark(#973a41, #dc9f9f);
+      --stage-4: light-dark(#a2590c, #c79670);
+      --stage-4-ink: light-dark(#8a4b09, #d1a888);
+      --stage-5: light-dark(#7f6f0b, #aca371);
+      --stage-5-ink: light-dark(#6c5e08, #bab289);
+      --stage-6: light-dark(#3f8126, #86af79);
+      --stage-6-ink: light-dark(#356d1f, #9abd8f);
+      --stage-7: light-dark(#09816f, #77aea2);
+      --stage-7-ink: light-dark(#066d5e, #8fbcb1);
+      --stage-8: light-dark(#277a8f, #7caab8);
+      --stage-8-ink: light-dark(#20677a, #93b8c4);
       --gradient-accent: in oklab, var(--accent), var(--accent);
       --gradient-surface: in oklab, var(--bg-raised), var(--bg-sunken);
     }
@@ -456,7 +555,7 @@
        rows) reads the same share. */
     --shape-avatar-group: .25;
     --shape-avatar-space: .25;
-    /* Where a photo is held in a face (D140): the point of the picture that
+    /* Where a photo is held in a face (D144): the point of the picture that
        stays in the box when cover cuts it. The middle unless a product's
        pictures keep their subject elsewhere: 50% 0 holds each by its top. */
     --avatar-focus: 50% 50%;
@@ -706,7 +805,7 @@
     --t-slope: calc((var(--t-max) - var(--t-min)) / (var(--c-max) - var(--c-min)));
     --t-fs: clamp(
       calc(var(--t-min) * 1rem),
-      calc((var(--t-min) - var(--t-slope) * var(--c-min)) * 1rem + var(--t-slope) * 100cqi),
+      calc((var(--t-min) - var(--t-slope) * var(--c-min)) * 1rem + var(--t-slope) * var(--type-space, 100vw)),
       calc(var(--t-max) * 1rem));
     --t-line: calc(1em * var(--t-lh));
     font-size: var(--t-fs);
@@ -971,7 +1070,10 @@
   .rail > * { scroll-snap-align: start; }
   .row { display: flex; flex-wrap: wrap; gap: var(--row-gap, var(--sp-2)); }
   .col { flex: 1 1 0; min-width: 0; }
-  .context { container-type: inline-size; }
+  /* A context is a space type answers to (D141): inside it a role is sized by
+     the nearest container, not by the screen. Everywhere else type follows the
+     screen, which costs a page far less when anything on the root changes. */
+  .context { container-type: inline-size; --type-space: 100cqi; }
 
   /* PROSE: the CMS layer. Content arrives from editors and markdown as bare
      tags with no classes; .prose maps each tag to its role and settles every
@@ -1147,7 +1249,7 @@
     cursor: pointer; font-weight: var(--fw-label);
     background: color-mix(in oklab, var(--text) var(--state-act), transparent);
     box-shadow: 0 0 0 var(--sp-h) color-mix(in oklab, var(--text) var(--state-act), transparent);
-    transition: background-color var(--dur-out) var(--ease-in), box-shadow var(--dur-out) var(--ease-in);
+    transition: --state-act var(--dur-out) var(--ease-in);
   }
   .prose :where(summary)::-webkit-details-marker { display: none; }
   .prose :where(summary):focus-visible { outline-offset: var(--sp-h); }
@@ -1880,7 +1982,7 @@
     letter-spacing: var(--btn-track);
     text-indent: var(--btn-track);   /* letter spacing follows the last letter too: the label starts as far in, so it stays centered */
     text-transform: var(--button-case);
-    transition: background var(--dur-out) var(--ease-in), border-color var(--dur-out) var(--ease-in);
+    transition: --state-act var(--dur-out) var(--ease-in), --state-on var(--dur-out) var(--ease-in);
   }
   .button.cc-primary { --btn-color: var(--accent); --btn-bg: var(--accent); --btn-border: var(--accent); --btn-ink: var(--accent-ink); }
   /* Kinds (D115): what a button does, in the status's color, under the names a
@@ -1990,7 +2092,7 @@
       radial-gradient(circle closest-side, var(--switch-thumb) calc(var(--switch-knob) / 2 - var(--line) / 2), transparent calc(var(--switch-knob) / 2 + var(--line) / 2))
         var(--switch-x) 50% / var(--switch-h) var(--switch-h) no-repeat,
       color-mix(in oklab, var(--text) var(--state-act), var(--switch-fill));
-    transition: background-position var(--dur-in) var(--ease-spring), background-color var(--dur-out) var(--ease-in);
+    transition: background-position var(--dur-in) var(--ease-spring), --state-act var(--dur-out) var(--ease-in);
   }
   .switch:is([aria-checked="true"], :has(> input:checked)) { --switch-x: 100%; --switch-fill: var(--switch-on); --switch-thumb: var(--choice-ink); }
   .switch[aria-checked="mixed"] { --switch-x: 50%; }
@@ -2061,7 +2163,7 @@
     background: color-mix(in oklab, var(--text) var(--state-act), var(--choice-fill));
     color: var(--choice-ink);
     cursor: inherit;
-    transition: background-color var(--dur-out) var(--ease-in), border-color var(--dur-out) var(--ease-in);
+    transition: --state-act var(--dur-out) var(--ease-in);
   }
   .choice > input:is([type="checkbox"], [type="radio"])::before {
     content: "";
@@ -2176,7 +2278,6 @@
     border-start-start-radius: var(--card-r-ss, 0px); border-start-end-radius: var(--card-r-se, 0px); border-end-start-radius: var(--card-r-es, 0px); border-end-end-radius: var(--card-r-ee, 0px);
     background: var(--card-choice-ground);
     box-shadow: var(--card-choice-shadow);
-    transition: background-color var(--dur-out) var(--ease-in);
   }
   .card-choice:where(:has(> input:is(:checked, [type="checkbox"]:indeterminate))) { --card-choice-line: calc(var(--line) * 2); --card-choice-draw: var(--card-choice-edge); }
   .card-choice:where(:has(> input:checked:not([type="checkbox"]:indeterminate))) { --card-choice-ground: var(--card-choice-fill); --card-choice-shadow: var(--card-choice-glow); }
@@ -2329,6 +2430,7 @@
   .tag.cc-stage-5 { --tag-color: var(--stage-5); }
   .tag.cc-stage-6 { --tag-color: var(--stage-6); }
   .tag.cc-stage-7 { --tag-color: var(--stage-7); }
+  .tag.cc-stage-8 { --tag-color: var(--stage-8); }
   /* A color of the product's own (D117): --seed names it on the tag or round it. Solid or selected, the fill is the
      one a label reads on, whatever the color. */
   .tag.cc-seed { --tag-color: var(--seeded); }
@@ -2387,7 +2489,7 @@
     --av-radius: 50%;
     --av-hue: 30;
     --av-initials: .38;   /* its initials' size, as a share of the face */
-    --av-focus: var(--avatar-focus);   /* where its photo is held (D140) */
+    --av-focus: var(--avatar-focus);   /* where its photo is held (D144) */
     position: relative;
     display: inline-grid; place-items: center; flex: none;
     width: var(--av-size); height: var(--av-size);
@@ -2953,7 +3055,6 @@
     background-color: var(--input-bg);
     color: var(--input-ink);
     font-size: var(--input-fs);
-    transition: border-color var(--dur-out) var(--ease-in), background-color var(--dur-out) var(--ease-in);
   }
   .input::placeholder { color: var(--text-tertiary); opacity: 1; }
   @media (hover: hover) { .input:hover:not(:disabled, [aria-invalid="true"]) { --input-border: var(--border-strong); } }   /* an invalid edge stays the alert */
@@ -3184,7 +3285,6 @@
     background: var(--bg-raised);
     box-shadow: inset 0 0 0 var(--line) var(--composer-edge);   /* an inset shadow, which takes no layout space; a border would snap to device pixels */
     cursor: text;
-    transition: box-shadow var(--dur-out) var(--ease-in);
   }
   @media (hover: hover) { .composer:hover { --composer-edge: var(--border-strong); } }
   .composer:has(> .composer-input:focus-visible) { outline: calc(var(--line) * 2) solid var(--focus); outline-offset: var(--line); }
@@ -3682,6 +3782,7 @@
   .dot.cc-stage-5 { --dot-color: var(--stage-5); }
   .dot.cc-stage-6 { --dot-color: var(--stage-6); }
   .dot.cc-stage-7 { --dot-color: var(--stage-7); }
+  .dot.cc-stage-8 { --dot-color: var(--stage-8); }
   .dot.cc-ring.cc-stage-1 { --dot-color: var(--stage-1-ink); }
   .dot.cc-ring.cc-stage-2 { --dot-color: var(--stage-2-ink); }
   .dot.cc-ring.cc-stage-3 { --dot-color: var(--stage-3-ink); }
@@ -3689,6 +3790,7 @@
   .dot.cc-ring.cc-stage-5 { --dot-color: var(--stage-5-ink); }
   .dot.cc-ring.cc-stage-6 { --dot-color: var(--stage-6-ink); }
   .dot.cc-ring.cc-stage-7 { --dot-color: var(--stage-7-ink); }
+  .dot.cc-ring.cc-stage-8 { --dot-color: var(--stage-8-ink); }
   /* The same of a color of the product's own (.cc-seed, D117). */
   .dot.cc-seed { --dot-color: var(--seeded); }
   .dot.cc-ring.cc-seed { --dot-color: var(--seeded-ink); }
@@ -4001,7 +4103,7 @@
   .u-state {
     cursor: pointer;
     background-color: color-mix(in oklab, var(--state-tone) calc(var(--state-on) + var(--state-act)), var(--state-fill, transparent));
-    transition: background-color var(--dur-out) var(--ease-in);
+    transition: --state-act var(--dur-out) var(--ease-in), --state-on var(--dur-out) var(--ease-in);
   }
   /* Half and quarter gaps are for clusters only. Between stacked blocks, space
      is whole cells (rule 6), so these don't reach a stack. */

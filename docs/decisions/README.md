@@ -150,4 +150,8 @@ A new choice gets the next number. A decision is not done until it is applied: t
 | [D137](D137.md) | Rows that share a surface hold their faces | 2026-12-06 | accepted |
 | [D138](D138.md) | Rows that open or close a card step out at that end | 2026-12-06 | accepted |
 | [D139](D139.md) | A member tile in a row centers its words on its face | 2026-12-06 | accepted |
-| [D140](D140.md) | Where a photo is held in a face is the product's | 2026-12-10 | accepted |
+| [D140](D140.md) | An svg is not held to its column's width | 2026-12-07 | accepted |
+| [D141](D141.md) | Type follows the screen, and its container only when asked | 2026-12-10 | accepted |
+| [D142](D142.md) | Stages: an eighth slot, and a night of each stage's own | 2026-12-10 | accepted |
+| [D143](D143.md) | The roles are colors, and a control fades its state, not its color | 2026-12-14 | accepted |
+| [D144](D144.md) | Where a photo is held in a face is the product's | 2026-12-10 | accepted |
