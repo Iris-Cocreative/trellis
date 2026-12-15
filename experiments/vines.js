@@ -254,13 +254,15 @@
 
     var queued = 0;
     function refresh() {                      // size, cell or theme changed: same seed, regrown to the same moment
+      // Not while a window drag holds the cell (Trellis's settle.js): once, when it lets go.
+      if (window.Trellis && Trellis.holding && Trellis.holding()) return;
       if (queued) return;
       queued = requestAnimationFrame(function () { queued = 0; layout(); if (done || still.matches) finish(); else draw(); });
     }
     var ro = 'ResizeObserver' in window ? new ResizeObserver(refresh) : null;
     if (ro) ro.observe(canvas);
     var mo = new MutationObserver(refresh);
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style', 'data-trellis-hold'] });
     var dark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
     if (dark) dark.addEventListener('change', refresh);
     var onStill = function () { if (still.matches) finish(); };

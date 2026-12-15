@@ -155,3 +155,4 @@ A new choice gets the next number. A decision is not done until it is applied: t
 | [D142](D142.md) | Stages: an eighth slot, and a night of each stage's own | 2026-12-10 | accepted |
 | [D143](D143.md) | The roles are colors, and a control fades its state, not its color | 2026-12-14 | accepted |
 | [D144](D144.md) | Where a photo is held in a face is the product's | 2026-12-10 | accepted |
+| [D145](D145.md) | The cell and the type hold still while the window is dragged | 2026-12-14 | accepted |

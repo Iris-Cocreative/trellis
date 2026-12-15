@@ -188,7 +188,10 @@
   });
   // The wheel draws in the page's inks: follow the theme, the cell and the size.
   new MutationObserver(function () { requestAnimationFrame(render); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-  window.addEventListener('resize', function () { requestAnimationFrame(render); });
-  if ('ResizeObserver' in window) new ResizeObserver(function () { drawWheel(derive()); }).observe(wheel);
+  // Not while a drag holds the cell (settle.js, D145): once, when it lets go.
+  var holding = function () { return window.Trellis && Trellis.holding && Trellis.holding(); };
+  window.addEventListener('resize', function () { if (!holding()) requestAnimationFrame(render); });
+  if ('ResizeObserver' in window) new ResizeObserver(function () { if (!holding()) drawWheel(derive()); }).observe(wheel);
+  new MutationObserver(function () { if (!holding()) requestAnimationFrame(render); }).observe(root, { attributes: true, attributeFilter: ['data-trellis-hold'] });
   render();
 })();

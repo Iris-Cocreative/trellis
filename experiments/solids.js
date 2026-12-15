@@ -255,8 +255,12 @@
   }
 
   // Colors change with the product and theme: re-read them, redraw the still ones.
-  function refresh() { all.forEach(function (it) { it.cv._ink = null; it.dirty = true; }); }
-  new MutationObserver(refresh).observe(document.documentElement, { attributes: true, attributeFilter: ['data-product', 'data-theme', 'style'] });
+  // Not while a window drag holds the cell (Trellis's settle.js): once, when it lets go.
+  function refresh() {
+    if (window.Trellis && Trellis.holding && Trellis.holding()) return;
+    all.forEach(function (it) { it.cv._ink = null; it.dirty = true; });
+  }
+  new MutationObserver(refresh).observe(document.documentElement, { attributes: true, attributeFilter: ['data-product', 'data-theme', 'style', 'data-trellis-hold'] });
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', refresh);
   window.addEventListener('resize', refresh);
   still.addEventListener('change', refresh);

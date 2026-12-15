@@ -247,20 +247,23 @@
       var dsc = mc.measureText('g').actualBoundingBoxDescent;
       if (dsc > 0) ew.style.setProperty('--desc', dsc.toFixed(2) + 'px');
     }
+    // Every row is read, then every row written: a write between two reads
+    // would make the browser restyle the page for the second.
     var sizes = {};
-    document.querySelectorAll('.type-row').forEach(function (row) {
-      var s = row.querySelector('.type-sample');
-      var out = row.querySelector('[data-readout]');
-      var cs = getComputedStyle(s);
-      var fs = parseFloat(cs.fontSize), lh = parseFloat(cs.lineHeight);
+    var typeRows = [].map.call(document.querySelectorAll('.type-row'), function (row) {
+      var s = row.querySelector('.type-sample'), cs = getComputedStyle(s);
+      return { row: row, s: s, fs: parseFloat(cs.fontSize), lh: parseFloat(cs.lineHeight), pad: parseFloat(cs.paddingTop) || 0 };
+    });
+    typeRows.forEach(function (t) {
       // The label's capitals meet the sample's: a headline's capitals sit
       // its settling pad below its box top; text hangs from its box top.
-      row.style.setProperty('--cap-offset', (parseFloat(cs.paddingTop) || 0) + 'px');
-      var bar = row.querySelector('.type-bar');
-      if (bar) bar.style.setProperty('--w', fs.toFixed(2) + 'px');
-      var role = (s.className.match(/t-(h\d|xl|lg|body|sm|xs|label|eyebrow)/) || [])[1];
-      sizes[role] = fs;
-      out.textContent = px(fs) + ' / ' + px(lh) + 'px';
+      t.row.style.setProperty('--cap-offset', t.pad + 'px');
+      var bar = t.row.querySelector('.type-bar');
+      if (bar) bar.style.setProperty('--w', t.fs.toFixed(2) + 'px');
+      var role = (t.s.className.match(/t-(h\d|xl|lg|body|sm|xs|label|eyebrow)/) || [])[1];
+      sizes[role] = t.fs;
+      var out = t.row.querySelector('[data-readout]'), text = px(t.fs) + ' / ' + px(t.lh) + 'px';
+      if (out.textContent !== text) out.textContent = text;
     });
     if (sizes.h1 && sizes.h2) {
       var rcs = getComputedStyle(root);
@@ -917,13 +920,17 @@
     measure();
     if (typeof holdIntro === 'function') holdIntro();
   }
+  // While a drag holds the cell (settle.js, D145) the page is not measured:
+  // the readouts and drawings wait, and are made once when the hold lets go.
+  var holding = function () { return window.Trellis && Trellis.holding && Trellis.holding(); };
   function schedule() {
-    if (queued) return;
+    if (queued || holding()) return;
     queued = true;
     requestAnimationFrame(function () { requestAnimationFrame(refresh); });
   }
   if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(page);
   window.addEventListener('resize', schedule);
+  new MutationObserver(schedule).observe(root, { attributes: true, attributeFilter: ['data-trellis-hold'] });
   document.addEventListener('scroll', function (e) {
     if (state.measure && e.target !== document && page.contains(e.target)) schedule();
   }, true);

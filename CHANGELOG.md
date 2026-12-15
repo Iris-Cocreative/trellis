@@ -5,6 +5,7 @@ Semver, staying 0.x until two apps ship on the same version. A 0.x minor may bre
 ## Unreleased
 
 **Added**
+- **The cell and the type hold still while the window is dragged (D145).** Each pixel of a drag gave every element a new cell and type size to work out, because both follow the window's width: on the specimen a step cost half a second to a second, and a window being dragged inched through every width for minutes with Fit on. `settle.js` now holds `--u`, `--u-type`, `--u-base` and `--type-space` at their pixels while the width changes, marks the root `data-trellis-hold` (and `Trellis.holding()`), and lets go once the width has stood still for three frames and a fifth of a second: the page takes its new cell and type and settles once. The frame follows the window throughout. A 60-step drag of the specimen takes 3.7s where it took 65 with Fit on, and 2.9 where it took 37 with it off. Not on a coarse pointer, and not for a change of height. **To move:** nothing; a script of a page's own that measures the page on resize can wait for `data-trellis-hold` to go.
 - **Where a photo is held in a face is a knob (D144).** `--avatar-focus`, the middle unless set: the point of the picture that cover keeps, for every `.avatar`. `50% 0` holds each by its top, for a product whose pictures are cut from taller cards with the face or the logo in the upper part. `--av-focus` on one avatar, or on a kind in the app's own CSS, sets it there; a `.media` inside an avatar follows. Nothing moves for a product that sets neither.
 
 **Breaking**

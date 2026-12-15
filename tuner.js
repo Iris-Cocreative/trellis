@@ -366,8 +366,12 @@
   // The boxes are read again when they are resized, and the seven values when
   // the page's own knobs change (a product layer) before anything was dragged.
   if ('ResizeObserver' in window) {
-    var ro = new ResizeObserver(function () { requestAnimationFrame(draw); });
+    // Not while a drag holds the cell (settle.js, D145): once, when it lets go.
+    var holding = function () { return window.Trellis && Trellis.holding && Trellis.holding(); };
+    var later = function () { if (!holding()) requestAnimationFrame(draw); };
+    var ro = new ResizeObserver(later);
     [stage, boxes.wide, boxes.narrow].forEach(function (el) { ro.observe(el); });
+    new MutationObserver(later).observe(root, { attributes: true, attributeFilter: ['data-trellis-hold'] });
   }
   new MutationObserver(function () { if (!touched && !applied) read(); apply(); })
     .observe(root, { attributes: true, attributeFilter: ['data-product'] });

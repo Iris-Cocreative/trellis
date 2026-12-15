@@ -55,11 +55,24 @@
    and data-trellis-depth on those under the top one (1, then 2), so CSS can
    step them back. A fourth replaces the third: three levels at most.
 
+   A DRAG, in every browser (D145). The cell and the type follow the window's
+   width (vw, and the fitted count), so each pixel of a drag restyles the
+   whole page: on the specimen, half a second to a second a step, and the
+   window inched through every width between. While the width is changing
+   this holds --u, --u-type, --u-base and --type-space at the pixels they had,
+   so a step is a layout and no restyle, and the frame still follows the
+   window. Once the width has stood still for a fifth of a second, counted
+   in frames, it lets go: the page takes its new cell and type once, and
+   settles once. Only a width change holds, and not on a coarse pointer,
+   where a resize is a turn or the browser's bar. The root carries data-trellis-hold while it lasts, and
+   holding() says so: a script that measures the page on resize can wait for
+   the attribute to go, rather than measure every step.
+
    THE CELL, for any script: cell() measures it from one hidden box on the
    root ([data-trellis-cell]). Read it there, not from --u-px, which WebKit
    computes against the default text size when the root's font size is set.
 
-   window.Trellis: fit() · cell() the cell in px · all() re-settles ·
+   window.Trellis: fit() · cell() the cell in px · holding() · all() re-settles ·
    observe(el) watches more · settled() a promise for when nothing is left
    to write. */
 (function () {
@@ -71,8 +84,12 @@
   function fit() {
     var dpr = String(window.devicePixelRatio || 1);
     if (root.style.getPropertyValue('--dpr') !== dpr) root.style.setProperty('--dpr', dpr);
-    // A classic scrollbar: 100vw is wider than the page.
-    var want = window.innerWidth > root.clientWidth ? root.clientWidth + 'px' : '';
+    // A classic scrollbar: 100vw is wider than the page. While a drag holds
+    // the cell (D145) the width is written as the window less the scrollbar,
+    // words that stay the same as the window moves: a new value on the root
+    // each step would restyle every element, which is what the hold is for.
+    var bar = window.innerWidth - root.clientWidth;
+    var want = bar > 0 ? (held ? 'calc(100vw - ' + bar + 'px)' : root.clientWidth + 'px') : '';
     if (root.style.getPropertyValue('--fit-width') !== want) {
       if (want) root.style.setProperty('--fit-width', want);
       else root.style.removeProperty('--fit-width');
@@ -103,6 +120,65 @@
   window.addEventListener('resize', fit);
   // A scrollbar arriving with the content changes the width, not the window.
   if ('ResizeObserver' in window) new ResizeObserver(fit).observe(root);
+
+  // ---- Holding the cell and type through a drag (D145) -------------------------
+  // Each value is read as pixels from a probe and set on the root, over what
+  // the stylesheet works out; an inline value the page had set is put back
+  // when the hold lets go. The frame reads the width itself (--fit-width,
+  // 100vw), so it keeps following the window.
+  var HELD = ['--u', '--u-type', '--u-base', '--type-space'], QUIET = 200;
+  var held = null, lastWidth = window.innerWidth, quietSince = 0, quietFrames = 0;
+  var coarse = window.matchMedia ? window.matchMedia('(pointer: coarse)') : { matches: false };
+  var onRelease = [];
+  function hold() {
+    var w = window.innerWidth;
+    if (w === lastWidth || coarse.matches) return;
+    lastWidth = w;
+    quietSince = performance.now(); quietFrames = 0;
+    if (held) return;
+    var probe = document.createElement('div');
+    probe.setAttribute('aria-hidden', 'true');
+    probe.style.cssText = 'position:absolute;top:0;left:0;height:0;visibility:hidden;pointer-events:none';
+    root.appendChild(probe);
+    var px = HELD.map(function (p) {
+      probe.style.width = p === '--type-space' ? 'var(--type-space, 100vw)' : 'var(' + p + ')';
+      return getComputedStyle(probe).width;
+    });
+    root.removeChild(probe);
+    held = {};
+    HELD.forEach(function (p, i) {
+      held[p] = [root.style.getPropertyValue(p), root.style.getPropertyPriority(p)];
+      if (parseFloat(px[i]) > 0) root.style.setProperty(p, px[i]);
+    });
+    root.setAttribute('data-trellis-hold', '');
+    fit();
+    requestAnimationFrame(quiet);
+  }
+  // Quiet is counted in frames as well as time: three frames in a row that
+  // find the width where it was, and a fifth of a second. A frame sees the
+  // latest width, so a drag that is still moving keeps the hold however long
+  // one of its frames takes; counted in time alone, one slow frame let go
+  // between two steps of a drag and took the whole cost twice a step.
+  function quiet(now) {
+    if (!held) return;
+    var w = window.innerWidth;
+    if (w !== lastWidth) { lastWidth = w; quietSince = now; quietFrames = 0; }
+    else quietFrames++;
+    if (quietFrames >= 3 && now - quietSince >= QUIET) release(); else requestAnimationFrame(quiet);
+  }
+  function release() {
+    if (!held) return;
+    var was = held;
+    held = null;
+    HELD.forEach(function (p) {
+      if (was[p][0]) root.style.setProperty(p, was[p][0], was[p][1]);
+      else root.style.removeProperty(p);
+    });
+    root.removeAttribute('data-trellis-hold');
+    fit();
+    onRelease.forEach(function (f) { f(); });
+  }
+  window.addEventListener('resize', hold);
 
   // ---- The cell, measured: every browser -------------------------------------
   var probe = null;
@@ -198,7 +274,7 @@
   var api = window.Trellis || {};
   api.range = function (el) { if (el) rangeAt(el); else ranges(); };
   api.composer = function (el) { if (el) grow(el); else composers(); };
-  api.fit = fit; api.cell = cell; api.all = function () {}; api.observe = function () {}; api.settled = function () { return Promise.resolve(); };
+  api.fit = fit; api.cell = cell; api.holding = function () { return !!held; }; api.all = function () {}; api.observe = function () {}; api.settled = function () { return Promise.resolve(); };
   window.Trellis = api;
 
   // ---- Settling --------------------------------------------------------------
@@ -413,9 +489,13 @@
   // it. And slicing it across frames doesn't help: layout is the cost, not reading,
   // so more slices mean more layouts (measured: 3x slower, same longest frame).
   var queue = new Set(), added = new Set(), queued = false, waiting = [], started = false;
+  // While a drag holds the cell (D145), nothing is settled: what is queued
+  // waits, and the release settles everything once.
   function schedule() {
+    if (held) return;
     if (!queued) { queued = true; requestAnimationFrame(flush); }
   }
+  onRelease.push(function () { all(); });
   // A settling write can change what a nesting block has to do, so a pass that
   // moved anything inside a nested block is followed by one more.
   var passes = 0, again = false;
@@ -532,7 +612,7 @@
   // The unit can change without any block resizing (a fitted screen turning,
   // the dial): re-settle everything when it does.
   // A font that arrived since has other metrics under the same name: what a block trims is measured again.
-  function all() { trimsBy = {}; trimsKept = 0; document.querySelectorAll(SEL).forEach(enqueue); schedule(); }
+  function all() { if (held) return; trimsBy = {}; trimsKept = 0; document.querySelectorAll(SEL).forEach(enqueue); schedule(); }
 
   // Resolves once everything queued is measured and nothing is left to write.
   function settled() {

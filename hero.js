@@ -49,8 +49,11 @@
   // reads no layout and no computed style: asking for either sixty times a
   // second makes the browser lay the whole page out sixty times a second.
   var G = { u: 12, dpr: 1, text: '#000', group: '#000', cellsW: 0, cellsH: 0, ctxMax: 14, threadW: 0, threadH: 0 }, dirty = true;
+  // While a drag holds the cell (settle.js, D145) the drawings keep the last
+  // measure; the hold letting go changes the root's style, which marks it dirty.
+  function holding() { return window.Trellis && Trellis.holding && Trellis.holding(); }
   function measure() {
-    if (!dirty) return;
+    if (!dirty || holding()) return;
     dirty = false;
     G.u = cell(); G.dpr = window.devicePixelRatio || 1;
     G.text = ink('--text'); G.group = ink('--kind-group');
@@ -270,6 +273,6 @@
   if (still.addEventListener) still.addEventListener('change', changed);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(changed);
   // The theme and the cell change from the bar above: redraw at rest states too.
-  new MutationObserver(changed).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style', 'data-product'] });
+  new MutationObserver(changed).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style', 'data-product', 'data-trellis-hold'] });
   play();
 })();
