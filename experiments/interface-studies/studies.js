@@ -125,6 +125,7 @@ for (const group of document.querySelectorAll('[role=radiogroup]')) {
       const sample = section.querySelector('.sample');
       if (sample) sample.dataset.theme = mode;
       else if (section.id === 'chip') changePhoto(mode);
+      else if (section.id === 'choices') showControls(mode);
       else arrange(section, mode);
     });
     button.addEventListener('keydown', event => {
@@ -301,6 +302,751 @@ function resizeMarks() {
 byId('typeStep').oninput = byId('linked').onchange = resizeMarks;
 window.addEventListener('resize', resizeMarks);
 resizeMarks();
+
+function showRange(id, label) {
+  const input = byId(id);
+  byId(id + 'Value').value = label;
+  input.setAttribute('aria-valuetext', label);
+  input.style.setProperty('--range-at', (input.valueAsNumber - input.min) / (input.max - input.min));
+}
+function castShadows() {
+  const position = byId('lamp').valueAsNumber;
+  const scene = document.querySelector('#light .lesson');
+  scene.style.setProperty('--source', (50 + position / 2) + '%');
+  scene.style.setProperty('--throw', -position / 100);
+  showRange('lamp', position === 0 ? 'Center' : Math.abs(position) + (position < 0 ? '% left' : '% right'));
+}
+byId('lamp').oninput = castShadows;
+castShadows();
+
+let startedAt = null;
+let misses = 0;
+const target = byId('hitDot');
+function endTrial(status) {
+  startedAt = null;
+  target.setAttribute('aria-disabled', 'true');
+  byId('attempt').textContent = status;
+}
+function setTarget() {
+  const diameter = byId('hitSize').valueAsNumber;
+  showRange('hitSize', diameter + ' cells');
+  target.style.setProperty('--diameter', diameter);
+  endTrial('Ready');
+}
+byId('hitSize').oninput = setTarget;
+byId('showHit').onchange = () => endTrial('Ready');
+setTarget();
+byId('beginTap').onclick = () => {
+  startedAt = performance.now();
+  misses = 0;
+  target.setAttribute('aria-disabled', 'false');
+  byId('attempt').textContent = 'Hit the dot';
+};
+document.querySelector('.arena').onclick = event => {
+  if (startedAt === null || event.target === byId('beginTap')) return;
+  if (event.target !== target) {
+    byId('attempt').textContent = ++misses + (misses === 1 ? ' miss' : ' misses');
+    return;
+  }
+  const elapsed = Math.round(performance.now() - startedAt);
+  byId('lastTap').textContent = byId('hitSize').value + ' cells · ' + elapsed + ' ms';
+  endTrial(misses ? misses + (misses === 1 ? ' miss' : ' misses') : 'First try');
+};
+
+const atlas = document.querySelector('.atlas');
+const landmarks = [...document.querySelectorAll('.landmarks button')];
+let activePin = landmarks[0];
+function updateAtlas() {
+  const zoom = byId('magnify').valueAsNumber / 100;
+  showRange('magnify', zoom.toFixed(2) + '×');
+  atlas.style.setProperty('--zoom', zoom);
+  let offMap = false;
+  for (const [axis, extent] of [['x', 360], ['y', 230]]) {
+    if (!byId('pinZoom').checked && Math.abs(activePin.dataset[axis] / extent - .5) * zoom > .5) offMap = true;
+    const point = activePin.dataset[axis] * 100 / extent + '%';
+    atlas.style.setProperty('--p' + axis, point);
+    atlas.style.setProperty('--o' + axis, byId('pinZoom').checked ? point : '50%');
+  }
+  for (const button of landmarks) {
+    button.classList.toggle('cc-primary', button === activePin);
+    button.setAttribute('aria-pressed', button === activePin);
+  }
+  byId('landmark').textContent = activePin.textContent + (offMap ? ' · Out of view' : '');
+}
+landmarks.forEach(button => button.onclick = () => {
+  activePin = button;
+  updateAtlas();
+});
+byId('magnify').oninput = byId('pinZoom').onchange = updateAtlas;
+updateAtlas();
+
+// Sample the browser's own easing function so the scrubber and replay agree.
+const lanes = [...document.querySelectorAll('.lane')];
+const timingStyle = getComputedStyle(byId('timing'));
+const curve = new KeyframeEffect(null, [], {
+  duration: 100, fill: 'both', easing: timingStyle.getPropertyValue('--ease-out').trim()
+});
+const sampleCurve = new Animation(curve);
+const durationToken = timingStyle.getPropertyValue('--dur-in-slow').trim();
+const normalTime = parseFloat(durationToken) * (durationToken.endsWith('ms') ? 1 : 1000);
+const raceTime = () => normalTime * (byId('slowRace').checked ? 6 : 1);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let raceFrame;
+function displayTime(percent) {
+  sampleCurve.currentTime = percent;
+  byId('moment').value = Math.round(percent);
+  showRange('moment', Math.round(percent) + '%');
+  byId('elapsed').textContent = Math.round(percent * raceTime() / 100) + ' / ' + raceTime() + ' ms';
+  const positions = [percent, curve.getComputedTiming().progress * 100];
+  lanes.forEach((lane, i) => {
+    lane.style.setProperty('--position', positions[i] + '%');
+    lane.querySelector('strong').textContent = Math.round(positions[i]) + '%';
+  });
+}
+function freezeTime(percent) {
+  cancelAnimationFrame(raceFrame);
+  displayTime(percent);
+}
+byId('moment').oninput = () => freezeTime(byId('moment').valueAsNumber);
+byId('halfway').onclick = () => freezeTime(50);
+byId('slowRace').onchange = () => freezeTime(byId('moment').valueAsNumber);
+function useMotionPreference() {
+  freezeTime(50);
+  byId('race').textContent = reduced.matches ? 'Step 25%' : 'Play both';
+}
+reduced.onchange = useMotionPreference;
+useMotionPreference();
+byId('race').onclick = () => {
+  if (reduced.matches) {
+    const current = byId('moment').valueAsNumber;
+    freezeTime(current === 100 ? 0 : Math.min(current + 25, 100));
+    return;
+  }
+  freezeTime(0);
+  const start = performance.now();
+  function advance(now) {
+    const percent = Math.min(100, Math.max(0, now - start) * 100 / raceTime());
+    displayTime(percent);
+    if (percent < 100) raceFrame = requestAnimationFrame(advance);
+  }
+  raceFrame = requestAnimationFrame(advance);
+};
+
+function centerPlay() {
+  const amount = byId('nudge').value + '%';
+  showRange('nudge', amount);
+  byId('optics').style.setProperty('--nudge', amount);
+}
+byId('nudge').oninput = centerPlay;
+centerPlay();
+
+// Hourly counts are illustrative. Use one series for the line, labels and readout.
+const plot = document.querySelector('.plot');
+const trailSeries = [
+  ['Ridge', 'accent', [17, 25, 47, 38, 59, 53, 65, 72, 69]],
+  ['Glen', 'kind-event', [41, 53, 35, 50, 70, 68, 48, 35, 42]],
+  ['Lake', 'kind-group', [11, 18, 28, 41, 33, 24, 38, 29, 16]]
+].map(([name, token, data]) => {
+  const color = 'var(--' + token + ')';
+  const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+  line.setAttribute('points', data.map((count,i) => (i * 37.5) + ',' + (150 - count * 1.75)).join(' '));
+  line.setAttribute('fill', 'none');
+  line.setAttribute('stroke', color);
+  line.setAttribute('stroke-width', 3);
+  line.setAttribute('stroke-linejoin', 'round');
+  line.setAttribute('vector-effect', 'non-scaling-stroke');
+  const dot = document.createElementNS(line.namespaceURI, 'circle');
+  dot.setAttribute('r', 5);
+  dot.setAttribute('fill', color);
+  dot.setAttribute('stroke', 'var(--white)');
+  dot.setAttribute('stroke-width', 2);
+  plot.querySelector('svg').append(line, dot);
+  const key = document.createElement('span');
+  const end = document.createElement('strong');
+  const reading = document.createElement('span');
+  for (const el of [key, end, reading]) {
+    el.textContent = name;
+    el.style.setProperty('--series', color);
+  }
+  end.style.setProperty('--end', (150 - data.at(-1) * 1.75) / 1.6 + '%');
+  end.setAttribute('aria-hidden', 'true');
+  document.querySelector('.trail-key').append(key);
+  plot.append(end);
+  const count = document.createElement('strong');
+  reading.append(count);
+  document.querySelector('.readings').append(reading);
+  return { data, dot, count };
+});
+function readTrails() {
+  const hour = byId('hour').valueAsNumber;
+  const x = (hour - 8) * 37.5;
+  showRange('hour', hour === 12 ? 'Noon' : hour % 12 + (hour < 12 ? ' am' : ' pm'));
+  byId('cursorTime').setAttribute('d', 'M' + x + ' 0V160');
+  for (const { data, dot, count } of trailSeries) {
+    count.textContent = data[hour - 8];
+    dot.setAttribute('cx', x);
+    dot.setAttribute('cy', 150 - data[hour - 8] * 1.75);
+  }
+}
+byId('hour').oninput = readTrails;
+readTrails();
+
+// Simulate a delayed response without making a network request.
+let loadTimer;
+const story = document.querySelector('.story');
+function showShift() {
+  const title = story.querySelector('.metadata');
+  const before = title.offsetTop;
+  story.removeAttribute('data-waiting');
+  const movement = title.offsetTop - before;
+  byId('jump').textContent = movement + ' px shift';
+  byId('loadStatus').textContent = 'Loaded';
+}
+function replayPhoto() {
+  clearTimeout(loadTimer);
+  story.setAttribute('data-waiting', '');
+  byId('loadStatus').textContent = 'Loading…';
+  byId('jump').textContent = 'Waiting for image';
+  loadTimer = setTimeout(showShift, 1300);
+}
+byId('reserveSpace').onchange = byId('loadPhoto').onclick = replayPhoto;
+function measureStory() {
+  if (story.hasAttribute('data-waiting')) return;
+  story.setAttribute('data-waiting', '');
+  showShift();
+}
+new ResizeObserver(measureStory).observe(story);
+measureStory();
+
+// Unit step response, at rest at t = 0. Both views use this exact solution.
+let springFrame;
+const rail = document.querySelector('.springRail');
+const springSeconds = 3;
+function response(t) {
+  const z = byId('damping').valueAsNumber / 100;
+  const u = 15 * t;
+  if (z === 1) return 1 - (1 + u) * Math.exp(-u);
+  const b = Math.sqrt(Math.abs(1 - z * z));
+  const c = z < 1 ? Math.cos : Math.cosh;
+  const s = z < 1 ? Math.sin : Math.sinh;
+  return 1 - Math.exp(-z * u) * (c(b * u) + z / b * s(b * u));
+}
+function placeSpring(t) {
+  const value = response(t);
+  rail.style.setProperty('--spring-x', value * 55 + '%');
+  byId('tracer').setAttribute('cx', 360 * t / springSeconds);
+  byId('tracer').setAttribute('cy', 136 - 72 * value);
+}
+function drawSpring() {
+  cancelAnimationFrame(springFrame);
+  const z = byId('damping').valueAsNumber / 100;
+  showRange('damping', z.toFixed(2));
+  byId('regime').textContent = z < 1 ? 'Underdamped' : z === 1 ? 'Critical damping' : 'Overdamped';
+  const peak = z < 1 ? 100 * Math.exp(-Math.PI * z / Math.sqrt(1 - z * z)) : 0;
+  byId('peak').textContent = (peak > 0 && peak < 1 ? '<1' : Math.round(peak)) + '% overshoot';
+  byId('trajectory').setAttribute('d', Array.from({length:361}, (_, x) =>
+    (x ? 'L' : 'M') + x + ' ' + (136 - 72 * response(x / 360 * springSeconds)).toFixed(2)).join(''));
+  placeSpring(z < 1 ? Math.min(.55, Math.PI / (15 * Math.sqrt(1 - z * z))) : .5);
+}
+function releaseSpring() {
+  cancelAnimationFrame(springFrame);
+  const start = performance.now();
+  const step = now => {
+    const t = Math.min(springSeconds, Math.max(0, now - start) / 1000);
+    placeSpring(t);
+    if (t < springSeconds) springFrame = requestAnimationFrame(step);
+  };
+  step(start);
+}
+function springPreference() {
+  drawSpring();
+  byId('launchSpring').textContent = reduced.matches ? 'Step 50 ms' : 'Release';
+}
+byId('damping').oninput = drawSpring;
+byId('critical').onclick = () => {
+  byId('damping').value = 100;
+  drawSpring();
+  if (!reduced.matches) releaseSpring();
+};
+byId('launchSpring').onclick = () => {
+  if (!reduced.matches) return releaseSpring();
+  const t = Number(byId('tracer').getAttribute('cx')) / 360 * springSeconds;
+  placeSpring(t >= springSeconds ? 0 : Math.min(springSeconds, t + .05));
+};
+reduced.addEventListener('change', springPreference);
+springPreference();
+
+// 19 · Count lines from rendered text ranges without changing the wrap.
+const headline = byId('headline');
+function countWords() {
+  const lines = new Map();
+  const range = document.createRange();
+  for (const word of headline.textContent.matchAll(/\S+/g)) {
+    range.setStart(headline.firstChild, word.index);
+    range.setEnd(headline.firstChild, word.index + word[0].length);
+    const top = Math.round(range.getBoundingClientRect().top);
+    lines.set(top, (lines.get(top) || 0) + 1);
+  }
+  byId('wordCounts').textContent = [...lines.values()].join(' · ');
+}
+function changeMeasure() {
+  const measure = byId('measureTitle').value + '%';
+  showRange('measureTitle', measure);
+  headline.parentElement.style.setProperty('--measure-title', measure);
+  countWords();
+}
+byId('measureTitle').oninput = changeMeasure;
+byId('wrapTitle').onchange = countWords;
+new ResizeObserver(countWords).observe(headline);
+document.fonts.ready.then(countWords);
+changeMeasure();
+
+// 20–22 · A single control drives both the diagram and its measurements.
+function mixSamples() {
+  const value = byId('blend').value + '%';
+  showRange('blend', value);
+  byId('mixing').style.setProperty('--blend', value);
+}
+byId('blend').oninput = mixSamples;
+mixSamples();
+
+function cropLandscape() {
+  const value = byId('focusX').value + '%';
+  showRange('focusX', value);
+  byId('crop').style.setProperty('--focus-x', value);
+}
+byId('focusX').oninput = cropLandscape;
+byId('findSun').onclick = () => {
+  // The sun is at x=208 in the 300-unit source image.
+  byId('focusX').value = Math.round(100 * (208 / 300 - 2 / 9) / (5 / 9));
+  cropLandscape();
+};
+cropLandscape();
+
+function chartBars() {
+  const base = byId('barStart').valueAsNumber;
+  showRange('barStart', String(base));
+  const values = [80,96];
+  document.querySelectorAll('.barPlot i').forEach((bar,i) =>
+    bar.style.setProperty('--fill', (values[i] - base) / (100 - base) * 100 + '%'));
+  document.querySelectorAll('.barTicks span').forEach((tick,i) =>
+    tick.textContent = base + (100 - base) * i / 2);
+  byId('barRatio').textContent = ((values[1] - base) / (values[0] - base)).toFixed(2) + '×';
+}
+byId('barStart').oninput = chartBars;
+byId('zeroBars').onclick = () => {
+  byId('barStart').value = 0;
+  chartBars();
+};
+chartBars();
+
+// 23 · Keep the user's input through validation. Nothing is submitted.
+const partySize = byId('partySize');
+function validateParty() {
+  const input = partySize.value.trim();
+  const valid = /^[1-6]$/.test(input);
+  partySize.setAttribute('aria-invalid', String(!valid));
+  byId('partyHint').textContent = valid ? 'Group saved for ' + input + '.' :
+    byId('explainError').checked ? 'Enter a whole number from 1 to 6.' : 'Invalid number';
+  return valid;
+}
+byId('partyForm').onsubmit = event => {
+  event.preventDefault();
+  if (!validateParty()) partySize.focus();
+};
+partySize.oninput = () => {
+  partySize.removeAttribute('aria-invalid');
+  byId('partyHint').textContent = 'Save to check the group size.';
+};
+byId('explainError').onchange = () => {
+  if (partySize.getAttribute('aria-invalid') === 'true') validateParty();
+};
+byId('partyForm').onreset = () => requestAnimationFrame(validateParty);
+
+// 24 · Keep each removed item in its original slot for a reversible demo.
+const savedRows = [...document.querySelectorAll('.savedTrails > div')];
+const removedRows = [];
+const undoButton = byId('restoreTrail');
+function reportTrails(message) {
+  byId('trailStatus').textContent = message;
+  undoButton.hidden = !removedRows.length || !byId('offerUndo').checked;
+}
+savedRows.forEach(row => {
+  row.querySelector('button').onclick = () => {
+    row.hidden = true;
+    removedRows.push(row);
+    reportTrails(row.querySelector('strong').textContent + ' removed');
+    const next = savedRows.find(item => !item.hidden);
+    (undoButton.hidden ? next?.querySelector('button') || byId('resetTrails') : undoButton).focus({preventScroll:true});
+  };
+});
+undoButton.onclick = () => {
+  const row = removedRows.pop();
+  row.hidden = false;
+  reportTrails(row.querySelector('strong').textContent + ' restored');
+  if (undoButton.hidden) row.querySelector('button').focus({preventScroll:true});
+};
+function resetTrails() {
+  removedRows.length = 0;
+  savedRows.forEach(row => row.hidden = false);
+  reportTrails('3 trails saved');
+}
+byId('offerUndo').onchange = byId('resetTrails').onclick = resetTrails;
+
+// 25 · Start each new sort at the currently visible positions.
+const hikes = document.querySelector('.hikes');
+const hikeRows = [...hikes.children];
+hikeRows[0].dataset.beacon = '';
+let byDistance = false;
+const studyEase = getComputedStyle(hikes).getPropertyValue('--ease-out').trim();
+function stopRows() {
+  hikeRows.forEach(row => row.getAnimations().forEach(animation => animation.cancel()));
+}
+byId('animateOrder').onchange = stopRows;
+byId('sortHikes').onclick = event => {
+  const before = hikeRows.map(row => row.getBoundingClientRect().top);
+  stopRows();
+  byDistance = !byDistance;
+  const order = hikeRows.slice();
+  if (byDistance) order.sort((a,b) => parseFloat(a.lastElementChild.textContent) - parseFloat(b.lastElementChild.textContent));
+  hikes.append(...order);
+  event.currentTarget.textContent = byDistance ? 'Sort by name' : 'Sort by distance';
+  if (reduced.matches || !byId('animateOrder').checked) return;
+  const offsets = hikeRows.map((row,i) => before[i] - row.getBoundingClientRect().top);
+  hikeRows.forEach((row,i) => row.animate([
+    {transform: 'translateY(' + offsets[i] + 'px)'}, {transform:'translateY(0)'}
+  ], {duration: 520, easing: studyEase}));
+};
+
+// 26 · The timing diagram remains useful even with motion disabled.
+const prints = [...document.querySelectorAll('.gallery > div')];
+const bars = prints.map(() => byId('stagger').querySelector('.delayDiagram').appendChild(document.createElement('i')));
+function planPrints(play = false) {
+  const delay = byId('lag').valueAsNumber;
+  const origin = byId('fromMiddle').checked ? 2 : 0;
+  const last = (4 - origin) * delay;
+  const total = normalTime + last;
+  showRange('lag', delay + ' ms');
+  byId('totalTime').textContent = total + ' ms total';
+  byId('waitTime').textContent = 'Last start · ' + last + ' ms';
+  byId('playPrints').disabled = reduced.matches;
+  prints.forEach((print,i) => {
+    const offset = Math.abs(i - origin) * delay;
+    bars[i].style.setProperty('--start-share', offset / total * 100 + '%');
+    bars[i].style.setProperty('--duration-share', normalTime / total * 100 + '%');
+    print.getAnimations().forEach(animation => animation.cancel());
+    if (play && !reduced.matches) print.animate([
+      {opacity:0, transform:'translateY(25%)'}, {opacity:1, transform:'translateY(0)'}
+    ], {duration: normalTime, delay: offset, fill: 'backwards', easing: studyEase});
+  });
+}
+byId('lag').oninput = () => planPrints();
+byId('lag').onchange = byId('playPrints').onclick = byId('fromMiddle').onchange = () => planPrints(true);
+reduced.addEventListener('change', () => {
+  stopRows();
+  planPrints();
+});
+planPrints();
+
+// 27 · Strength controls the color cue independently of shape.
+function tintRows() {
+  const mix = byId('rowStrength').value + '%';
+  byId('similarity').style.setProperty('--strength', mix);
+  showRange('rowStrength', mix);
+}
+byId('rowStrength').oninput = tintRows;
+tintRows();
+
+// 28 · Seat names and availability stay accessible in either visual mode.
+const seatMap = document.querySelector('.seatMap');
+const seats = [];
+for (let row = 1; row <= 5; row++) {
+  for (const letter of 'AB CD') {
+    if (letter === ' ') {
+      const aisle = document.createElement('span');
+      aisle.textContent = row;
+      seatMap.append(aisle);
+      continue;
+    }
+    const seat = document.createElement('button');
+    const id = row + letter;
+    const side = 'AD'.includes(letter) ? 'window' : 'aisle';
+    seat.disabled = ['1A','1C','2B','2D','3C','4A','4B','5D'].includes(id);
+    seat.setAttribute('aria-label', id + ', ' + side + (seat.disabled ? ', taken' : ', free'));
+    if (!seat.disabled) seat.setAttribute('aria-pressed', 'false');
+    seat.onclick = () => {
+      for (const other of seats) {
+        if (!other.disabled) other.setAttribute('aria-pressed', String(other === seat));
+        other.textContent = other === seat ? id : '';
+      }
+      byId('seatChoice').textContent = id + ' · ' + side;
+    };
+    seatMap.append(seat);
+    seats.push(seat);
+  }
+}
+
+// 29 · The same four controls switch between icons and labeled icons.
+const views = [...document.querySelectorAll('.guideTools button')];
+const viewDescriptions = ['Three routes start near the station.', 'Pine loop and River path are accessible by train.', 'North ridge requires a day permit.', 'Walkers recommend the ridge at sunrise.'];
+views.forEach((button,i) => {
+  button.setAttribute('aria-pressed', 'false');
+  button.onclick = () => {
+    for (const view of views) {
+      view.classList.toggle('cc-primary', view === button);
+      view.classList.toggle('cc-ghost', view !== button);
+      view.setAttribute('aria-pressed', String(view === button));
+    }
+    document.querySelector('.guideResult strong').textContent = button.getAttribute('aria-label');
+    document.querySelector('.guideResult span').textContent = viewDescriptions[i];
+  };
+});
+
+// 30 · Read the layout that CSS selected, including at fractional cell sizes.
+const storyFrame = document.querySelector('.storyFrame');
+function reportFrame() {
+  const cells = storyFrame.getBoundingClientRect().width / parseFloat(getComputedStyle(storyFrame).fontSize);
+  byId('frameMeasure').textContent = Math.round(cells) + ' cells';
+  byId('frameMode').textContent = getComputedStyle(storyFrame.firstElementChild).gridTemplateColumns.includes(' ') ? 'Side by side' : 'Stacked';
+}
+function fitStory() {
+  const width = byId('storyWidth').value + '%';
+  showRange('storyWidth', width);
+  storyFrame.style.setProperty('--story-width', width);
+  reportFrame();
+}
+byId('storyWidth').oninput = fitStory;
+byId('adaptStory').onchange = reportFrame;
+new ResizeObserver(reportFrame).observe(storyFrame);
+fitStory();
+
+// 31 · Test a live pointer or a repeatable diagonal in the same coordinate space.
+const flyout = document.querySelector('.flyout');
+const categoryRows = [...flyout.querySelectorAll('button')];
+const places = [['Ridge','Forest','Lakeside'],['Cabins','Lodges','Camping'],['Kayak','Walking','Cycling']];
+let menuFrame, menuTimer, menuIndex = 0;
+let anchorX = 17, anchorY = 100 / 6;
+function openCategory(index) {
+  menuIndex = index;
+  categoryRows.forEach((row,i) => {
+    row.classList.toggle('cc-primary', i === index);
+    row.classList.toggle('cc-ghost', i !== index);
+    row.setAttribute('aria-pressed', String(i === index));
+  });
+  flyout.querySelectorAll('.destinations span').forEach((item,i) => item.textContent = places[index][i]);
+  byId('menuOutcome').textContent = categoryRows[index].textContent + ' open · ' + places[index][2] + ' available';
+}
+function setAnchor(x,y) {
+  anchorX = x;
+  anchorY = y;
+  flyout.querySelector('polygon').setAttribute('points', x + ',' + y + ' 45,0 45,100');
+}
+function inCorridor(x,y) {
+  if (!byId('safeMenu').checked || x < anchorX || anchorX >= 45) return false;
+  const progress = (x - anchorX) / (45 - anchorX);
+  return y >= anchorY * (1 - progress) && y <= anchorY + (100 - anchorY) * progress;
+}
+function stopMenu() {
+  clearTimeout(menuTimer);
+  cancelAnimationFrame(menuFrame);
+}
+function previewMenu(percent) {
+  flyout.removeAttribute('data-live');
+  setAnchor(17, 100 / 6);
+  byId('pathStep').value = percent;
+  showRange('pathStep', Math.round(percent) + '%');
+  const x = 17 + 55 * percent / 100;
+  const y = (1 + 4 * percent / 100) * 100 / 6;
+  flyout.style.setProperty('--pointer-x', x + '%');
+  flyout.style.setProperty('--pointer-y', y + '%');
+  const index = y < 100 / 3 || inCorridor(x,y) ? 0 : 1;
+  if (menuIndex !== index) openCategory(index);
+}
+categoryRows.forEach((button,i) => button.onclick = () => {
+  stopMenu();
+  flyout.dataset.live = '';
+  setAnchor(17, (i + .5) * 100 / 3);
+  openCategory(i);
+});
+flyout.onpointermove = event => {
+  if (event.pointerType === 'touch') return;
+  stopMenu();
+  flyout.dataset.live = '';
+  const rect = flyout.getBoundingClientRect();
+  const x = (event.clientX - rect.left) * 100 / rect.width;
+  const y = (event.clientY - rect.top) * 100 / rect.height;
+  if (x >= 45) return;
+  const next = Math.max(0,Math.min(2,Math.floor(y * 3 / 100)));
+  const enter = () => {
+    if (next !== menuIndex) openCategory(next);
+    setAnchor(x,y);
+  };
+  if (next !== menuIndex && inCorridor(x,y)) menuTimer = setTimeout(enter, 320);
+  else enter();
+};
+flyout.onpointerleave = () => clearTimeout(menuTimer);
+byId('safeMenu').onchange = byId('pathStep').oninput = () => {
+  stopMenu();
+  previewMenu(byId('pathStep').valueAsNumber);
+};
+byId('runPath').onclick = () => {
+  stopMenu();
+  if (reduced.matches) {
+    const current = byId('pathStep').valueAsNumber;
+    return previewMenu(current === 100 ? 0 : Math.min(100, current + 25));
+  }
+  const start = performance.now();
+  function travel(now) {
+    const p = Math.min(100, Math.max(0, now - start) / 14);
+    previewMenu(p);
+    if (p < 100) menuFrame = requestAnimationFrame(travel);
+  }
+  travel(start);
+};
+openCategory(0);
+previewMenu(45);
+
+// 32 · Never expose the visual overshoot as a value.
+const rubber = document.querySelector('.rubber');
+const railBox = rubber.firstElementChild;
+let volume = 72, releaseTimer;
+function setVolume(raw, returning = false) {
+  const resistance = byId('resistance').valueAsNumber;
+  const bounded = Math.min(100,Math.max(0,raw));
+  volume = Math.round(bounded);
+  const delta = raw - bounded;
+  const stretch = byId('giveTrack').checked ? Math.sign(delta) * 8 * (1 - Math.exp(-Math.abs(delta) / (4 * resistance))) : 0;
+  rubber.toggleAttribute('data-return', returning);
+  rubber.style.setProperty('--volume', volume + '%');
+  rubber.style.setProperty('--pull', stretch + '%');
+  rubber.style.setProperty('--knob', stretch < 0 ? '0%' : '100%');
+  rubber.setAttribute('aria-valuenow', volume);
+  rubber.setAttribute('aria-valuetext', volume + '%');
+  byId('volumeText').textContent = volume + '%';
+  byId('extraPull').textContent = stretch ? Math.abs(stretch).toFixed(1) + '% extra' : delta ? 'At limit' : 'At rest';
+}
+function dragVolume(event) {
+  const rect = railBox.getBoundingClientRect();
+  setVolume((event.clientX - rect.left) / rect.width * 100);
+}
+rubber.onpointerdown = event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  clearTimeout(releaseTimer);
+  rubber.setPointerCapture(event.pointerId);
+  dragVolume(event);
+};
+rubber.onpointermove = event => {
+  if (rubber.hasPointerCapture(event.pointerId)) dragVolume(event);
+};
+rubber.onlostpointercapture = () => setVolume(volume,true);
+rubber.onkeydown = event => {
+  const value = {Home:0,End:100,ArrowRight:volume+1,ArrowLeft:volume-1,ArrowUp:volume+1,ArrowDown:volume-1}[event.key];
+  if (value === undefined) return;
+  event.preventDefault();
+  clearTimeout(releaseTimer);
+  setVolume(Math.max(0,Math.min(100,value)));
+};
+byId('pullEnd').onclick = () => {
+  clearTimeout(releaseTimer);
+  setVolume(120);
+  releaseTimer = setTimeout(() => setVolume(100,true), 750);
+};
+byId('giveTrack').onchange = byId('resistance').oninput = () => {
+  clearTimeout(releaseTimer);
+  showRange('resistance', byId('resistance').value + ' / 8');
+  setVolume(volume);
+};
+byId('resistance').oninput();
+function pathPreference() {
+  stopMenu();
+  byId('runPath').textContent = reduced.matches ? 'Step path' : 'Replay path';
+}
+reduced.addEventListener('change',pathPreference);
+pathPreference();
+
+
+// 33 · Both forms read the same local selections. Continue only previews them.
+const teamSizes = ['1–3', '4–10', '11–25', '26–50', '51+'];
+const workspaceTools = ['Claude', 'Cursor', 'ChatGPT', 'Dovetail', 'Figma', 'Framer', 'Notion', 'Slack'];
+const pickedTools = new Set(['Cursor', 'Figma', 'Framer']);
+const teamSelect = byId('teamSelect');
+const toolsMenu = byId('toolsMenu');
+const reviewSetup = byId('reviewSetup');
+
+function choiceRow(parent, label, type) {
+  const row = document.createElement('label');
+  row.className = 'choice';
+  const control = document.createElement('input');
+  control.type = type;
+  control.value = label;
+  const text = document.createElement('span');
+  text.className = 'choice-label';
+  text.textContent = label;
+  row.append(control, text);
+  parent.append(row);
+  return control;
+}
+const teamRadios = teamSizes.map(size => {
+  teamSelect.add(new Option(size, size));
+  const radio = choiceRow(byId('teamOptions'), size, 'radio');
+  radio.name = 'teamSize';
+  radio.onchange = () => { teamSelect.value = size; };
+  return radio;
+});
+teamSelect.onchange = () => { teamRadios[teamSelect.selectedIndex].checked = true; };
+teamSelect.selectedIndex = 2;
+teamSelect.onchange();
+
+const toolPairs = workspaceTools.map(tool => {
+  const checkbox = choiceRow(byId('toolOptions'), tool, 'checkbox');
+  const chip = document.createElement('button');
+  chip.className = 'button cc-outline';
+  chip.textContent = tool;
+  byId('toolChips').append(chip);
+  chip.onclick = () => checkbox.click();
+  checkbox.onchange = () => {
+    if (checkbox.checked) pickedTools.add(tool);
+    else pickedTools.delete(tool);
+    syncToolChoices();
+  };
+  return { checkbox, chip, tool };
+});
+function syncToolChoices() {
+  for (const {checkbox, chip, tool} of toolPairs) {
+    checkbox.checked = pickedTools.has(tool);
+    chip.setAttribute('aria-pressed', String(checkbox.checked));
+  }
+  const n = pickedTools.size;
+  byId('toolsSummary').textContent = n ? n + (n === 1 ? ' tool selected' : ' tools selected') : 'Select tools';
+}
+function reviewChoices(review) {
+  toolsMenu.open = false;
+  byId('setupFields').hidden = review;
+  const summary = byId('setupReview');
+  summary.hidden = !review;
+  reviewSetup.textContent = review ? 'Edit answers' : 'Continue';
+  if (!review) return;
+  const size = document.createElement('strong');
+  size.textContent = teamSelect.value + ' people';
+  const tools = document.createElement('span');
+  tools.textContent = workspaceTools.filter(tool => pickedTools.has(tool)).join(' · ') || 'No tools selected';
+  summary.replaceChildren(size, tools);
+}
+reviewSetup.onclick = () => reviewChoices(byId('setupReview').hidden);
+function showControls(mode) {
+  reviewChoices(false);
+  byId('teamMenu').hidden = mode !== 'menus';
+  byId('teamList').hidden = mode === 'menus';
+  toolsMenu.hidden = mode === 'chips';
+  byId('toolChips').hidden = mode !== 'chips';
+  byId('toolsPrompt').textContent = mode === 'chips' ? 'Which tools do you use?' : 'Tools';
+  byId('choiceNote').textContent = {
+    menus: 'Open each menu to find out what’s available and how many answers you can choose.',
+    radios: 'All five team sizes are visible. Choosing a new size replaces the old one.',
+    chips: 'Change the team size, then add a tool. Only the tools let you keep your previous picks.'
+  }[mode];
+}
+syncToolChoices();
 
 // Use one lattice across the page, including the dots behind each example.
 // The image absorbs rounding in the two held cards, preserving their insets.

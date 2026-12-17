@@ -493,4 +493,298 @@ footer { padding-block: var(--sp-3); }
   border-radius: var(--r-round);
 }
 
+/* 15 · Move the glyph inside a fixed control. */
+.players { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); text-align: center; padding-block: var(--sp-2); }
+.players > div { align-items: center; --stack-gap: var(--sp-2); }
+.disc {
+  width: min(78%, var(--sp-12));
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-round);
+  color: var(--white);
+  background: var(--accent);
+  position: relative;
+}
+.disc svg:not(.icon) { width: 36%; }
+.players > div:last-child svg { translate: var(--nudge) 0; }
+#optics:has(#bounds:checked) .disc svg { outline: var(--line) dashed var(--white); }
+#optics:has(#bounds:checked) .disc::after {
+  content: "";
+  position: absolute;
+  inset: 0 50% 0 auto;
+  border-left: var(--line) dashed var(--seed-own-orange);
+}
+
+/* 16 · The legend and the end labels use the same series order. */
+#labels .lesson { --stack-gap: var(--sp-1h); }
+.trail-key { --cluster-gap: var(--sp-1); }
+.trail-key span, .plot > strong, .readings span, .hours {
+  font-size: var(--fs-control-sm);
+  font-weight: var(--fw-label);
+}
+.trail-key span, .plot > strong, .readings span { color: var(--series); }
+.trail-key span::before {
+  content: "";
+  display: inline-block;
+  width: var(--sp-1);
+  margin-inline-end: var(--sp-h);
+  vertical-align: middle;
+  border-top: var(--sp-q) solid currentColor;
+}
+.plot { position: relative; margin-inline: var(--sp-h); margin-bottom: var(--sp-2); }
+.plot svg { display: block; height: var(--sp-12); overflow: visible; }
+.plot > strong { position: absolute; left: calc(100% + var(--sp-1)); top: var(--end); translate: 0 -50%; }
+.hours { position: absolute; inset: 100% 0 auto; display: flex; justify-content: space-between; color: var(--text-tertiary); }
+#labels:has(#direct:checked) .plot { margin-inline-end: var(--sp-6); }
+#labels:has(#direct:checked) .trail-key, #labels:not(:has(#direct:checked)) .plot > strong { visibility: hidden; }
+.readings { display: grid; grid-template-columns: repeat(3, 1fr); border-top: var(--hair) solid var(--border); padding-top: var(--sp-1); }
+.readings strong { display: block; font-size: var(--fs-control-lg); color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* 17 · A stable viewport isolates the layout shift inside the article. */
+.story { --photo-width: 3; }
+.preview { aspect-ratio: var(--photo-width) / 1; background: var(--bg-sunken); border-radius: var(--r-1); overflow: hidden; }
+.preview img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.story .metadata { --stack-gap: var(--sp-h); padding-top: var(--sp-1); }
+#stability:has(#reserveSpace:not(:checked)) .story[data-waiting] .preview { display: none; }
+#stability:has(#reserveSpace:not(:checked)) .story[data-waiting] .metadata { padding-bottom: calc(100% / var(--photo-width)); }
+.story[data-waiting] img { visibility: hidden; }
+#jump { font-variant-numeric: tabular-nums; }
+
+/* 18 · The rail and the graph both show the same spring position. */
+.springRail {
+  position: relative;
+  height: var(--sp-q);
+  margin: var(--sp-2) var(--sp-1);
+  background: var(--bg-sunken);
+}
+.springRail::before {
+  content: "";
+  position: absolute;
+  inset-block: calc(-1 * var(--sp-1h));
+  left: 55%;
+  border-left: var(--line) dashed var(--text-secondary);
+}
+.springRail i {
+  position: absolute;
+  top: 50%;
+  left: var(--spring-x);
+  translate: -50% -50%;
+  width: var(--sp-2);
+  aspect-ratio: 1;
+  border-radius: var(--r-round);
+  background: var(--accent);
+}
+.trace { height: var(--sp-12); overflow: visible; background: var(--bg-raised-2); border-radius: var(--r-1); }
+
+/* 19 · Keep the measure independent of the heading's type scale. */
+.columnDemo {
+  width: var(--measure-title);
+  border-inline-end: var(--line) dashed var(--accent);
+  padding-inline-end: var(--sp-h);
+  min-height: var(--sp-12);
+  display: grid;
+  align-items: center;
+}
+#balance:not(:has(#wrapTitle:checked)) #headline { text-wrap: wrap; }
+#balance:has(#wrapTitle:checked) #headline { text-wrap: balance; }
+#headline { overflow-wrap: anywhere; }
+
+/* 20 · Identical stops and a shared cursor, in two color spaces. */
+.gradientRow {
+  --space: srgb;
+  --from: var(--seed-own-brand);
+  --to: var(--seed-own-orange);
+  --stack-gap: var(--sp-1);
+}
+.gradientRow + .gradientRow { --space: oklch; }
+.gradientRow i {
+  width: var(--sp-3);
+  aspect-ratio: 1;
+  border-radius: var(--r-round);
+  background: color-mix(in var(--space), var(--to) var(--blend), var(--from));
+}
+.ramp {
+  background: linear-gradient(90deg in var(--space), var(--from), var(--to));
+  height: var(--sp-5);
+  border-radius: var(--r-h);
+  position: relative;
+}
+.ramp::after {
+  content: "";
+  position: absolute;
+  inset-block: calc(-1 * var(--sp-q));
+  left: var(--blend);
+  translate: -50% 0;
+  width: var(--sp-h);
+  border-radius: var(--r-round);
+  background: var(--white);
+  box-shadow: 0 0 0 var(--line) var(--text);
+}
+
+/* 21 · Portrait crop length is 4/9 of the original width. */
+.cropPair { display: grid; grid-template-columns: 9fr 4fr; gap: var(--sp-1); }
+.cropPair > div { --stack-gap: var(--sp-1); text-align: center; }
+.cropSource, .cropResult { position: relative; overflow: hidden; border-radius: var(--r-1); }
+.cropSource { aspect-ratio: 3 / 2; }
+.cropResult { aspect-ratio: 2 / 3; }
+.cropPair img { width: 100%; height: 100%; object-fit: cover; display: block; object-position: var(--focus-x) center; }
+.cropSource i {
+  position: absolute;
+  inset-block: 0;
+  width: calc(100% * 4 / 9);
+  left: calc(var(--focus-x) * 5 / 9);
+  border: calc(2 * var(--line)) solid var(--white);
+  box-shadow: 0 0 0 var(--sp-12) color-mix(in oklab, var(--black) 54%, transparent);
+}
+#findSun { align-self: center; }
+
+/* 22 · Plot and tick labels use the same domain. */
+.barPlot {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--sp-1);
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.barPlot > div:not(.barTicks) {
+  background: var(--bg-sunken);
+  border-inline-start: var(--line) solid var(--text-secondary);
+  height: var(--sp-3);
+}
+.barPlot i { display: block; height: 100%; width: var(--fill); background: var(--accent); }
+.barTicks { grid-column: 2; display: flex; justify-content: space-between; font-size: var(--fs-control-sm); color: var(--text-secondary); }
+
+/* 23–25 · Local examples only. */
+#partyForm { --stack-gap: var(--sp-2); }
+#partyForm:has([aria-invalid="true"]) #partyHint { --hint-ink: var(--alert); }
+#partyHint { color: var(--hint-ink, var(--text-secondary)); }
+.savedTrails, .hikes { --stack-gap: var(--sp-h); }
+.savedTrails { min-height: calc(var(--sp-12) + var(--sp-1)); }
+.savedTrails > div, .hikes > div { min-height: var(--sp-4); padding-inline: var(--sp-1); }
+.savedTrails > div { border-top: var(--hair) solid var(--border); }
+#undo [hidden] { display: none; }
+.feedback { background: var(--bg-sunken); border-radius: var(--r-1); padding: var(--sp-1); line-height: var(--sp-3); font-size: var(--fs-control-sm); }
+.hikes > div { border-radius: var(--r-h); font-variant-numeric: tabular-nums; background: var(--bg-raised-2); }
+.hikes > div[data-beacon] { background: var(--accent); z-index: 1; }
+.lesson .hikes [data-beacon] :is(strong, span) { color: var(--accent-ink); }
+
+/* 26 · The bars below the prints share their colors and playback times. */
+.gallery, .delayDiagram { display: grid; gap: var(--sp-h); }
+.gallery { grid-template-columns: repeat(5, minmax(0,1fr)); }
+.gallery > div, .delayDiagram i { --print: var(--kind-event); background: var(--print); border-radius: var(--r-h); overflow: hidden; }
+:is(.gallery, .delayDiagram) > :nth-child(2) { --print: var(--seed-own-orange); }
+:is(.gallery, .delayDiagram) > :nth-child(3) { --print: var(--kind-group); }
+:is(.gallery, .delayDiagram) > :nth-child(4) { --print: var(--accent); }
+:is(.gallery, .delayDiagram) > :nth-child(5) { --print: var(--kind-course); }
+.gallery svg { display: block; }
+.delayDiagram i { height: var(--sp-h); width: var(--duration-share); margin-inline-start: var(--start-share); }
+@media (prefers-reduced-motion: no-preference) {
+  .barPlot i { transition: width var(--dur-in) var(--ease-out); }
+}
+
+/* 27 · Change the grouping cues without moving any marks. */
+.groupDots { display: grid; gap: var(--sp-1); width: min(100%, calc(23 * var(--u))); margin: var(--sp-1) auto; }
+.groupDots > div { display: grid; grid-template-columns: repeat(8,1fr); gap: var(--sp-1); --row-ink: var(--accent); }
+.groupDots > div:nth-child(even) { --row-ink: var(--kind-event); }
+.groupDots i { aspect-ratio: 1; background: color-mix(in oklab, var(--row-ink) var(--strength), var(--text-secondary)); border-radius: var(--r-round); }
+#similarity:has(#shapeBands:checked) .groupDots i:nth-child(even) { border-radius: var(--sp-q); }
+
+/* 28 · An aisle separates the two pairs of seats. */
+.seatMap { display: grid; grid-template-columns: repeat(2,1fr) var(--sp-3) repeat(2,1fr); gap: var(--sp-h); width: min(100%, calc(21 * var(--u))); margin-inline: auto; align-items: center; text-align: center; }
+.seatMap > span { color: var(--text-tertiary); font-size: var(--fs-control-sm); }
+.seatMap button, .seatKey i {
+  --seat-color: var(--ok);
+  background: color-mix(in oklab, var(--seat-color) 38%, var(--white));
+  color: var(--text);
+  border: var(--line) solid color-mix(in oklab, var(--seat-color) 75%, var(--text));
+  border-radius: var(--r-h);
+  display: grid;
+  place-items: center;
+}
+.seatMap button { height: var(--sp-3); padding: 0; cursor: pointer; font-weight: var(--fw-label); }
+.seatMap button:disabled, .seatKey i[data-taken] { --seat-color: var(--alert); cursor: default; opacity: 1; }
+.seatMap button[aria-pressed="true"] { background: var(--text); color: var(--bg-raised); border-color: var(--text); }
+.seatKey { display: flex; align-items: center; gap: var(--sp-h); }
+.seatKey i { width: var(--sp-1h); aspect-ratio: 1; font-style: normal; line-height: 1; }
+#seats:has(#seatMarks:checked) :is(.seatMap button:disabled, .seatKey i[data-taken])::before { content: "×"; }
+#seats:has(#monoSeats:checked) :is(.seatMap, .seatKey) { filter: grayscale(1); }
+
+/* 29 · Keep each button in place when its caption appears. */
+.guideTools { display: grid; grid-template-columns: repeat(4,1fr); gap: var(--sp-q); }
+.guideTools .button { --btn-h: var(--sp-6); --btn-pad: 0; --btn-radius: var(--r-1); --btn-fs: var(--fs-control-sm); }
+.guideTools .button > span { display: grid; justify-items: center; gap: var(--sp-h); line-height: 1.1; }
+.guideTools .button .icon { --icon-size: var(--sp-2); }
+#meaning:not(:has(#nameIcons:checked)) .guideTools span > span { display: none; }
+.guideResult { --stack-gap: var(--sp-h); background: var(--bg-sunken); border-radius: var(--r-1); padding: var(--sp-1h); }
+.guideResult span { color: var(--text-secondary); }
+
+/* 30 · The query's em unit is local to this measuring frame. */
+.storyFrame {
+  container: feature / inline-size;
+  font-size: var(--u);
+  width: round(down, var(--story-width), var(--u));
+  margin-inline: auto;
+  outline: var(--line) dashed var(--accent);
+}
+.featureStory { display: grid; align-items: center; grid-template-columns: 42% minmax(0,1fr); gap: var(--sp-1); padding: var(--sp-1); }
+.featureStory img { width: 100%; height: var(--sp-8); object-fit: cover; border-radius: var(--r-h); }
+.featureStory > div { --stack-gap: var(--sp-h); overflow-wrap: anywhere; }
+.featureStory span { color: var(--text-tertiary); }
+@container feature (width < 25em) {
+  #container:has(#adaptStory:checked) .featureStory { grid-template-columns: 1fr; }
+}
+
+/* 31 · The diagram and the hit test use the same normalized coordinates. */
+.flyout { display: grid; grid-template-columns: 45% 55%; position: relative; background: var(--bg-raised-2); border-radius: var(--r-1); }
+.categories .button { --btn-h: var(--sp-4); --btn-pad: 0; --btn-radius: var(--r-1); }
+.destinations { display: grid; grid-template-rows: repeat(3,1fr); border-left: var(--line) solid var(--border); }
+.destinations span { display: flex; justify-content: center; align-items: center; font-size: var(--fs-control-md); font-weight: var(--fw-label); }
+.destinations span:last-child { color: var(--accent); }
+.flyout svg, .flyout i { position: absolute; pointer-events: none; }
+.flyout svg { inset: 0; height: 100%; }
+.flyout polygon { fill: color-mix(in oklab, var(--accent) 21%, transparent); }
+.flyout path { stroke: var(--text); fill: none; }
+.flyout i { left: var(--pointer-x); top: var(--pointer-y); width: var(--sp-1); aspect-ratio: 1; border-radius: var(--r-round); background: var(--seed-own-orange); box-shadow: 0 0 0 calc(2 * var(--line)) var(--white); translate: -50% -50%; }
+#corridor:not(:has(#safeMenu:checked)) polygon, .flyout[data-live] :is(i,path) { visibility: hidden; }
+#menuOutcome { color: var(--text-secondary); }
+
+/* 32 · The slider's travel stops at the marks. Only the drawing stretches. */
+.rubber { padding: var(--sp-4) var(--sp-3); cursor: ew-resize; touch-action: pan-y; user-select: none; border-radius: var(--r-1); }
+.rubber:focus-visible { outline: var(--line) solid var(--accent); }
+.volumeRail { position: relative; height: var(--sp-h); border-radius: var(--r-round); background: var(--bg-sunken); }
+.volumeRail::before, .volumeRail::after { content: ""; position: absolute; inset-block: calc(-1 * var(--sp-1)); width: var(--line); background: var(--border-strong); }
+.volumeRail::after { right: 0; }
+.volumeRail i { position: absolute; inset-block: 0; left: min(0%, var(--pull)); right: calc(100% - var(--volume) - max(0%, var(--pull))); background: var(--accent); border-radius: var(--r-round); z-index: 1; }
+.volumeRail i::after { content: ""; position: absolute; left: var(--knob); top: 50%; width: var(--sp-2); aspect-ratio: 1; translate: -50% -50%; border-radius: var(--r-round); background: var(--accent); box-shadow: 0 0 0 calc(2 * var(--line)) var(--white); }
+@media (prefers-reduced-motion: no-preference) {
+  .rubber[data-return] .volumeRail i { transition: left var(--dur-in-slow) var(--ease-out), right var(--dur-in-slow) var(--ease-out); }
+  .groupDots i { transition: background-color var(--dur-in), border-radius var(--dur-in); }
+}
+
+/* 33 · Keep the same answers when the controls change. */
+#choices [hidden] { display: none; }
+#choices .lesson { width: min(round(down, 92%, var(--u)), calc(34 * var(--u))); }
+#choices .controls { --tab-pad: var(--sp-1); }
+#choices .stage { min-height: calc(49 * var(--u)); }
+.setupProgress { display: flex; gap: var(--sp-q); width: calc(10 * var(--u)); }
+.setupProgress i { flex: 1; height: var(--sp-q); border-radius: var(--r-round); background: var(--accent); }
+.setupProgress i:last-child { background: var(--border); }
+.setupFields { --stack-gap: var(--sp-2); }
+.setupGroup { --stack-gap: var(--sp-1); }
+#teamOptions, #toolOptions { display: grid; gap: var(--sp-h); }
+#teamOptions .choice, #toolOptions .choice { --choice-row: var(--sp-2); }
+#toolChips { --cluster-gap: var(--sp-h); }
+#toolChips .button { --btn-pad: var(--sp-1); --btn-h: var(--sp-3); --btn-radius: var(--r-round); }
+#toolChips .button[aria-pressed="true"] {
+  --btn-color: var(--accent);
+  --btn-tint: 10%;
+}
+#toolsSummary { --btn-radius: var(--r-h); }
+#toolsSummary::-webkit-details-marker { display: none; }
+#toolsSummary::after { content: "⌄"; margin-inline-start: auto; }
+#toolsMenu[open] #toolsSummary::after { rotate: 180deg; }
+#toolOptions { padding: var(--sp-1); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#setupReview { padding: var(--sp-1h); border-radius: var(--r-1); background: var(--bg-sunken); }
+#setupReview span { color: var(--text-secondary); }
 

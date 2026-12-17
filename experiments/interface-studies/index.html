@@ -450,18 +450,18 @@
     <div class="stack copy">
       <span class="t-eyebrow">13 / ZOOM ORIGIN</span>
       <h2 class="t-h2">Keep the pin still</h2>
-      <p>Pick a landmark and zoom in. When the map grows from its center, the landmark drifts. Anchor the zoom to the pin and it stays under your finger.</p>
+      <p>Pick a landmark and zoom in. When the map grows from its center, the landmark drifts. Anchor the zoom to the pin to keep it in view.</p>
       <div class="controls stack">
         <label class="cluster t-sm" for="magnify">Zoom<output id="magnifyValue" for="magnify"></output></label>
         <input class="range" id="magnify" type="range" min="100" max="300" value="175">
       </div>
       <label class="switch"><input class="u-sr-only" type="checkbox" role="switch" id="pinZoom" checked><span class="switch-label">Anchor to selected pin</span></label>
       <p class="recipe t-xs">The map clips at <code>--r-1</code>. CSS <code>transform-origin</code> uses the selected pin’s coordinates. The slider changes only the scale.</p>
-      <a class="t-sm" href="https://rauno.me/craft/interaction-design/">Rauno Freiberg · Invisible Details of Interaction Design ↗</a>
+      <a class="t-sm" href="https://rauno.me/craft/interaction-design">Rauno Freiberg · Invisible Details of Interaction Design ↗</a>
     </div>
     <figure class="stage demo">
       <div class="example card stack lesson" data-product="studies" data-theme="light">
-        <div class="cluster spread"><strong class="t-lg">Lake district</strong><span id="landmark" class="t-sm">A · Lookout</span></div>
+        <div class="cluster spread"><strong class="t-lg">Lake district</strong><span id="landmark" class="t-sm">Lookout</span></div>
         <div class="atlas">
           <svg viewBox="0 0 360 230" role="img" aria-label="Trail between a lookout, a bridge and a cove">
             <rect width="360" height="230" fill="var(--land)"/>
@@ -486,9 +486,9 @@
           <i aria-hidden="true"></i>
         </div>
         <div class="landmarks" role="group" aria-label="Choose a landmark">
-          <button class="button cc-sm" data-x="83" data-y="69">Lookout</button>
-          <button class="button cc-sm" data-x="284" data-y="85">Bridge</button>
-          <button class="button cc-sm" data-x="169" data-y="128">Cove</button>
+          <button class="button cc-sm cc-block" data-x="83" data-y="69">Lookout</button>
+          <button class="button cc-sm cc-block" data-x="284" data-y="85">Bridge</button>
+          <button class="button cc-sm cc-block" data-x="169" data-y="128">Cove</button>
         </div>
       </div>
     </figure>
@@ -498,7 +498,7 @@
     <div class="stack copy">
       <span class="t-eyebrow">14 / EASING</span>
       <h2 class="t-h2">Same time, different feel</h2>
-      <p>At halfway, how far has each dot moved? A linear motion covers equal distances each beat. Ease-out gets moving quickly and spends more time settling.</p>
+      <p>At halfway, how far has each dot moved? Linear motion covers equal distances each beat. Ease-out gets moving quickly and spends more time settling.</p>
       <div class="controls stack">
         <label class="cluster t-sm" for="moment">Elapsed time<output id="momentValue" for="moment"></output></label>
         <input class="range" id="moment" type="range" min="0" max="100" value="50">
@@ -519,6 +519,475 @@
           <div class="runway"><i></i></div>
         </div>
         <div class="cluster spread"><button class="button cc-primary" id="race">Play both</button><button class="button cc-ghost" id="halfway">Freeze at 50%</button></div>
+      </div>
+    </figure>
+  </section>
+
+  <section id="optics">
+    <div class="stack copy">
+      <span class="t-eyebrow">15 / OPTICAL CENTERING</span>
+      <h2 class="t-h2">Which looks centered?</h2>
+      <p>A play triangle carries more weight on the left. The first button centers its box. Nudge the second triangle until it looks balanced, then check the guides.</p>
+      <div class="controls stack">
+        <label class="cluster t-sm" for="nudge">Shift right<output id="nudgeValue" for="nudge"></output></label>
+        <input class="range" id="nudge" type="range" min="0" max="25" value="12">
+      </div>
+      <label class="switch"><input class="u-sr-only" type="checkbox" role="switch" id="bounds"><span class="switch-label">Show boxes and centerlines</span></label>
+      <p class="recipe t-xs">Use <code>--u</code> to size the control. Move only the artwork with <code>translate</code>. The percentage is relative to the triangle’s width.</p>
+      <a class="t-sm" href="https://www.sambitnayak.com/writing/optical-alignment">Sambit Nayak · Optical Alignment ↗</a>
+    </div>
+    <figure class="stage demo">
+      <div class="example card stack lesson" data-product="studies" data-theme="light">
+        <div class="players">
+          <div class="stack"><div class="disc"><svg viewBox="0 0 60 72" aria-hidden="true"><path fill="currentColor" d="M0 0 60 36 0 72Z"/></svg></div><strong class="t-sm">Box center</strong></div>
+          <div class="stack"><div class="disc"><svg viewBox="0 0 60 72" aria-hidden="true"><path fill="currentColor" d="M0 0 60 36 0 72Z"/></svg></div><strong class="t-sm">By eye</strong></div>
+        </div>
+      </div>
+    </figure>
+  </section>
+
+  <section id="labels">
+    <div class="stack copy">
+      <span class="t-eyebrow">16 / DIRECT LABELS</span>
+      <h2 class="t-h2">Follow the line</h2>
+      <p>Which trail was busiest at noon? Switch between the legend and labels beside the lines. Slide through the day to check your answer.</p>
+      <label class="switch"><input class="u-sr-only" type="checkbox" role="switch" id="direct" checked><span class="switch-label">Label lines directly</span></label>
+      <div class="controls stack">
+        <label class="cluster t-sm" for="hour">Time<output id="hourValue" for="hour"></output></label>
+        <input class="range" id="hour" type="range" min="8" max="16" value="12">
+      </div>
+      <p class="recipe t-xs">Use the same color token for each line and its label. A <code>.cluster</code> holds the legend. The plot uses an SVG with a separate column for names.</p>
+      <a class="t-sm" href="https://www.datawrapper.de/blog/line-charts">Datawrapper · Line charts ↗</a>
+    </div>
+    <figure class="stage demo">
+      <div class="example card stack lesson" data-product="studies" data-theme="light">
+        <div class="cluster spread"><strong class="t-lg">Trail traffic</strong><span class="t-sm">Hikers per hour</span></div>
+        <div class="cluster trail-key" aria-hidden="true"></div>
+        <div class="plot">
+          <svg viewBox="0 0 300 160" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 10H300M0 45H300M0 80H300M0 115H300M0 150H300" stroke="var(--border)"/>
+            <path id="cursorTime" stroke="var(--text-secondary)" stroke-dasharray="3 3"/>
+          </svg>
+          <div class="hours"><span>8 am</span><span>Noon</span><span>4 pm</span></div>
+        </div>
+        <div class="readings" role="status"></div>
+      </div>
+    </figure>
+  </section>
+
+  <section id="stability">
+    <div class="stack copy">
+      <span class="t-eyebrow">17 / LAYOUT SHIFT</span>
+      <h2 class="t-h2">Hold that space</h2>
+      <p>Watch the title as the photograph arrives. Without a reserved space, the whole story jumps. Replay with the gap held open and compare how far the title moves.</p>
+      <label class="switch"><input class="u-sr-only" type="checkbox" role="switch" id="reserveSpace"><span class="switch-label">Reserve image space</span></label>
+      <p class="recipe t-xs">Give the image an <code>aspect-ratio</code> before it loads. Use <code>--bg-sunken</code> for the placeholder and <code>--stack-gap</code> for the space below it.</p>
+      <a class="t-sm" href="https://web.dev/articles/optimize-cls">web.dev · Optimize layout shift ↗</a>
+    </div>
+    <figure class="stage demo">
+      <div class="example card stack lesson" data-product="studies" data-theme="light">
+        <div class="cluster spread"><strong class="t-eyebrow">FIELD JOURNAL</strong><span class="t-sm" id="loadStatus">Loaded</span></div>
+        <div class="story">
+          <div class="preview"><img src="summit.svg" alt="A sunset reflected on a mountain lake"></div>
+          <div class="stack metadata"><strong class="t-xl">The last light</strong><span>Lake Moraine · 4 min read</span></div>
+        </div>
+        <div class="cluster spread"><button class="button cc-primary" id="loadPhoto">Replay load</button><span class="t-sm" role="status" id="jump"></span></div>
+      </div>
+    </figure>
+  </section>
+
+  <section id="spring">
+    <div class="stack copy">
+      <span class="t-eyebrow">18 / SPRING DAMPING</span>
+      <h2 class="t-h2">How much bounce?</h2>
+      <p>The dashed line is the destination. A lightly damped spring shoots past it and swings back. Increase damping until the dot lands without overshooting.</p>
+      <div class="controls stack">
+        <label class="cluster t-sm" for="damping">Damping ratio<output id="dampingValue" for="damping"></output></label>
+        <input class="range" id="damping" type="range" min="10" max="150" value="32">
+      </div>
+      <p class="recipe t-xs">The graph and dot share one spring equation. Trellis supplies <code>--accent</code> and <code>--sp-2</code> for the dot. The spring is local to this example.</p>
+      <a class="t-sm" href="https://blog.maximeheckel.com/posts/the-physics-behind-spring-animations/">Maxime Heckel · The physics of springs ↗</a>
+    </div>
+    <figure class="stage demo">
+      <div class="example card stack lesson" data-product="studies" data-theme="light">
+        <div class="cluster spread"><strong class="t-lg" id="regime">Underdamped</strong><span id="peak" class="t-sm"></span></div>
+        <div class="springRail"><i></i></div>
+        <svg class="trace" viewBox="0 0 360 144" preserveAspectRatio="none" role="img" aria-label="Spring position over time. The dashed line marks the destination.">
+          <path d="M0 64H360" stroke="var(--text-tertiary)" stroke-dasharray="4 4"/>
+          <path id="trajectory" stroke="var(--accent)" stroke-width="2.5" fill="none" vector-effect="non-scaling-stroke"/>
+          <circle r="5" fill="var(--accent)" id="tracer"/>
+        </svg>
+        <div class="cluster spread"><button class="button cc-primary" id="launchSpring">Release</button><button class="button cc-ghost" id="critical">Critical damping</button></div>
+      </div>
+    </figure>
+  </section>
+
+  <section id="balance">
+    <div class="stack copy">
+      <span class="t-eyebrow">19 / HEADLINE WRAPPING</span>
+      <h2 class="t-h2">Give the last line room</h2>
+      <p>A short last line can make a headline feel top-heavy. Narrow the column, then switch on balancing. The words stay the same while the line breaks change.</p>
+      <div class="controls stack">
+        <label class="cluster t-sm" for="measureTitle">Column width<output id="measureTitleValue" for="measureTitle"></output></label>
+        <input class="range" id="measureTitle" type="range" min="60" max="100" value="86">
+      </div>
+      <label class="switch"><input class="u-sr-only" type="checkbox" role="switch" id="wrapTitle"><span class="switch-label">Balance the headline</span></label>
+      <p class="recipe t-xs">Start with <code>.t-h3</code> and <code>.t-serif</code>. Apply <code>text-wrap: balance</code> to the heading and keep the article body free to wrap normally.</p>
+      <a class="t-sm" href="https://developer.chrome.com/docs/css-ui/css-text-wrap-balance">Chrome for Developers · Text balancing ↗</a>
+    </div>
+    <figure class="stage demo">
+      <div class="example card stack lesson" data-product="studies" data-theme="light">
+        <div class="cluster spread"><strong class="t-eyebrow">FIELD NOTES</strong><span class="t-sm">Issue 08</span></div>
+        <div class="columnDemo">
+          <div class="t-h3 t-serif" id="headline">A quiet walk through the mountains at sunrise</div>
+        </div>
+        <div class="cluster spread t-sm"><span>Words per line</span><strong id="wordCounts"></strong></div>
+      </div>
+    </figure>
+  </section>
+
+  <section id="mixing">
+    <div class="stack copy">
+      <span class="t-eyebrow">20 / COLOR INTERPOLATION</span>
+      <h2 class="t-h2">Meet in the middle</h2>
+      <p>Both strips start and end with the same colors. Slide to the midpoint. One mix blends red, green and blue channels. The other travels through hues, keeping more color in the middle.</p>
+      <div class="controls stack">
+        <label class="cluster t-sm" for="blend">Mix position<output id="blendValue" for="blend"></output></label>
+        <input class="range" id="blend" type="range" min="0" max="100" value="50">
+      </div>
+      <p class="recipe t-xs">Both gradients use <code>--seed-own-brand</code> and <code>--seed-own-orange</code>. Change the interpolation space in <code>linear-gradient()</code> and <code>color-mix()</code>.</p>
+      <a class="t-sm" href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color-interpolation-method">MDN · Color interpolation ↗</a>
+    </div>
+    <figure class="stage demo">
+      <div class="example card stack lesson" data-product="studies" data-theme="light">
+        <div class="stack gradientRow"><div class="cluster spread"><strong>sRGB</strong><i aria-label="sRGB sample"></i></div><div class="ramp"></div></div>
+        <div class="stack gradientRow"><div class="cluster spread"><strong>OKLCH</strong><i aria-label="OKLCH sample"></i></div><div class="ramp"></div></div>
+      </div>
+    </figure>
+  </section>
+
+  <section id="crop">
+    <div class="stack copy">
+      <span class="t-eyebrow">21 / FOCAL POINT</span>
+      <h2 class="t-h2">Keep the sun in frame</h2>
+      <p>The outline shows which part of the landscape survives a portrait crop. Move the crop across the original until the sun sits comfortably inside the cover.</p>
+      <div class="controls stack">
+        <label class="cluster t-sm" for="focusX">Horizontal position<output id="focusXValue" for="focusX"></output></label>
+        <input class="range" id="focusX" type="range" min="0" max="100" value="50">
+      </div>
+      <p class="recipe t-xs">Use <code>object-fit: cover</code> and set the horizontal <code>object-position</code>. Both frames share <code>--r-1</code>. The image keeps its proportions.</p>
+      <a class="t-sm" href="https://developer.wordpress.org/block-editor/reference-guides/components/focal-point-picker/">WordPress · Focal point picker ↗</a>
+    </div>
+    <figure class="stage demo">
+      <div class="example card stack lesson" data-product="studies" data-theme="light">
+        <div class="cropPair">
+          <div class="stack"><div class="cropSource"><img src="summit.svg" alt="Sunset above a mountain lake"><i></i></div><strong class="t-sm">Original · 3∶2</strong></div>
+          <div class="stack"><div class="cropResult"><img src="summit.svg" alt="Portrait crop of the landscape"></div><strong class="t-sm">Cover · 2∶3</strong></div>
+        </div>
+        <button class="button" id="findSun">Center the sun</button>
+      </div>
+    </figure>
+  </section>
+
+  <section id="baseline">
+    <div class="stack copy">
+      <span class="t-eyebrow">22 / BAR CHARTS</span>
+      <h2 class="t-h2">How much busier?</h2>
+      <p>Saturday had 20% more visitors than Friday. Raise the baseline to 70 and the second bar looks over twice as long. The counts never change.</p>
+      <div class="controls stack">
+        <label class="cluster t-sm" for="barStart">Axis starts at<output id="barStartValue" for="barStart"></output></label>
+        <input class="range" id="barStart" type="range" min="0" max="75" value="70">
+      </div>
+      <p class="recipe t-xs">Use a shared <code>--accent</code> for comparable values. Each bar fills a fraction of the same scale. Start length comparisons at zero.</p>
+      <a class="t-sm" href="https://service-manual.ons.gov.uk/data-visualisation/guidance/axes-and-gridlines">Office for National Statistics · Chart axes ↗</a>
+    </div>
+    <figure class="stage demo">
+      <div class="example card stack lesson" data-product="studies" data-theme="light">
+        <div class="cluster spread"><strong class="t-lg">Park visitors</strong><button class="button cc-sm" id="zeroBars">Start at zero</button></div>
+        <div class="barPlot">
+          <span>Fri</span><div><i></i></div><strong>80</strong>
+          <span>Sat</span><div><i></i></div><strong>96</strong>
+          <div class="barTicks"><span></span><span></span><span>100</span></div>
+        </div>
+        <div class="cluster spread t-sm"><span>Visible length ratio</span><strong id="barRatio"></strong></div>
+      </div>
+    </figure>
+  </section>
+
+  <section id="errors">
+    <div class="stack copy">
+      <span class="t-eyebrow">23 / ERROR RECOVERY</span>
+      <h2 class="t-h2">Show the way back</h2>
+      <p>Try saving the group size. Does the message tell you what to change? Switch on the specific hint, fix the number and save again.</p>
+      <label class="switch"><input class="u-sr-only" type="checkbox" role="switch" id="explainError"><span class="switch-label">Explain how to fix it</span></label>
+      <p class="recipe t-xs">Keep the value in <code>.input</code>. Set <code>aria-invalid</code> and connect the message to its field with <code>aria-describedby</code>.</p>
+      <a class="t-sm" href="https://design-system.service.gov.uk/components/error-message/">GOV.UK · Error messages ↗</a>
+    </div>
+    <figure class="stage demo">
+      <div class="example card stack lesson" data-product="studies" data-theme="light">
+        <strong class="t-xl">Guided ridge walk</strong>
+        <form class="stack" id="partyForm" novalidate>
+          <div class="field">
+            <label class="field-label" for="partySize">Number of walkers</label>
+            <input class="input" id="partySize" value="9" inputmode="numeric" aria-describedby="partyHint" aria-invalid="true">
+            <span class="field-hint" id="partyHint" role="status">Invalid number</span>
+          </div>
+          <div class="cluster spread"><button class="button cc-primary" type="submit">Save group</button><button class="button cc-ghost" type="reset">Reset</button></div>
+        </form>
+      </div>
+    </figure>
+  </section>
+
+  <section id="undo">
+    <div class="stack copy">
+      <span class="t-eyebrow">24 / REVERSIBLE ACTIONS</span>
+      <h2 class="t-h2">Bring it back</h2>
+      <p>Remove a trail from the list. A short message confirms what changed and gives you a way back. Undo restores the trail in its original position.</p>
+      <label class="switch"><input class="u-sr-only" type="checkbox" role="switch" id="offerUndo" checked><span class="switch-label">Offer undo</span></label>
+      <p class="recipe t-xs">Use a <code>.cluster</code> for the message and its action. Keep <code>role="status"</code> on the message so the update can be announced.</p>
+      <a class="t-sm" href="https://developer.android.com/develop/ui/views/notifications/snackbar/action">Android Developers · Snackbar actions ↗</a>
+    </div>
+    <figure class="stage demo">
+      <div class="example card stack lesson" data-product="studies" data-theme="light">
+        <div class="cluster spread"><strong class="t-lg">Saved trails</strong><button class="button cc-sm cc-ghost" id="resetTrails">Reset</button></div>
+        <div class="stack savedTrails">
+          <div class="cluster spread"><strong>Pine loop</strong><button class="button cc-sm" aria-label="Remove Pine loop">Remove</button></div>
+          <div class="cluster spread"><strong>River path</strong><button class="button cc-sm" aria-label="Remove River path">Remove</button></div>
+          <div class="cluster spread"><strong>North ridge</strong><button class="button cc-sm" aria-label="Remove North ridge">Remove</button></div>
+        </div>
+        <div class="cluster spread feedback"><span role="status" id="trailStatus">3 trails saved</span><button class="button cc-sm" id="restoreTrail" hidden>Undo</button></div>
+      </div>
+    </figure>
+  </section>
+
+  <section id="reorder">
+    <div class="stack copy">
+      <span class="t-eyebrow">25 / SPATIAL CONTINUITY</span>
+      <h2 class="t-h2">Follow the blue row</h2>
+      <p>Sort these routes by distance, then by name. Watch where Beacon Hill goes. Moving each row from its old position to its new one gives your eye a path to follow.</p>
+      <label class="switch"><input class="u-sr-only" type="checkbox" role="switch" id="animateOrder" checked><span class="switch-label">Animate the sort</span></label>
+      <p class="recipe t-xs">Measure each row before and after sorting. Animate the difference back to zero with <code>--ease-out</code>. This technique is called <code>FLIP</code>.</p>
+      <a class="t-sm" href="https://aerotwist.com/blog/flip-your-animations/">Paul Lewis · FLIP your animations ↗</a>
+    </div>
+    <figure class="stage demo">
+      <div class="example card stack lesson" data-product="studies" data-theme="light">
+        <div class="cluster spread"><strong class="t-lg">Day hikes</strong><button class="button cc-sm" id="sortHikes">Sort by distance</button></div>
+        <div class="stack hikes">
+          <div class="cluster spread"><strong>Beacon Hill</strong><span>9.2 km</span></div>
+          <div class="cluster spread"><strong>Cedar Run</strong><span>3.6 km</span></div>
+          <div class="cluster spread"><strong>East Pass</strong><span>6.4 km</span></div>
+          <div class="cluster spread"><strong>Willow Lake</strong><span>2.1 km</span></div>
+        </div>
+      </div>
+    </figure>
+  </section>
+
+  <section id="stagger">
+    <div class="stack copy">
+      <span class="t-eyebrow">26 / STAGGERED MOTION</span>
+      <h2 class="t-h2">When does the last one arrive?</h2>
+      <p>Each print takes the same time to appear. A small delay between starts gives the row a rhythm. Turn the delay up and watch how long the last print has to wait.</p>
+      <div class="controls stack">
+        <label class="cluster t-sm" for="lag">Delay per print<output id="lagValue" for="lag"></output></label>
+        <input class="range" id="lag" type="range" min="0" max="200" value="65">
+      </div>
+      <label class="switch"><input class="u-sr-only" type="checkbox" role="switch" id="fromMiddle"><span class="switch-label">Start in the center</span></label>
+      <p class="recipe t-xs">Each print uses <code>--dur-in-slow</code> and <code>--ease-out</code>. Multiply the delay by the number of positions from the starting print.</p>
+      <a class="t-sm" href="https://motion.dev/docs/stagger">Motion · Stagger ↗</a>
+    </div>
+    <figure class="stage demo">
+      <div class="example card stack lesson" data-product="studies" data-theme="light">
+        <div class="cluster spread"><strong class="t-lg">Five horizons</strong><span class="t-sm" id="totalTime"></span></div>
+        <div class="gallery">
+          <div><svg viewBox="0 0 60 126" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="20" cy="50" r="14" fill="var(--white)"/><path d="M0 80L60 50V126H0Z" fill="var(--text)" opacity=".32"/><path d="M0 75L60 108V126H0Z" fill="var(--text)" opacity=".75"/></svg></div>
+          <div><svg viewBox="0 0 60 126" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="25" cy="41" r="14" fill="var(--white)"/><path d="M0 73L60 59V126H0Z" fill="var(--text)" opacity=".32"/><path d="M0 82L60 101V126H0Z" fill="var(--text)" opacity=".75"/></svg></div>
+          <div><svg viewBox="0 0 60 126" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="30" cy="32" r="14" fill="var(--white)"/><path d="M0 66L60 68V126H0Z" fill="var(--text)" opacity=".32"/><path d="M0 89L60 94V126H0Z" fill="var(--text)" opacity=".75"/></svg></div>
+          <div><svg viewBox="0 0 60 126" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="35" cy="41" r="14" fill="var(--white)"/><path d="M0 59L60 77V126H0Z" fill="var(--text)" opacity=".32"/><path d="M0 96L60 87V126H0Z" fill="var(--text)" opacity=".75"/></svg></div>
+          <div><svg viewBox="0 0 60 126" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="40" cy="50" r="14" fill="var(--white)"/><path d="M0 52L60 86V126H0Z" fill="var(--text)" opacity=".32"/><path d="M0 103L60 80V126H0Z" fill="var(--text)" opacity=".75"/></svg></div>
+        </div>
+        <div class="delayDiagram" aria-label="Start and finish times for each print"></div>
+        <div class="cluster spread"><button class="button cc-primary" id="playPrints">Replay</button><span class="t-sm" id="waitTime"></span></div>
+      </div>
+    </figure>
+  </section>
+
+  <section id="similarity">
+    <div class="stack copy">
+      <span class="t-eyebrow">27 / VISUAL GROUPING</span>
+      <h2 class="t-h2">Rows or columns?</h2>
+      <p>The dots never move. Alternating colors suggest rows, while alternating shapes suggest columns. Fade the color until the columns take over.</p>
+      <div class="controls stack">
+        <label class="cluster t-sm" for="rowStrength">Row color<output id="rowStrengthValue" for="rowStrength"></output></label>
+        <input class="range" id="rowStrength" type="range" min="0" max="100" value="85">
+      </div>
+      <label class="switch"><input class="u-sr-only" type="checkbox" role="switch" id="shapeBands" checked><span class="switch-label">Alternate shapes</span></label>
+      <p class="recipe t-xs">Use a uniform grid with <code>--sp-1</code> gaps. Mix <code>--accent</code> and <code>--kind-event</code> with the same neutral to isolate the color cue.</p>
+      <a class="t-sm" href="https://www.interaction-design.org/literature/topics/gestalt-principles">Interaction Design Foundation · Gestalt principles ↗</a>
+    </div>
+    <figure class="stage demo">
+      <div class="example card stack lesson" data-product="studies" data-theme="light">
+        <div class="groupDots" role="img" aria-label="Six rows of eight evenly spaced marks"><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      </div>
+    </figure>
+  </section>
+
+  <section id="seats">
+    <div class="stack copy">
+      <span class="t-eyebrow">28 / COLOR AND MEANING</span>
+      <h2 class="t-h2">Which seats are free?</h2>
+      <p>Choose a window seat. Now remove the color and try again. A cross still tells you which seats are taken, even when the colors look alike.</p>
+      <label class="switch"><input class="u-sr-only" type="checkbox" role="switch" id="monoSeats"><span class="switch-label">View in grayscale</span></label>
+      <label class="switch"><input class="u-sr-only" type="checkbox" role="switch" id="seatMarks" checked><span class="switch-label">Show symbols</span></label>
+      <p class="recipe t-xs">Keep <code>--ok</code> and <code>--alert</code> for color. Pair them with visible symbols and name each seat’s state for screen readers.</p>
+      <a class="t-sm" href="https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html">W3C · Use of color ↗</a>
+    </div>
+    <figure class="stage demo">
+      <div class="example card stack lesson" data-product="studies" data-theme="light">
+        <div class="cluster spread"><strong class="t-lg">Coastal express</strong><span class="t-sm">Coach B</span></div>
+        <div class="seatMap" role="group" aria-label="Choose a seat"></div>
+        <div class="cluster spread t-sm"><span class="seatKey"><i></i>Free</span><span class="seatKey"><i data-taken></i>Taken</span><strong id="seatChoice" role="status">No seat</strong></div>
+      </div>
+    </figure>
+  </section>
+
+  <section id="meaning">
+    <div class="stack copy">
+      <span class="t-eyebrow">29 / ICON LABELS</span>
+      <h2 class="t-h2">What does the leaf do?</h2>
+      <p>Find the low-impact trails. Try the toolbar with the labels hidden, then reveal them. A familiar shape can still leave the action open to interpretation.</p>
+      <label class="switch"><input class="u-sr-only" type="checkbox" role="switch" id="nameIcons"><span class="switch-label">Show text labels</span></label>
+      <p class="recipe t-xs">Use <code>.icon.cc-phosphor</code> for each symbol. Keep the button’s accessible name in both modes. Visible text helps everyone interpret it.</p>
+      <a class="t-sm" href="https://www.nngroup.com/articles/icon-usability/">Nielsen Norman Group · Icon usability ↗</a>
+    </div>
+    <figure class="stage demo">
+      <div class="example card stack lesson" data-product="studies" data-theme="light">
+        <strong class="t-lg">Trail guide</strong>
+        <div class="guideTools" role="group" aria-label="Trail views">
+          <button class="button cc-ghost cc-block" aria-label="Map"><span><svg class="icon cc-phosphor" aria-hidden="true"><use href="#ph-map-trifold"/></svg><span>Map</span></span></button>
+          <button class="button cc-ghost cc-block" aria-label="Low impact"><span><svg class="icon cc-phosphor" aria-hidden="true"><use href="#ph-leaf"/></svg><span>Low impact</span></span></button>
+          <button class="button cc-ghost cc-block" aria-label="Permits"><span><svg class="icon cc-phosphor" aria-hidden="true"><use href="#ph-file"/></svg><span>Permits</span></span></button>
+          <button class="button cc-ghost cc-block" aria-label="Reviews"><span><svg class="icon cc-phosphor" aria-hidden="true"><use href="#ph-chat"/></svg><span>Reviews</span></span></button>
+        </div>
+        <div class="stack guideResult" role="status"><strong>Choose a view</strong><span class="t-sm">Select an icon to see what it opens.</span></div>
+      </div>
+    </figure>
+  </section>
+
+  <section id="container">
+    <div class="stack copy">
+      <span class="t-eyebrow">30 / CONTAINER QUERIES</span>
+      <h2 class="t-h2">Fit the space you get</h2>
+      <p>Narrow the dotted frame. The story switches from a row to a stack even though the browser stays the same width. Try turning the query off.</p>
+      <div class="controls stack">
+        <label class="cluster t-sm" for="storyWidth">Available width<output id="storyWidthValue" for="storyWidth"></output></label>
+        <input class="range" id="storyWidth" type="range" min="55" max="100" value="100">
+      </div>
+      <label class="switch"><input class="u-sr-only" type="checkbox" role="switch" id="adaptStory" checked><span class="switch-label">Adapt to the frame</span></label>
+      <p class="recipe t-xs">The frame sets <code>container-type: inline-size</code>. Its font size is one <code>--u</code>, so the local <code>25em</code> breakpoint equals 25 cells.</p>
+      <a class="t-sm" href="https://ishadeed.com/article/say-hello-to-css-container-queries/">Ahmad Shadeed · Container queries ↗</a>
+    </div>
+    <figure class="stage demo">
+      <div class="example card stack lesson" data-product="studies" data-theme="light">
+        <div class="cluster spread"><strong class="t-sm" id="frameMeasure"></strong><span class="t-sm" id="frameMode"></span></div>
+        <div class="storyFrame"><article class="featureStory"><img src="summit.svg" alt="Evening light on the peaks"><div class="stack"><span class="t-eyebrow">TRAVEL</span><strong class="t-lg">Into the hills</strong><span class="t-sm">5 min read</span></div></article></div>
+      </div>
+    </figure>
+  </section>
+
+  <section id="corridor">
+    <div class="stack copy">
+      <span class="t-eyebrow">31 / POINTER INTENT</span>
+      <h2 class="t-h2">Don’t lose the menu</h2>
+      <p>Move diagonally from Trails to Lakeside, or replay the path. The shaded triangle keeps Trails open while the pointer crosses another row on its way to the submenu.</p>
+      <label class="switch"><input class="u-sr-only" type="checkbox" role="switch" id="safeMenu" checked><span class="switch-label">Protect the diagonal</span></label>
+      <div class="controls stack">
+        <label class="cluster t-sm" for="pathStep">Pointer journey<output id="pathStepValue" for="pathStep"></output></label>
+        <input class="range" id="pathStep" type="range" min="0" max="100" value="45">
+      </div>
+      <p class="recipe t-xs">Use <code>--sp-4</code> for each row. The triangle comes from the pointer’s starting point and the submenu’s near corners. A short delay lets a deliberate hover take over.</p>
+      <a class="t-sm" href="https://bjk5.com/post/44698559168/breaking-down-amazons-mega-dropdown">Ben Kamens · Dropdown menus ↗</a>
+    </div>
+    <figure class="stage demo">
+      <div class="example card stack lesson" data-product="studies" data-theme="light">
+        <div class="cluster spread"><strong class="t-lg">Explore</strong><button id="runPath" class="button cc-sm">Replay path</button></div>
+        <div class="flyout">
+          <div class="categories"><button class="button cc-ghost cc-block">Trails</button><button class="button cc-ghost cc-block">Stays</button><button class="button cc-ghost cc-block">Tours</button></div>
+          <div class="destinations"><span></span><span></span><span></span></div>
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="17,16.667 45,0 45,100"/><path d="M17 16.667L72 83.333" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/></svg>
+          <i aria-hidden="true"></i>
+        </div>
+        <span class="t-sm" id="menuOutcome" role="status"></span>
+      </div>
+    </figure>
+  </section>
+
+  <section id="elastic">
+    <div class="stack copy">
+      <span class="t-eyebrow">32 / ELASTIC LIMITS</span>
+      <h2 class="t-h2">Feel the edge</h2>
+      <p>Drag the knob past either end, then let go. The value stops at the limit. A little extra movement shows that the control still feels your pull.</p>
+      <label class="switch"><input class="u-sr-only" type="checkbox" role="switch" id="giveTrack" checked><span class="switch-label">Allow overshoot</span></label>
+      <div class="controls stack">
+        <label class="cluster t-sm" for="resistance">Resistance<output id="resistanceValue" for="resistance"></output></label>
+        <input class="range" id="resistance" type="range" min="1" max="8" value="3">
+      </div>
+      <p class="recipe t-xs">Use <code>--sp-2</code> for the knob and <code>--ease-out</code> for the return. The visual offset is separate from the slider’s value.</p>
+      <a class="t-sm" href="https://buildui.com/recipes/elastic-slider">Build UI · Elastic slider ↗</a>
+    </div>
+    <figure class="stage demo">
+      <div class="example card stack lesson" data-product="studies" data-theme="light">
+        <div class="cluster spread"><strong class="t-lg">Volume</strong><strong class="t-xl" id="volumeText">72%</strong></div>
+        <div class="rubber" role="slider" aria-label="Volume" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72">
+          <div class="volumeRail"><i></i></div>
+        </div>
+        <div class="cluster spread"><button class="button" id="pullEnd">Pull past 100%</button><span class="t-sm" id="extraPull">At rest</span></div>
+      </div>
+    </figure>
+  </section>
+
+  <section id="choices">
+    <div class="stack copy">
+      <span class="t-eyebrow">33 / FORM CONTROLS</span>
+      <h2 class="t-h2">One answer or many?</h2>
+      <p>A dropdown hides the choices. For a short list, radio buttons make one choice clear. Selectable chips let you pick several.</p>
+      <div class="tabs cc-seg controls" role="radiogroup" aria-label="Form design">
+        <button class="tab" role="radio" aria-checked="false" tabindex="-1" data-mode="menus">Before</button>
+        <button class="tab" role="radio" aria-checked="false" tabindex="-1" data-mode="radios">Radios</button>
+        <button class="tab" role="radio" aria-checked="true" data-mode="chips">+ Chips</button>
+      </div>
+      <p class="t-sm" id="choiceNote" role="status">Change the team size, then add a tool. Only the tools let you keep your previous picks.</p>
+      <p class="recipe t-xs">Wrap each radio in <code>.choice</code> and give the group one shared <code>name</code>. Use <code>.button.cc-outline</code> with <code>aria-pressed</code> for each independent chip.</p>
+      <a class="t-sm" href="https://www.facebook.com/reel/1949112399831796">Memorisely · Dropdowns ↗</a>
+    </div>
+    <figure class="stage demo">
+      <div class="example card stack lesson" data-product="studies" data-theme="light">
+        <div class="setupProgress" aria-label="Step 2 of 3" role="img"><i></i><i></i><i></i></div>
+        <div class="stack metadata"><strong class="t-xl">Tell us about your team</strong><span>We’ll tailor your workspace to you.</span></div>
+        <div class="stack setupFields" id="setupFields">
+          <div class="stack setupGroup" id="teamMenu" hidden>
+            <label for="teamSelect"><strong>Team size</strong></label>
+            <select class="input" id="teamSelect"></select>
+          </div>
+          <div class="stack setupGroup" id="teamList" role="group" aria-labelledby="teamPrompt">
+            <strong id="teamPrompt">How large is your team?</strong>
+            <div id="teamOptions"></div>
+          </div>
+          <div class="stack setupGroup" role="group" aria-labelledby="toolsPrompt">
+            <strong id="toolsPrompt">Which tools do you use?</strong>
+            <details id="toolsMenu" hidden>
+              <summary class="button cc-block" id="toolsSummary"></summary>
+              <div id="toolOptions"></div>
+            </details>
+            <div class="cluster" id="toolChips"></div>
+          </div>
+        </div>
+        <div class="stack setupGroup" id="setupReview" role="status" hidden></div>
+        <button class="button cc-primary cc-block" id="reviewSetup">Continue</button>
       </div>
     </figure>
   </section>
