@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#685a94"/><stop offset=".32" stop-color="#e8908c"/>
+      <stop offset=".61" stop-color="#ffcc8b"/><stop offset="1" stop-color="#ed785c"/>
+    </linearGradient>
+    <linearGradient id="lake" x2="0" y2="1">
+      <stop stop-color="#ffb68a"/><stop offset="1" stop-color="#796ba2"/>
+    </linearGradient>
+    <filter id="grain"><feTurbulence baseFrequency=".72" numOctaves="3" stitchTiles="stitch"/></filter>
+    <path id="fir" d="M0 0-3 12-1 11-5 19-2 18-7 28H7L2 18 5 19 1 11 3 12Z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H300V200H0Z"/>
+  <circle cx="208" cy="78" r="29" fill="#fff2c3"/>
+  <path fill="#ffd3ab" opacity=".55" d="M115 63l52-3 28 3zm110 12 55-5 20 5zM0 49l55-3 31 3z"/>
+  <path fill="#d87775" d="M0 109 68 74 127 104 157 82 169 86 179 80 212 104 272 61 300 85V150H0Z"/>
+  <path fill="#955477" d="M0 87 64 67 100 37 117 56 127 60 177 111 201 120 261 86 300 79V155H0Z"/>
+  <path fill="#ffae87" d="M100 37 117 56 127 60 177 111 140 88 116 67 126 86 104 63 96 68 105 52Z"/>
+  <path fill="#593e69" d="M0 68 38 88 51 85 112 114 148 122 181 137 255 108 300 89V158H0Z"/>
+  <path fill="url(#lake)" d="M0 135H300V200H0Z"/>
+  <path fill="#ffd398" d="M165 137h75l-50 2 38 2-43 2 31 2-44 1 24-3-18-2 28-2zM179 151h32l-17 2zM158 161h43l-19 1z"/>
+  <g fill="#302947">
+    <path d="M0 106 51 126 79 132 124 145 167 150H0ZM300 112 226 137 182 139 300 142Z"/>
+    <use href="#fir" x="34" y="103"/><use href="#fir" x="43" y="108"/><use href="#fir" x="59" y="106"/>
+    <use href="#fir" x="68" y="115"/><use href="#fir" x="79" y="118"/>
+  </g>
+  <g fill="#161a31">
+    <path d="M0 133Q54 149 84 170T183 188L300 140V200H0Z"/>
+    <use href="#fir" transform="translate(270 84) scale(3)"/><use href="#fir" transform="translate(247 119) scale(2)"/>
+    <use href="#fir" transform="translate(294 100) scale(3)"/><use href="#fir" transform="translate(228 136) scale(1.5)"/>
+    <use href="#fir" transform="translate(21 87) scale(3)"/><use href="#fir" transform="translate(42 122) scale(2)"/>
+  </g>
+  <path d="M140 40q4-1 7 3 3-5 8-5m3-7q3 0 5 2 2-4 6-4" stroke="#342846" fill="none"/>
+  <rect width="300" height="200" opacity=".14" filter="url(#grain)"/>
+</svg>

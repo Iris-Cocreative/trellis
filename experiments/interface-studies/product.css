@@ -1,0 +1,11 @@
+@layer trellis.product {
+  :root[data-product="studies"] {
+    --fw-heading: 600;
+    --fw-label: 600;
+    --fw-eyebrow: var(--fw-label);
+    --fw-strong: 700;
+    --seed-ink: oklch(.5 0 0);
+    --seed-own-orange: #f47c30;
+    --seed-own-brand: oklch(.553 .166 258.4);
+  }
+}
