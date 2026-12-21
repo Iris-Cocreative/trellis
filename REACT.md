@@ -5,9 +5,11 @@ For any React app on Trellis. The foundation is CSS plus one small script, and R
 ## Installing
 
 ```bash
-# By git address, pinned to a commit. There is no npm package yet.
-npm install github:Iris-Cocreative/trellis#<commit>
+# By git address, pinned to a release tag or a commit. There is no npm package yet.
+npm install github:Iris-Cocreative/trellis#<tag or commit>
 ```
+
+npm 12 refuses a dependency from git unless the project allows it, so put `allow-git=all` in the project's `.npmrc`. (`allow-git=root` is narrower and works on npm 12, but npm 11.12 refuses the install with it.)
 
 ```js
 // The root layout. The import stays the same when this becomes a published package.

@@ -47,7 +47,7 @@ A section with its own ground (a "room", a band, a mood) becomes a scope: `data-
 
 If a class name collides, as `.stack`, `.card` and `.grid` usually do, the two systems can't run side by side, so switch in one step. Work on a local branch and commit in layers:
 
-1. Pin Trellis in `vendor/trellis/` with `SOURCE.txt`, and add the product file.
+1. Install Trellis pinned (`SKILL.md`, "Starting a project"); with no bundler, copy it with `npx trellis-copy vendor/trellis`. Add the product file.
 2. The CSS: load order `core.css`, product, then the app's layers. Delete what Trellis now covers; rewrite the own parts on tokens.
 3. The markup, across every page and every script that writes markup.
 4. The docs: Trellis rules in `CLAUDE.md` (`SKILL.md`, step 5), the ledger, the budget.
