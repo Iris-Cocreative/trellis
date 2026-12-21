@@ -23,6 +23,7 @@
   },
   "bin": {
     "trellis-check": "tools/check.js",
+    "trellis-copy": "tools/copy.js",
     "trellis-product": "tools/product.js"
   },
   "files": [
@@ -34,6 +35,7 @@
     "presets.js",
     "float.js",
     "tools/check.js",
+    "tools/copy.js",
     "tools/product.js",
     "skill/SKILL.md",
     "skill/ADOPT.md",
