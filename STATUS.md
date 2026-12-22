@@ -2,7 +2,7 @@
 
 Where each planned piece of Trellis stands. One line per item: its state, the commit that last changed it, and the test result that backs it. The plan itself lives outside this repository; this file mirrors its state for anyone, or any agent, reading the code alone. The [changelog](CHANGELOG.md) cites the same items by name.
 
-**Updated 2026-12-06.** Version 0.11.0, with D123, D124 and D125 unreleased on `main` and D126 to D139 on the branch `holos-design-review`, open as a pull request and not merged.
+**Updated 2026-12-22.** Version 0.12.0: D123 to D145, released when the owner adopted one Trellis per page (2026-12-21). Apps pin the tag.
 
 States: **idea** (named, not started) · **planning** (its condition is written) · **underway** · **done** (its condition holds and the evidence is recorded) · **integrated** (the owner has confirmed it) · **decided** (the owner has chosen; the work that follows is its own item).
 
