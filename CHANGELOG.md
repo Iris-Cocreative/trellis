@@ -2,7 +2,7 @@
 
 Semver, staying 0.x until two apps ship on the same version. A 0.x minor may break, and must say so here. The public API is defined in the [README](README.md#public-api). Changing the rhythm model is a major entry, with a note in the specimen's history.
 
-## Unreleased
+## 0.12.0 · 2026-12-22
 
 **Added**
 - **The cell and the type hold still while the window is dragged (D145).** Each pixel of a drag gave every element a new cell and type size to work out, because both follow the window's width: on the specimen a step cost half a second to a second, and a window being dragged inched through every width for minutes with Fit on. `settle.js` now holds `--u`, `--u-type`, `--u-base` and `--type-space` at their pixels while the width changes, marks the root `data-trellis-hold` (and `Trellis.holding()`), and lets go once the width has stood still for three frames and a fifth of a second: the page takes its new cell and type and settles once. The frame follows the window throughout. A 60-step drag of the specimen takes 3.7s where it took 65 with Fit on, and 2.9 where it took 37 with it off. Not on a coarse pointer, and not for a change of height. **To move:** nothing; a script of a page's own that measures the page on resize can wait for `data-trellis-hold` to go.
