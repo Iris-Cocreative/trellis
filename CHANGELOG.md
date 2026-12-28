@@ -2,6 +2,11 @@
 
 Semver, staying 0.x until two apps ship on the same version. A 0.x minor may break, and must say so here. The public API is defined in the [README](README.md#public-api). Changing the rhythm model is a major entry, with a note in the specimen's history.
 
+## Unreleased
+
+**Breaking**
+- **A face's ring is a hairline that widens with the face (D146).** The gap and the ring were 1 and 2px up to three cells and a quarter cell each from four, 3 and 3px on a wide screen, which was too thick at nearly every size. Gap and ring are now 1 and 1px up to two cells, 2 and 1.5 at three, 3 and 1.5 at four, 3 and 2 from six, on every screen. A face held at the start of a button, a tag or a menu row (30px and taller) has the small face's ring, so the face is 2px larger. A product that sets `--av-gap` or `--av-ring` sees no change.
+
 ## 0.12.0 · 2026-12-22
 
 **Added**

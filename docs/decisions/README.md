@@ -156,3 +156,4 @@ A new choice gets the next number. A decision is not done until it is applied: t
 | [D143](D143.md) | The roles are colors, and a control fades its state, not its color | 2026-12-14 | accepted |
 | [D144](D144.md) | Where a photo is held in a face is the product's | 2026-12-10 | accepted |
 | [D145](D145.md) | The cell and the type hold still while the window is dragged | 2026-12-14 | accepted |
+| [D146](D146.md) | A face's ring is a hairline that widens with the face | 2026-12-28 | accepted |

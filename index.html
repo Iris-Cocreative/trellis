@@ -1540,7 +1540,7 @@
       <p class="t-sm muted">A box's edges land on lines, or a hairline or quarter unit off them. A box centered on a line is then an even size. A box pinned to something else, like the edge of the screen, takes whatever size lands its free edge on a line. The avatar shows it best: the photo is whole cells, and its gap and ring are drawn outside it by the same geometry, so they stay even all the way round.</p>
     </header>
     <div class="section-body stack">
-      <div class="plate" tabindex="0"><svg class="anatomy" id="anatomy" role="img" aria-label="A two-unit avatar magnified: the photo fills two cells, a 1px gap and a 2px ring sit outside it, ending a quarter unit past the cell lines."></svg></div>
+      <div class="plate" tabindex="0"><svg class="anatomy" id="anatomy" role="img" aria-label="A two-unit avatar magnified: the photo fills two cells, a 1px gap and a 1px ring sit outside it, drawn by the same geometry."></svg></div>
       <div class="plate" tabindex="0">
         <div class="stack u-gap-2">
           <div class="avatar-rows">
@@ -1572,7 +1572,7 @@
       </div>
       <div class="cols rules">
         <div class="rule stack"><p class="t-label">Always a ring</p><p class="t-sm">At every size. It carries the most specific color the app knows: the person's own color where the app gives people one, the person or group kind color where it doesn't. It never shows status, role or selection.</p></div>
-        <div class="rule stack"><p class="t-label">Always a gap</p><p class="t-sm">1px gap and 2px ring up to 3u; a quarter unit each from 4u. Together they are a quarter or a half unit, so the ring's outer edge lands on a line too.</p></div>
+        <div class="rule stack"><p class="t-label">Always a gap</p><p class="t-sm">Hairlines that widen a little with the face. Gap and ring in px: 1 and 1 up to 2u, 2 and 1.5 at 3u, 3 and 1.5 at 4u, 3 and 2 from 6u. The gap is never the thinner of the two, so the color reads as a line round the photo.</p></div>
         <div class="rule stack"><p class="t-label">Shape is kind</p><p class="t-sm">A circle is a person. A rounded square, corner a quarter of its size, is a group: a circle, an organization or a team. Shape never shows size, rank, role or context.</p></div>
         <div class="rule stack"><p class="t-label">No photo</p><p class="t-sm">Initials on a wash of the ring color: one letter up to 2u, two from 3u. Never a placeholder image, and nobody dropped from a list.</p></div>
         <div class="rule stack"><p class="t-label">Sizes by place</p><p class="t-sm">u inline in text · 2u rows, chips and stacks · 3u cards and messages · 4u headers · 6u profile cards · 8u page headers · 12u the profile page.</p></div>
