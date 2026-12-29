@@ -111,7 +111,7 @@ Read `ADOPT.md` beside this file. It covers taking stock, sorting each part by i
 
 ## Starting a project on Trellis
 
-1. Install it pinned to a commit (`npm install github:Iris-Cocreative/trellis#<commit>`), or pin a copy: `vendor/trellis/` with `core.css`, `settle.js` (and `float.js` or `presets.js` if it uses them), `product.template.css`, `tools/check.js`, `tools/product.js` and `math.js` for the checks, and a `SOURCE.txt` naming the commit or tag.
+1. Install it pinned (`npm install github:Iris-Cocreative/trellis#<tag or commit>`, with `allow-git=all` in the project's `.npmrc`: npm 12 refuses it otherwise). With no bundler, run `npx trellis-copy vendor/trellis` too (name `float.js` or `presets.js` to add them), commit that folder, and load the files from it. To move to another version, change it in `package.json`, install, and copy again.
 2. Load, in order: `core.css`, the product layer, the app's CSS; then `settle.js` once. Beside Tailwind, state `@layer theme, base, trellis, components, utilities;` first, and add `@source not inline("list-item outline snap-x");` after `@import "tailwindcss"` (D110). On a Trellis surface, Tailwind lengths name cells (`p-(--sp-2)`), never its rem scale.
 3. Copy `product.template.css` to the project's own product file, keep the knobs you change, put `data-product` on `<html>`.
 4. Write the budget (`npx trellis-check <src> --budget check.budget.json --write`) on day one, while it is all zeros.

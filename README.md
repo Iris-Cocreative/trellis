@@ -17,10 +17,11 @@
 | `tools/build-tokens.js` | The web generator. It writes the generated tokens of `core.css` from `tokens.json`, and holds the rem conversion. `contract.js` fails if the two disagree. |
 | `math.js` | The fit, the ratio, standing, hanging, the gutter parity rule and the palette as plain functions, in points and OKLCH, with no DOM. The specimen's math view runs on it, and a native screen uses it as is. |
 | `product.template.css` | Every knob, with its default and a line on what it does. Copy it to start a product layer. |
-| `package.json` | Exports `core.css`, `settle.js`, `float.js`, `presets.js`, `math.js`, `tokens.json`, the template and `tools/product.js`, and installs two commands, `trellis-check` and `trellis-product`. The three runtimes are its side effects, so a bundler keeps a bare import of each. The product layers aren't exports: products will own them. |
+| `package.json` | Exports `core.css`, `settle.js`, `float.js`, `presets.js`, `math.js`, `tokens.json`, the template and `tools/product.js`, and installs three commands, `trellis-check`, `trellis-product` and `trellis-copy`. The three runtimes are its side effects, so a bundler keeps a bare import of each. The product layers aren't exports: products will own them. |
 | `tools/figma-variables.js` | The Figma file's variables, generated from `tokens.json` through `math.js`: Space and Type at a phone and a wide screen, Color in light and dark, each named as its CSS variable. `tools/figma-components.js` draws the components from them, and `tools/figma-inventory.js` lists what it draws, to check the file against. What Figma can't express is in [docs/figma](docs/figma/README.md). |
 | `tools/check.js` | The check for an app built on Trellis: it counts raw lengths, type, colors and radii, restyled primitives, modifiers without their base, variables in a product layer that are not knobs, and inline styles that are not variables, per file. With `--budget` it fails when a count rises. No browser, no dependencies. Installed, it is `npx trellis-check`. |
 | `tools/product.js` | The check for a product layer: one `:root[data-product]` rule and its scopes in `@layer trellis.product`, only the template's knobs and colors of its own, and every text role, accent, status, stage and color of its own over its contrast floor in both themes, on every scope (at night alone for a scope that is always dark). Installed, it is `npx trellis-product <layer>`; `tests/contract.js` runs it on `examples/`. |
+| `tools/copy.js` | For a page with no bundler: writes `core.css`, `settle.js` and any other file it's asked for from the installed package into a folder the page loads, and with `--check` fails when that folder isn't what the package holds. No dependencies |
 | `skill/SKILL.md` | The same contract as instructions for a coding agent: which primitive answers which need, the five rules for an app's own CSS, what a raw number becomes, how to mock up, and how to start a project. It ships in the package, with `skill/ADOPT.md` for moving an existing site over: copy `node_modules/@iris-cocreative/trellis/skill/` to where your agent loads skills. |
 | `REACT.md` | The contract for a React app, with the pull request checklist. |
 | `CHANGELOG.md` | What changed in each version, and what broke. |
@@ -435,7 +436,7 @@ This is what a consumer may rely on. Anything here changing is a changelog entry
 
 | Part | The API |
 |---|---|
-| **Files** | `core.css`, `settle.js`, `product.template.css`, `tokens.json`, `math.js` · optional: `presets.js`, `float.js` · checks: `tools/check.js` and `tools/product.js`, installed as the commands `trellis-check` and `trellis-product`, and `tools/product.js`'s `validate(css)` · agent instructions: `skill/SKILL.md`, `skill/ADOPT.md` |
+| **Files** | `core.css`, `settle.js`, `product.template.css`, `tokens.json`, `math.js` · optional: `presets.js`, `float.js` · checks: `tools/check.js` and `tools/product.js`, installed as the commands `trellis-check` and `trellis-product`; `tools/copy.js`, installed as `trellis-copy`; and `tools/product.js`'s `validate(css)` · agent instructions: `skill/SKILL.md`, `skill/ADOPT.md` |
 | **Layers** | `@layer trellis`, with sublayers `reset`, `tokens`, `theme`, `base`, `layout`, `primitives`, `product`, `utilities`, in that order |
 | **Root attributes** | `data-product` (selects a product layer; absent is the neutral default; on any other element, a scope, [D96](docs/decisions/D96.md)) · `data-theme` (`light`, `dark`; absent follows the system) · `data-unit-fit` (`on`, `off`; absent fits touch screens) |
 | **Runtime** | `window.Trellis`: `fit()`, `cell()` (the cell in px, measured), `holding()` (whether a drag holds the cell, [D145](docs/decisions/D145.md)), `all()`, `observe(el)`, `settled()`, `range(el)`, `composer(el)`; with `presets.js`, `presets` (the seven names) and `transition(update)`; with `float.js`, `float`, whose methods are `open(float, anchor, options)`, `toggle(…)`, `close(float)`, `place(…)` and `isOpen(float)` (options: `side`, `align`, `gap`, `margin`, `onClose`), which writes `--float-x` and `--float-y` and an anchor's `aria-expanded`. `presets.js` writes `--glow-x`, `--glow-y`, `data-trellis-glowing`, `data-trellis-scrolling`, `--tray-offset`, `data-trellis-dragging`, `--swipe-x`, `data-trellis-swiped` and a shared element's `view-transition-name`; those are its own. `data-settle-skip` opts an overlay out. It closes a `dialog.modal` on a backdrop click that began and ended on the backdrop; `data-trellis-stay` opts a modal out. It keeps the order of open modals, writing `--modal-index` on each and `data-trellis-depth` on those under the top one, and closes the third when a fourth opens. While a drag holds the cell it sets `--u`, `--u-type`, `--u-base` and `--type-space` on `<html>`, and puts back any inline value the page had there when it lets go. It writes `--dpr`, `--fit-width`, `--settle-n`, `--settle`, `--settle-start`, `data-prose-empty`, `tabindex` with `data-trellis-reach` on prose that scrolls, and, where a browser leaves a clamp's box untrimmed, `data-trellis-clamp`, `--clamp-top` and `--clamp-h` on a `.u-clamp`; those are its own. |
@@ -520,10 +521,12 @@ Everything degrades to a working layout. Per feature:
 
 ## Adoption
 
-- **Install by git address, pinned to a commit.** There is no npm package yet.
+- **Install by git address, pinned to a release tag or a commit.** There is no npm package yet.
   ```bash
-  npm install github:Iris-Cocreative/trellis#<commit>
+  npm install github:Iris-Cocreative/trellis#<tag or commit>
   ```
+  npm 12 refuses a dependency from git unless the project allows it, so put `allow-git=all` in the project's `.npmrc`. (`allow-git=root` is narrower and works on npm 12, but npm 11.12 refuses the install with it.)
+
   Then import `@iris-cocreative/trellis/core.css`, your own product layer, and `@iris-cocreative/trellis/settle.js` (and `float.js` or `presets.js` if you use them). For React, see [`REACT.md`](REACT.md).
 - **Check the app from the installed package.** Two commands come with it, and neither needs a browser or a dependency:
   ```bash
@@ -533,7 +536,11 @@ Everything degrades to a working layout. Per feature:
   npx trellis-product src/product.css                     # exits 1 if the layer is more than knobs, or can't be read
   ```
   The agent instructions are in the package too: `node_modules/@iris-cocreative/trellis/skill/SKILL.md` and `skill/ADOPT.md`. `tests/package.js` installs the packed tarball into a clean project and runs these.
-- **Without a bundler,** load the three files from a pinned copy: `core.css`, your product layer, `settle.js`.
+- **Without a bundler,** install it the same way, then copy the files the page loads into a folder you commit, and load `core.css`, your product layer and `settle.js` from there:
+  ```bash
+  npx trellis-copy vendor/trellis            # core.css and settle.js; name float.js or presets.js to add them
+  npx trellis-copy vendor/trellis --check    # exits 1 if the folder isn't the installed version
+  ```
 - **A product owns its layer.** Start from `product.template.css`, keep the knobs you change, and put `data-product` on `<html>`.
 - **In a native app, choose per surface.** The default: native for the shell, navigation, messaging and any long list; a web view on Trellis for content, media, canvases and what the web already does well.
 - **Beside an existing stylesheet,** migrate one surface at a time. A surface uses Trellis or the other system, not both.

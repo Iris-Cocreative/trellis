@@ -9,6 +9,8 @@
 //     sideEffects list proves the check would see them dropped
 //   trellis-check reports violations, and exits 1 when a count rises past its budget
 //   trellis-product accepts a valid product layer and rejects an invalid one
+//   trellis-copy writes the package's files for a page with no bundler, and its
+//     --check fails on an edited one
 //   every installed path and command the packaged docs name exists
 // Needs npm and the network (it installs esbuild into the consumer), and
 // Playwright (PLAYWRIGHT=module path) for the engines named:
@@ -139,6 +141,21 @@ async function main() {
   check(r.code === 0, `node node_modules/${NAME}/tools/product.js exited ${r.code}`);
   r = run(`node -e "const P = require('${NAME}/tools/product.js'); process.exit(P.validate(require('fs').readFileSync('bad.css', 'utf8')).fails.length ? 0 : 1)"`);
   check(r.code === 0, `require('${NAME}/tools/product.js').validate() did not reject the invalid layer: ${r.out.slice(0, 300)}`);
+
+  // ---- trellis-copy, the files for a page with no bundler ----------------------
+  const vendor = path.join(consumer, 'vendor', 'trellis');
+  const same = (f) => fs.readFileSync(path.join(vendor, f), 'utf8') === fs.readFileSync(path.join(installed, f), 'utf8').replace(/\r\n/g, '\n');
+  r = run('npx --no trellis-copy vendor/trellis');
+  check(r.code === 0 && same('core.css') && same('settle.js') && !fs.existsSync(path.join(vendor, 'float.js')), `trellis-copy should write core.css and settle.js as the package has them; exited ${r.code}: ${r.out.slice(0, 300)}`);
+  check(run('npx --no trellis-copy vendor/trellis float.js').code === 0 && same('float.js'), 'trellis-copy did not add float.js');
+  check(run('npx --no trellis-copy vendor/trellis --check').code === 0, 'trellis-copy --check should pass on a fresh copy');
+  fs.writeFileSync(path.join(vendor, 'core.css'), fs.readFileSync(path.join(vendor, 'core.css'), 'utf8').replace(/\n/g, '\r\n'));
+  check(run('npx --no trellis-copy vendor/trellis --check').code === 0, 'trellis-copy --check should not count line endings');
+  fs.appendFileSync(path.join(vendor, 'float.js'), '// edited\n');
+  r = run('npx --no trellis-copy vendor/trellis --check');
+  check(r.code === 1 && r.out.includes('float.js') && !r.out.includes('core.css'), `trellis-copy --check should exit 1 and name the edited file alone; exited ${r.code}: ${r.out.slice(0, 300)}`);
+  check(run('npx --no trellis-copy vendor/trellis').code === 0 && same('float.js'), 'a second copy should put back every file SOURCE.txt lists');
+  check(run('npx --no trellis-copy vendor/trellis nope.js').code === 2, 'trellis-copy should refuse a file it does not know');
 
   // ---- What the packaged docs name --------------------------------------------
   const docs = ['README.md', 'REACT.md', 'skill/SKILL.md', 'skill/ADOPT.md', 'skill/ICONS.md'].map((f) => fs.readFileSync(path.join(installed, f), 'utf8')).join('\n');
