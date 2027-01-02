@@ -841,6 +841,20 @@ const chromium = require('./chromium');
     host.remove();
     return fails;
   }));
+  // A face's gap and ring are counted in lines and widen with the face (D146):
+  // the same on every screen, for a person, a group and a space; none plain.
+  fails.push(...await page.evaluate(() => {
+    const fails = [], host = document.createElement('div'), line = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--line')) || 1;
+    const want = { 'cc-xs': [1, 1], 'cc-sm': [1, 1], '': [1, 1], 'cc-md': [2, 1.5], 'cc-lg': [3, 1.5], 'cc-xl': [3, 2], 'cc-xxl': [3, 2], 'cc-hero': [3, 2], 'cc-lg cc-plain': [0, 0] };
+    document.body.appendChild(host);
+    for (const kind of ['', 'cc-group', 'cc-space']) for (const [size, [gap, ring]] of Object.entries(want)) {
+      host.innerHTML = `<span class="avatar ${size} ${kind}"></span>`;
+      const s = (getComputedStyle(host.firstChild).boxShadow.match(/(-?[\d.]+)px(?=\s*(,|$))/g) || []).map(parseFloat);
+      if (Math.abs(s[0] - gap * line) > .02 || Math.abs(s[1] - (gap + ring) * line) > .02) fails.push(`avatar ring: ${size || 'default'} ${kind}: spreads ${s.slice(0, 2)}, not ${gap} and ${gap + ring} lines`);
+    }
+    host.remove();
+    return fails;
+  }));
   // A square face's corner is a share of its size the product sets, for a
   // group and for a space apart (D136): a quarter each unset; set, the face,
   // the tag that holds it and the group of rows that holds it all follow.
@@ -1051,7 +1065,7 @@ const chromium = require('./chromium');
         if (worded && CSS.supports('width: calc-size(fit-content, size)') && Math.abs(H.width / (u / 2) - Math.round(H.width / (u / 2))) > .02) fails.push(`held: ${k}: ${H.width.toFixed(2)}px wide, not whole half cells as a holder of words alone is`);
         if (worded && start < words - .5) fails.push(`held: ${k}: its glyph is ${start.toFixed(2)}px from the edge, nearer than its words would be (${words}px)`);
         if (m.matches('.avatar')) {
-          const mc = getComputedStyle(m), spread = m.matches('.cc-plain') ? 0 : H.height >= u * 2.5 - .01 ? 3 * line : line, mr = m.matches('.cc-group') ? M.width / 4 : M.width / 2;
+          const mc = getComputedStyle(m), spread = m.matches('.cc-plain') ? 0 : H.height >= u * 2.5 - .01 ? 2 * line : line, mr = m.matches('.cc-group') ? M.width / 4 : M.width / 2;
           if (Math.abs(top - spread - u / 4) > .5) fails.push(`held: ${k}: its ring is ${(top - spread).toFixed(2)}px from the top, not a quarter cell`);
           if (!i && Math.abs(px(mc.fontSize) - M.width / 2) > .1) fails.push(`held: ${k}: its initials are ${mc.fontSize}, not half the face`);
           // One center: the face's corner and the holder's start corner.

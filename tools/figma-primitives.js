@@ -79,20 +79,21 @@ await set('tag', { kind: Object.keys(TAG_KINDS), emphasis: ['default', 'cc-outli
 
 // ---- avatar -----------------------------------------------------------------
 const AV = { 'cc-xs': [1, 'space/sp-1'], default: [2, 'space/sp-2'], 'cc-md': [3, 'space/sp-3'], 'cc-lg': [4, 'space/sp-4'], 'cc-xl': [6, 'space/sp-6'], 'cc-xxl': [8, 'space/sp-8'], 'cc-hero': [12, 'space/sp-12'] };
+// The gap and the ring in lines (D146), as core draws them.
+const RING = { 'cc-xs': [1, 1], default: [1, 1], 'cc-md': [2, 1.5], 'cc-lg': [3, 1.5], 'cc-xl': [3, 2], 'cc-xxl': [3, 2], 'cc-hero': [3, 2] };
 const GROUP_R = { 0.25: 'radius/r-q', 0.5: 'radius/r-h', 1: 'radius/r-1', 1.5: 'radius/r-1h', 2: 'radius/r-2' };
 const avatarSet = await set('avatar', { kind: ['default', 'cc-group', 'cc-space'], ring: ['default', 'cc-plain'], size: Object.keys(AV) }, async (p) => {
-  const c = component(), [n, size] = AV[p.size], hue = { default: 'kind-person', 'cc-group': 'kind-group', 'cc-space': 'accent' }[p.kind], big = n >= 4;
+  const c = component(), [n, size] = AV[p.size], hue = { default: 'kind-person', 'cc-group': 'kind-group', 'cc-space': 'accent' }[p.kind], [gap, ring] = RING[p.size];
   c.primaryAxisSizingMode = 'FIXED'; c.counterAxisSizingMode = 'FIXED'; c.primaryAxisAlignItems = 'CENTER';
   c.clipsContent = true;   // the photo is the box; and Figma draws a shadow's spread (the ring) only on a frame that clips
   bind(c, 'width', size); bind(c, 'height', size);
   if (p.kind !== 'default') { if (GROUP_R[n / 4]) corners(c, GROUP_R[n / 4]); else c.cornerRadius = n * 3; } else corners(c, 'radius/r-round');
   fill(c, [paint('bg-raised'), paint(hue, 0.26)]);
-  const gap = big ? 3 : 1, ring = big ? 3 : 2;
   const shadow = (spread, role) => figma.variables.setBoundVariableForEffect({ type: 'DROP_SHADOW', color: { r: 0, g: 0, b: 0, a: 1 }, offset: { x: 0, y: 0 }, radius: 0, spread, visible: true, blendMode: 'NORMAL', showShadowBehindNode: false }, 'color', need('color/' + role));
   if (p.ring === 'default') c.effects = [shadow(gap + ring, hue), shadow(gap, 'bg-raised')];
   if (n >= 2) c.appendChild(await words('AB', { size: Math.round(n * 12 * 0.38), ink: 'text' }));
   return c;
-}, { caption: 'avatar · kind × size', description: 'Trellis .avatar: the photo is the box, on whole cells. Shape is kind: a circle is a person, a rounded square (corner a quarter of its size) a group, and in the accent a space: a project with people of its own (.cc-space). .cc-plain draws no gap and no ring. Its gap and ring are spread shadows; in the file they are numbers at the wide screen.' });
+}, { caption: 'avatar · kind × size', description: 'Trellis .avatar: the photo is the box, on whole cells. Shape is kind: a circle is a person, a rounded square (corner a quarter of its size) a group, and in the accent a space: a project with people of its own (.cc-space). .cc-plain draws no gap and no ring. Its gap and ring are spread shadows, counted in lines, so they are the same numbers on every screen.' });
 
 // ---- dot --------------------------------------------------------------------
 // A dot's fill, and its ring's line: a quiet ring and a stage's take an ink, since a line is thinner than a fill (D103, D107).
